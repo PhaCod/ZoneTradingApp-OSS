@@ -1166,6 +1166,7 @@ class PaperEngine:
                         continue
 
         filled_orders: list[dict[str, Any]] = []
+        rejected_orders: list[dict[str, Any]] = []
         closed_positions: list[dict[str, Any]] = []
         stopped_out: list[dict[str, Any]] = []
 
@@ -1241,7 +1242,21 @@ class PaperEngine:
                             "tax": tax,
                         }
                     )
-                except InsufficientMarginError:
+                except InsufficientMarginError as exc:
+                    rejected_orders.append(
+                        {
+                            "orderId": order_id,
+                            "clientOrderId": order.client_order_id,
+                            "symbol": order.symbol,
+                            "side": order.side,
+                            "orderType": order.order_type,
+                            "quantity": order.remaining_quantity,
+                            "price": fill_price,
+                            "code": getattr(exc, "code", "INSUFFICIENT_MARGIN"),
+                            "errorType": type(exc).__name__,
+                            "reason": str(exc),
+                        }
+                    )
                     continue
                 continue
 
@@ -1294,8 +1309,22 @@ class PaperEngine:
                         liquidity="MAKER",
                         existing_position_id=order.position_id,
                     )
-                except InsufficientMarginError:
+                except InsufficientMarginError as exc:
                     self._orders.pop(order_id, None)
+                    rejected_orders.append(
+                        {
+                            "orderId": order_id,
+                            "clientOrderId": order.client_order_id,
+                            "symbol": order.symbol,
+                            "side": order.side,
+                            "orderType": order.order_type,
+                            "quantity": order.remaining_quantity,
+                            "price": match.vwap_price,
+                            "code": getattr(exc, "code", "INSUFFICIENT_MARGIN"),
+                            "errorType": type(exc).__name__,
+                            "reason": str(exc),
+                        }
+                    )
                     continue
 
                 order.position_id = pos.position_id
@@ -1385,8 +1414,22 @@ class PaperEngine:
                     fill_event["liquidity"] = liquidity
                     fill_event["tax"] = tax
                 filled_orders.append(fill_event)
-            except InsufficientMarginError:
-                # Pending order could not fill due to margin; cancel cleanly.
+            except InsufficientMarginError as exc:
+                # Pending order could not fill due to margin; cancel and record rejection.
+                rejected_orders.append(
+                    {
+                        "orderId": order_id,
+                        "clientOrderId": order.client_order_id,
+                        "symbol": order.symbol,
+                        "side": order.side,
+                        "orderType": order.order_type,
+                        "quantity": order.quantity,
+                        "price": fill_price,
+                        "code": getattr(exc, "code", "INSUFFICIENT_MARGIN"),
+                        "errorType": type(exc).__name__,
+                        "reason": str(exc),
+                    }
+                )
                 continue
 
         # 2. Mark all open positions & check SL/TP
@@ -1483,6 +1526,7 @@ class PaperEngine:
 
         return {
             "filledOrders": filled_orders,
+            "rejectedOrders": rejected_orders,
             "closedPositions": closed_positions,
             "stoppedOutPositions": stopped_out,
             "snapshot": self.snapshot(),
