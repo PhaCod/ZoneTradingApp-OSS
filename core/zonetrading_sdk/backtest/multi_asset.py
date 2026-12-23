@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+from bisect import bisect_right
 import math
 import statistics
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
-from typing import Any
+from typing import Any, Literal
 
 from zonetrading_sdk.errors import (
     CanonicalBrokerError,
@@ -88,6 +89,125 @@ def _bar_to_quote(bar: CanonicalBar) -> dict[str, float]:
     }
 
 
+def _bar_open_quote(bar: CanonicalBar) -> dict[str, float]:
+    px = float(bar.open)
+    return {"close": px, "high": px, "low": px}
+
+
+FillTiming = Literal["bar_close", "next_open"]
+MarketKind = Literal["auto", "crypto", "equities"]
+
+_CRYPTO_SOURCE_TOKENS = ("binance", "okx", "bybit", "ccxt", "bitget", "gate", "coinbase", "kraken")
+_CRYPTO_SYMBOL_TOKENS = ("USDT", "USDC", "BUSD", "PERP", "BTC", "ETH", "SOL")
+
+
+def _infer_market_kind(
+    sorted_bars: Mapping[str, tuple[CanonicalBar, ...]],
+    market: MarketKind = "auto",
+) -> Literal["crypto", "equities"]:
+    if market in ("crypto", "equities"):
+        return market
+    for sym, bars in sorted_bars.items():
+        upper_sym = sym.upper()
+        if any(tok in upper_sym for tok in _CRYPTO_SYMBOL_TOKENS):
+            return "crypto"
+        if bars:
+            src = str(bars[0].source or "").lower()
+            if any(tok in src for tok in _CRYPTO_SOURCE_TOKENS):
+                return "crypto"
+    return "equities"
+
+
+def _timeframe_str_to_seconds(tf: str) -> float | None:
+    raw = str(tf or "").strip().lower()
+    if not raw:
+        return None
+    multipliers = {"s": 1.0, "m": 60.0, "h": 3600.0, "d": 86400.0, "w": 604800.0}
+    unit = raw[-1]
+    if unit in multipliers:
+        try:
+            num = float(raw[:-1] or "1")
+            if num > 0 and math.isfinite(num):
+                return num * multipliers[unit]
+        except ValueError:
+            return None
+    if raw == "1mo":
+        return 30.0 * 86400.0
+    return None
+
+
+def infer_periods_per_year(
+    sorted_bars: Mapping[str, tuple[CanonicalBar, ...]],
+    *,
+    market: MarketKind = "auto",
+) -> float:
+    """Infer annualization ``periods_per_year`` from bar spacing/timeframe and market type.
+
+    - ``crypto``: 365 days/year, 24h/day (e.g. 1d=365, 4h=2190, 1h=8760).
+    - ``equities``: 252 days/year, 6.5h/day for intraday (e.g. 1d=252, 1h=1638).
+    """
+    resolved_market = _infer_market_kind(sorted_bars, market)
+    days_per_year = 365.0 if resolved_market == "crypto" else 252.0
+    secs_per_session = 86400.0 if resolved_market == "crypto" else 23400.0
+
+    deltas: list[float] = []
+    tf_fallback: float | None = None
+    for bars in sorted_bars.values():
+        if tf_fallback is None and bars:
+            tf_fallback = _timeframe_str_to_seconds(bars[0].timeframe)
+        for i in range(1, len(bars)):
+            diff = float(bars[i].time_sec - bars[i - 1].time_sec)
+            if diff > 0 and math.isfinite(diff):
+                deltas.append(diff)
+
+    if deltas:
+        tf_sec = float(statistics.median(deltas))
+    elif tf_fallback is not None:
+        tf_sec = tf_fallback
+    else:
+        return days_per_year
+
+    if tf_sec >= 86400.0:
+        bars_per_day = 86400.0 / tf_sec
+    else:
+        bars_per_day = secs_per_session / tf_sec
+    return max(1.0, days_per_year * bars_per_day)
+
+
+def _prepare_funding_series(
+    raw: Mapping[str, Sequence[tuple[int, float]]] | None,
+) -> dict[str, tuple[list[int], list[float]]]:
+    if not raw:
+        return {}
+    prepared: dict[str, tuple[list[int], list[float]]] = {}
+    for sym, points in raw.items():
+        by_ts: dict[int, float] = {}
+        for ts, rate in points:
+            r = float(rate)
+            if math.isfinite(r):
+                by_ts[int(ts)] = r
+        if by_ts:
+            ordered_ts = sorted(by_ts.keys())
+            prepared[str(sym)] = (ordered_ts, [by_ts[ts] for ts in ordered_ts])
+    return prepared
+
+
+def _lookup_causal_funding_rate(
+    prepared: Mapping[str, tuple[list[int], list[float]]],
+    symbol: str,
+    time_sec: int,
+    fallback_rate: float,
+) -> float:
+    series = prepared.get(symbol)
+    if not series:
+        return float(fallback_rate)
+    timestamps, rates = series
+    idx = bisect_right(timestamps, int(time_sec)) - 1
+    if idx < 0:
+        return float(fallback_rate)
+    return float(rates[idx])
+
+
 def _dedupe_and_sort_bars(bars: Sequence[CanonicalBar]) -> tuple[CanonicalBar, ...]:
     by_ts: dict[int, CanonicalBar] = {}
     for bar in bars:
@@ -167,10 +287,13 @@ class MultiAssetBacktestRequest:
     slippage_bps: float = 0.0
     default_spread_bps: float = 0.0
     funding_rate_8h: float = 0.0
+    funding_rates_by_symbol: Mapping[str, Sequence[tuple[int, float]]] | None = None
+    fill_timing: FillTiming = "bar_close"
+    market_type: MarketKind = "auto"
     currency: str = "USD"
     benchmark_symbol: str | None = None
     benchmark_bars: Sequence[CanonicalBar] | None = None
-    periods_per_year: float = 252.0
+    periods_per_year: float | None = None
     trials: int = 1
 
     def payload(self) -> dict[str, Any]:
@@ -184,9 +307,11 @@ class MultiAssetBacktestRequest:
             "slippageBps": _to_finite_or_zero(self.slippage_bps),
             "defaultSpreadBps": _to_finite_or_zero(self.default_spread_bps),
             "fundingRate8h": _to_finite_or_zero(self.funding_rate_8h),
+            "fillTiming": self.fill_timing,
+            "marketType": self.market_type,
             "currency": self.currency,
             "benchmarkSymbol": self.benchmark_symbol,
-            "periodsPerYear": _to_finite_or_zero(self.periods_per_year),
+            "periodsPerYear": _to_finite(self.periods_per_year),
             "trials": int(self.trials),
         }
 
@@ -258,6 +383,11 @@ class MultiAssetBacktester:
         ):
             return self.run_strategy(request, strategy)
 
+        if request.fill_timing not in ("bar_close", "next_open"):
+            raise ValueError(
+                f"Unsupported fill_timing {request.fill_timing!r}; expected 'bar_close' or 'next_open'."
+            )
+
         symbols = tuple(request.bars_by_symbol.keys())
         sorted_bars: dict[str, tuple[CanonicalBar, ...]] = {
             sym: _dedupe_and_sort_bars(request.bars_by_symbol[sym])
@@ -267,6 +397,8 @@ class MultiAssetBacktester:
             sym: request.symbol_specs.get(sym) or _default_spec(sym, request.currency)
             for sym in symbols
         }
+        funding_series = _prepare_funding_series(request.funding_rates_by_symbol)
+        pending_market_orders: list[tuple[int, OrderRequest]] = []
 
         timeline = sorted(
             {bar.time_sec for bars in sorted_bars.values() for bar in bars}
@@ -351,16 +483,67 @@ class MultiAssetBacktester:
                     pos_id = str(filled.get("positionId", ""))
                     if pos_id:
                         pos_opened_at_ms[pos_id] = sim_ms
+                for rej in mtm.get("rejectedOrders", ()):
+                    rej_entry = dict(rej)
+                    rej_entry.setdefault("timeSec", int(t))
+                    rejected_orders.append(_sanitize_json(rej_entry))
                 _harvest_closed_trades(sim_ms)
 
-            # Optional 8-hour funding accrual
-            if request.funding_rate_8h != 0.0:
+            # 1b. Fill queued next_open MARKET orders from previous bar(s) at open[t]
+            if pending_market_orders:
+                still_pending: list[tuple[int, OrderRequest]] = []
+                for _sig_t, order_req in pending_market_orders:
+                    if order_req.symbol not in step_quotes:
+                        still_pending.append((_sig_t, order_req))
+                        continue
+                    open_quote = _bar_open_quote(latest_bars[order_req.symbol])
+                    spec = specs.get(order_req.symbol) or _default_spec(
+                        order_req.symbol, request.currency
+                    )
+                    try:
+                        if order_req.reduce_only and order_req.order_type == "MARKET":
+                            self._execute_reduce_only(
+                                engine=engine,
+                                order_req=order_req,
+                                quote=open_quote,
+                                spec=spec,
+                            )
+                        else:
+                            receipt = engine.place_order(order_req, open_quote, spec)
+                            if receipt.status == "FILLED":
+                                pos_opened_at_ms[receipt.broker_order_id] = sim_ms
+                            elif receipt.status == "PENDING":
+                                order_created_at_ms[receipt.broker_order_id] = sim_ms
+                    except (
+                        InsufficientMarginError,
+                        InvalidQuantityError,
+                        CanonicalBrokerError,
+                    ) as exc:
+                        _record_rejection(
+                            t,
+                            order_req,
+                            code=getattr(exc, "code", type(exc).__name__),
+                            error_type=type(exc).__name__,
+                            reason=str(exc),
+                        )
+                    _harvest_closed_trades(sim_ms)
+                pending_market_orders = still_pending
+
+            # Optional 8-hour funding accrual (causal funding_rates_by_symbol -> funding_rate_8h fallback)
+            if request.funding_rate_8h != 0.0 or funding_series:
                 bucket = int(t) // 28800
                 if prev_funding_bucket is not None and bucket > prev_funding_bucket:
-                    intervals = bucket - prev_funding_bucket
-                    for _ in range(intervals):
+                    for b in range(prev_funding_bucket + 1, bucket + 1):
+                        funding_ts = b * 28800
                         for sym, bar in latest_bars.items():
-                            engine.apply_funding(sym, float(bar.close))
+                            rate = _lookup_causal_funding_rate(
+                                funding_series,
+                                sym,
+                                funding_ts,
+                                request.funding_rate_8h,
+                            )
+                            if rate != 0.0:
+                                engine.apply_funding(sym, float(bar.close), funding_rate=rate)
                 prev_funding_bucket = bucket
 
             # 2. Build point-in-time BacktestContext (strictly no look-ahead)
@@ -398,6 +581,9 @@ class MultiAssetBacktester:
             submitted = strategy(ctx)
             if submitted:
                 for order_req in submitted:
+                    if request.fill_timing == "next_open" and order_req.order_type == "MARKET":
+                        pending_market_orders.append((int(t), order_req))
+                        continue
                     bar_for_sym = latest_bars.get(order_req.symbol)
                     if bar_for_sym is None:
                         _record_rejection(
@@ -456,9 +642,12 @@ class MultiAssetBacktester:
         final_equity = _to_finite_or_zero(final_snap.equity)
         final_balance = _to_finite_or_zero(final_snap.balance)
 
-        ppy = float(request.periods_per_year)
-        if not math.isfinite(ppy) or ppy <= 0.0:
-            ppy = 252.0
+        if request.periods_per_year is None:
+            ppy = infer_periods_per_year(sorted_bars, market=request.market_type)
+        else:
+            ppy = float(request.periods_per_year)
+            if not math.isfinite(ppy) or ppy <= 0.0:
+                ppy = infer_periods_per_year(sorted_bars, market=request.market_type)
         ppy_int = max(1, int(round(ppy)))
 
         metrics = compute_performance_metrics(
@@ -570,9 +759,12 @@ class MultiAssetBacktester:
         final_equity = _to_finite_or_zero(node_res.final_equity)
         final_balance = _to_finite_or_zero(node_res.final_balance)
 
-        ppy = float(request.periods_per_year)
-        if not math.isfinite(ppy) or ppy <= 0.0:
-            ppy = 252.0
+        if request.periods_per_year is None:
+            ppy = infer_periods_per_year(sorted_bars, market=request.market_type)
+        else:
+            ppy = float(request.periods_per_year)
+            if not math.isfinite(ppy) or ppy <= 0.0:
+                ppy = infer_periods_per_year(sorted_bars, market=request.market_type)
         ppy_int = max(1, int(round(ppy)))
 
         metrics = compute_performance_metrics(
