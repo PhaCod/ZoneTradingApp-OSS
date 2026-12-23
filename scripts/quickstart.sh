@@ -37,8 +37,8 @@ if [ ! -d "$WEB_DIR/node_modules" ]; then
 fi
 
 if [ ! -f "$WEB_DIR/dist/index.html" ]; then
-  echo "==> Building frontend bundle (web/dist)..."
-  (cd "$WEB_DIR" && npm run build)
+  echo "==> Building Pine headless engine & frontend bundle (web/dist)..."
+  (cd "$WEB_DIR" && node src/features/pine/headless/build.mjs && npm run build)
 fi
 
 export ZONETRADING_FRONTEND_DIST="$WEB_DIR/dist"

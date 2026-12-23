@@ -42,6 +42,9 @@ jobs:
       - name: Install frontend dependencies
         working-directory: web
         run: npm ci
+      - name: Build Pine headless bundle
+        working-directory: web
+        run: node src/features/pine/headless/build.mjs
       - name: Run license compliance & HeroUI architecture guards
         working-directory: web
         run: node --test tests/license-compliance.test.ts tests/architecture.test.ts
@@ -60,8 +63,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Install & test MCP server
+      - name: Test zero-dependency MCP server
         working-directory: mcp/zonetrading-mcp
-        run: |
-          npm ci
-          npm test
+        run: npm test

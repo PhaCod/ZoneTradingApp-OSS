@@ -8,7 +8,7 @@ COPY web/package.json web/package-lock.json ./
 RUN npm ci
 
 COPY web/ ./
-RUN npm run build
+RUN node src/features/pine/headless/build.mjs && npm run build
 
 # --- Stage 2: Python 3.11 FastAPI Core + Quant SDK ---
 FROM python:3.11-slim AS runtime

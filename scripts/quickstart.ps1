@@ -36,8 +36,9 @@ if (-not (Test-Path (Join-Path $WebDir "node_modules"))) {
 }
 
 if (-not (Test-Path (Join-Path $WebDir "dist\index.html"))) {
-    Write-Host "==> Building frontend bundle (web/dist)..."
+    Write-Host "==> Building Pine headless engine & frontend bundle (web/dist)..."
     Push-Location $WebDir
+    node src/features/pine/headless/build.mjs
     npm run build
     Pop-Location
 }

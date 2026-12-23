@@ -18,13 +18,13 @@ setup:
 	$(PYTHON) -m pip install --upgrade pip
 	$(PYTHON) -m pip install -r core/BE/requirements.txt
 	npm --prefix web ci
-	npm --prefix mcp/zonetrading-mcp ci
+	cd web && node src/features/pine/headless/build.mjs
 
 dev:
 	ZONETRADING_PORT=$(PORT) bash scripts/quickstart.sh
 
 build:
-	npm --prefix web run build
+	cd web && node src/features/pine/headless/build.mjs && npm run build
 
 test:
 	cd core && ../$(PYTHON) -m unittest discover -s zonetrading_sdk/tests -p "test_*.py"
