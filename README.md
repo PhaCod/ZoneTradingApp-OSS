@@ -52,7 +52,7 @@ Built and contributed by **MinhNhat (HCMUT)** and **TrungPhat (HCMUT)**.
 | Contributor | Affiliation | GitHub | LinkedIn | Email | Phone (VN) |
 | --- | --- | --- | --- | --- | --- |
 | **TrungPhat** | HCMUT | [github.com/PhaCod](https://github.com/PhaCod) | [LinkedIn](https://www.linkedin.com/in/ph%C3%A1t-%C4%91%E1%BA%B7ng-0a1489316/) | `dangtrungphat248@gmail.com` | `0907022677` (`+84 907 022 677`) |
-| **MinhNhat** | HCMUT | [github.com/MinzNhat](https://github.com/MinzNhat) | — | `nhat.dang2004.cv@gmail.com` | `0862447009` (`+84 862 447 009`) |
+| **MinhNhat** | HCMUT | [github.com/MinzNhat](https://github.com/MinzNhat) | [LinkedIn](https://www.linkedin.com/in/nhat2004cv/) | `nhat.dang2004.cv@gmail.com` | `0862447009` (`+84 862 447 009`) |
 
 See [AUTHORS.md](AUTHORS.md) for full details.
 

@@ -12,6 +12,7 @@
 
 ### MinhNhat (HCMUT)
 - **GitHub**: https://github.com/MinzNhat
+- **LinkedIn**: https://www.linkedin.com/in/nhat2004cv/
 - **Email**: nhat.dang2004.cv@gmail.com
 - **Phone (VN)**: +84 862 447 009 (`0862447009`)
 
