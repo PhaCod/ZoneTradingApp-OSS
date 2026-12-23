@@ -1,7 +1,11 @@
 ZoneTrading Open-Source Edition
-Copyright 2026 ZoneTrading Open-Source Contributors
+Copyright 2026 MinhNhat (HCMUT) & TrungPhat (HCMUT) — ZoneTrading Open-Source Contributors
 
-This product includes software developed by the ZoneTrading contributors.
+Core Contributors:
+  - TrungPhat (HCMUT) — https://github.com/PhaCod | dangtrungphat248@gmail.com | +84 907 022 677
+  - MinhNhat (HCMUT)  — https://github.com/MinzNhat | nhat.dang2004.cv@gmail.com | +84 862 447 009
+
+This product includes software developed by MinhNhat (HCMUT) and TrungPhat (HCMUT).
 Third-party component licenses and attributions are documented in:
   - web/THIRD_PARTY_NOTICES.md
   - web/public/licenses/MPL-2.0.txt

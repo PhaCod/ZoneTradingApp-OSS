@@ -43,6 +43,19 @@ npm run dev
 python scripts/agent_verify.py --scope sdk,mcp,web --fast --json
 ```
 
+## Authors & Contributors
+
+Built and contributed by **MinhNhat (HCMUT)** and **TrungPhat (HCMUT)**.
+
+> **Hiring / Collaboration**: If you are recruiting for **Quant Systems, Trading Infrastructure, Fullstack (Python/FastAPI + React/TypeScript), or AI Agent Engineering** roles, feel free to contact us directly:
+
+| Contributor | Affiliation | GitHub | LinkedIn | Email | Phone (VN) |
+| --- | --- | --- | --- | --- | --- |
+| **TrungPhat** | HCMUT | [github.com/PhaCod](https://github.com/PhaCod) | [LinkedIn](https://www.linkedin.com/in/ph%C3%A1t-%C4%91%E1%BA%B7ng-0a1489316/) | `dangtrungphat248@gmail.com` | `0907022677` (`+84 907 022 677`) |
+| **MinhNhat** | HCMUT | [github.com/MinzNhat](https://github.com/MinzNhat) | — | `nhat.dang2004.cv@gmail.com` | `0862447009` (`+84 862 447 009`) |
+
+See [AUTHORS.md](AUTHORS.md) for full details.
+
 ## License & Disclaimer
 
 Licensed under the [Apache License, Version 2.0](LICENSE). See [NOTICE](NOTICE) and [web/THIRD_PARTY_NOTICES.md](web/THIRD_PARTY_NOTICES.md) for third-party attributions.
