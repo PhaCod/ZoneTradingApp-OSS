@@ -537,7 +537,7 @@ class InternalAgentTests(unittest.TestCase):
 
     def test_tools_scope_filtering_and_domain_operations(self) -> None:
         # All 10 tools registered (including ask_user_clarification)
-        self.assertEqual(len(self.tools.get_schemas()), 11)
+        self.assertEqual(len(self.tools.get_schemas()), 12)
 
         # Agent principal with only read:market + write:workspace
         restricted_principal = access_control.Principal(

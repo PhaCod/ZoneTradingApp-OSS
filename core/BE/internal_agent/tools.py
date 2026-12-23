@@ -255,6 +255,49 @@ def _handle_inspect_backtest_trade(
     )
 
 
+def _handle_suggest_schema_drift_fix(
+    store: AgentContextStore,
+    args: dict[str, Any],
+    owner_id: str,
+    principal: Any,
+    chart_context: dict[str, Any] | None,
+) -> dict[str, Any]:
+    """Read-only, zero-LLM-call tool returning offline patch templates for drift events."""
+    from BE.internal_agent.schema_drift_store import SchemaDriftStore
+    from BE.internal_agent.schema_guard import suggest_patch_offline
+
+    drift_store = getattr(store, "schema_drift_store", None) or SchemaDriftStore()
+    drift_id = args.get("driftId")
+    if drift_id is not None:
+        event = drift_store.get_drift(int(drift_id))
+        if event is None:
+            return {
+                "ok": False,
+                "code": "drift_event_not_found",
+                "error": f"Schema drift event not found: {drift_id}",
+            }
+        return {
+            "ok": True,
+            "mode": "offline_template",
+            "llm_calls": 0,
+            "suggestion": suggest_patch_offline(event),
+        }
+
+    provider = args.get("provider")
+    limit = int(args.get("limit", 10))
+    events = drift_store.list_drifts(
+        limit=limit,
+        provider=str(provider).strip() if isinstance(provider, str) and provider.strip() else None,
+    )
+    return {
+        "ok": True,
+        "mode": "offline_template",
+        "llm_calls": 0,
+        "count": len(events),
+        "suggestions": [suggest_patch_offline(ev) for ev in events],
+    }
+
+
 DEFAULT_TOOL_SPECS: tuple[ToolSpec, ...] = (
     ToolSpec(
         name="get_candles",
@@ -543,6 +586,33 @@ DEFAULT_TOOL_SPECS: tuple[ToolSpec, ...] = (
             "required": ["backtestId", "tradeIndex"],
         },
         handler=_handle_inspect_backtest_trade,
+    ),
+    ToolSpec(
+        name="suggest_schema_drift_fix",
+        scope="read:diagnostics",
+        description=(
+            "Read redacted API schema-drift events and return deterministic offline "
+            "parser diff templates for human review (zero runtime LLM calls)."
+        ),
+        parameters={
+            "type": "object",
+            "properties": {
+                "driftId": {
+                    "type": "integer",
+                    "description": "Optional specific schema drift event ID to analyze.",
+                },
+                "provider": {
+                    "type": "string",
+                    "description": "Optional provider name filter when listing drift events.",
+                },
+                "limit": {
+                    "type": "integer",
+                    "default": 10,
+                    "description": "Maximum number of recent drift events to include (1..500).",
+                },
+            },
+        },
+        handler=_handle_suggest_schema_drift_fix,
     ),
 )
 
