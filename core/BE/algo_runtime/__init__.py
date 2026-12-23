@@ -48,6 +48,9 @@ class DeploymentConfig:
     max_memory_mb: float = 512.0
     max_consecutive_errors: int = 3
     max_stale_feed_sec: float = 30.0
+    calendar_exchange: str | None = None
+    session_aware_stale_check: bool = True
+    session_open_grace_sec: float = 30.0
     deployment_id: str | None = None
 
 
@@ -183,6 +186,9 @@ class AlgoRuntime:
                 max_consecutive_errors=config.max_consecutive_errors,
                 max_stale_feed_sec=config.max_stale_feed_sec,
                 max_memory_mb=config.max_memory_mb,
+                calendar_exchange=config.calendar_exchange,
+                session_aware_stale_check=config.session_aware_stale_check,
+                session_open_grace_sec=config.session_open_grace_sec,
             ),
             clock=self._clock,
         )

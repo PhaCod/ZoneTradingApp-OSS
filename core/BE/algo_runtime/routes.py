@@ -67,6 +67,9 @@ class StartDeploymentBody(BaseModel):
     maxMemoryMb: float = Field(default=512.0, ge=16.0, le=8192.0)
     maxConsecutiveErrors: int = Field(default=3, ge=1, le=100)
     maxStaleFeedSec: float = Field(default=30.0, gt=0.05, le=3600.0)
+    calendarExchange: str | None = Field(default=None, max_length=40)
+    sessionAwareStaleCheck: bool = True
+    sessionOpenGraceSec: float = Field(default=30.0, ge=0.0, le=3600.0)
 
     @field_validator("strategy")
     @classmethod
@@ -139,6 +142,9 @@ def start_deployment_endpoint(
         max_memory_mb=body.maxMemoryMb,
         max_consecutive_errors=body.maxConsecutiveErrors,
         max_stale_feed_sec=body.maxStaleFeedSec,
+        calendar_exchange=body.calendarExchange,
+        session_aware_stale_check=body.sessionAwareStaleCheck,
+        session_open_grace_sec=body.sessionOpenGraceSec,
     )
     try:
         dep = get_runtime().start_deployment(cfg)
