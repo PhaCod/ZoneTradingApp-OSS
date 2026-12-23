@@ -139,7 +139,7 @@ export function StrategiesPage({ onReady }: StrategiesPageProps) {
           return;
         }
         setErrorMessage(
-          formatApiErrorMessage(err, 'Không thể tải danh sách thuật toán.'),
+          formatApiErrorMessage(err, 'Unable to load strategies.'),
         );
       } finally {
         if (active) {
@@ -179,7 +179,7 @@ export function StrategiesPage({ onReady }: StrategiesPageProps) {
           return;
         }
         setErrorMessage(
-          formatApiErrorMessage(err, 'Không thể tải chi tiết thuật toán.'),
+          formatApiErrorMessage(err, 'Unable to load strategy details.'),
         );
       } finally {
         if (active) {
@@ -271,7 +271,7 @@ export function StrategiesPage({ onReady }: StrategiesPageProps) {
     const trimmedName = newName.trim();
     const trimmedSymbol = newSymbol.trim();
     if (!trimmedName || !trimmedSymbol) {
-      setCreateError('Vui lòng nhập đầy đủ tên thuật toán và symbol.');
+      setCreateError('Please enter both a strategy name and symbol.');
 
       return;
     }
@@ -290,7 +290,7 @@ export function StrategiesPage({ onReady }: StrategiesPageProps) {
       setNewName('');
       handleStrategyCreated(created);
     } catch (err) {
-      setCreateError(formatApiErrorMessage(err, 'Không thể tạo thuật toán mới.'));
+      setCreateError(formatApiErrorMessage(err, 'Unable to create strategy.'));
     } finally {
       setCreatingStrategy(false);
     }
@@ -352,7 +352,7 @@ export function StrategiesPage({ onReady }: StrategiesPageProps) {
             onPress={triggerRefresh}
           >
             <RefreshCw size={13} aria-hidden="true" />
-            <span>Làm mới</span>
+            <span>Refresh</span>
           </Button>
         </div>
       </div>
@@ -361,15 +361,15 @@ export function StrategiesPage({ onReady }: StrategiesPageProps) {
         {!session ? (
           <Alert
             status="warning"
-            title="Cần đăng nhập để xem Strategy Dashboard"
+            title="Sign in to access Strategy Dashboard"
             action={{
-              label: 'Về Chart để đăng nhập',
+              label: 'Use Sign In in the top bar',
               onPress: () => navigate('/chart'),
             }}
           >
             <span className="inline-flex items-center gap-1.5">
               <LogIn size={14} aria-hidden="true" />
-              <span>Đăng nhập tài khoản ZoneTrading để đồng bộ thuật toán từ Codex, Claude & AI Agent.</span>
+              <span>Sign in to your ZoneTrading account to sync strategies from Codex, Claude &amp; AI Agent.</span>
             </span>
           </Alert>
         ) : (
@@ -377,7 +377,7 @@ export function StrategiesPage({ onReady }: StrategiesPageProps) {
             {errorMessage && (
               <Alert
                 status="danger"
-                title="Lỗi đồng bộ dữ liệu"
+                title="Data sync error"
                 onDismiss={() => setErrorMessage(null)}
               >
                 {errorMessage}
@@ -427,8 +427,8 @@ export function StrategiesPage({ onReady }: StrategiesPageProps) {
               label="New Strategy"
               isOpen={createModalOpen}
               onOpenChange={setCreateModalOpen}
-              title="Tạo Thuật toán mới (New Strategy)"
-              closeLabel="Đóng"
+              title="New Strategy"
+              closeLabel="Close"
               footer={
                 <div className="flex items-center justify-end gap-2">
                   <Button
@@ -436,7 +436,7 @@ export function StrategiesPage({ onReady }: StrategiesPageProps) {
                     variant="secondary"
                     onPress={() => setCreateModalOpen(false)}
                   >
-                    Hủy
+                    Cancel
                   </Button>
                   <Button
                     size="sm"
@@ -444,7 +444,7 @@ export function StrategiesPage({ onReady }: StrategiesPageProps) {
                     isDisabled={creatingStrategy}
                     onPress={() => void handleCreateStrategySubmit()}
                   >
-                    {creatingStrategy ? 'Đang tạo...' : 'Tạo thuật toán'}
+                    {creatingStrategy ? 'Creating...' : 'Create strategy'}
                   </Button>
                 </div>
               }
@@ -453,17 +453,17 @@ export function StrategiesPage({ onReady }: StrategiesPageProps) {
                 {createError && (
                   <Alert
                     status="danger"
-                    title="Lỗi tạo thuật toán"
+                    title="Failed to create strategy"
                     onDismiss={() => setCreateError(null)}
                   >
                     {createError}
                   </Alert>
                 )}
                 <Input
-                  label="Tên thuật toán"
+                  label="Strategy name"
                   value={newName}
                   onChange={setNewName}
-                  placeholder="VD: BTC Breakout Alpha"
+                  placeholder="e.g. BTC Breakout Alpha"
                 />
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                   <Input
@@ -486,7 +486,7 @@ export function StrategiesPage({ onReady }: StrategiesPageProps) {
                   />
                 </div>
                 <TextArea
-                  label="Mã nguồn khởi tạo"
+                  label="Initial source code"
                   value={newSourceCode}
                   onChange={setNewSourceCode}
                   inputProps={{ rows: 7 }}

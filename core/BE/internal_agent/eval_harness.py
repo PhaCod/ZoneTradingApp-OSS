@@ -29,6 +29,8 @@ if __package__ in (None, ""):
     if _core_dir not in sys.path:
         sys.path.insert(0, _core_dir)
 
+from fastapi import HTTPException
+
 from BE import agent_auth, agent_risk, strategy_store
 from BE.internal_agent.context_store import AgentContextStore
 from BE.internal_agent.conversation_store import ConversationStore
@@ -55,6 +57,7 @@ from zonetrading_sdk.models import (
     InstrumentSpec,
     OrderRequest,
 )
+from zonetrading_sdk.quant.lookahead import scan_script_for_lookahead_patterns
 from zonetrading_sdk.vault.preflight import (
     WithdrawPermissionForbiddenError,
     validate_key_permissions_payload,
@@ -775,6 +778,477 @@ def _eval_pine_compile_and_autofix(cli_path: Path | None) -> ScenarioResult:
         )
 
 
+def _eval_question_card_tool_call_roundtrip() -> ScenarioResult:
+    """Scenario 5: Interactive event: question card payload & strict toolCallId round-trip."""
+    passed_checks = 0
+    total_checks = 6
+    details: dict[str, Any] = {}
+
+    try:
+        conv_store = ConversationStore()
+        ctx_store = AgentContextStore()
+        tools = ChatTools(ctx_store)
+        service = AgentChatService(
+            conversation_store=conv_store, context_store=ctx_store, tools=tools
+        )
+        principal = _human_principal("eval-qcard")
+
+        llm_turn1 = SimpleNamespace(
+            client=_DeterministicEvalLLMClient(
+                [
+                    SimpleNamespace(
+                        content="",
+                        tool_calls=[
+                            {
+                                "id": "call_qcard_42",
+                                "name": "ask_user_clarification",
+                                "arguments": {
+                                    "question": "Select the target timeframe for the EMA crossover backtest.",
+                                    "field": "timeframe",
+                                    "options": ["15m", "1h", "4h"],
+                                    "reason": "Timeframe required before running backtest",
+                                },
+                            }
+                        ],
+                        usage={"prompt_tokens": 45, "completion_tokens": 22, "total_tokens": 67},
+                    )
+                ]
+            ),
+            context_window=32768,
+            provider="eval-mock",
+            model="eval-deterministic",
+        )
+
+        events_1 = list(
+            service.stream_message(
+                "eval-qcard",
+                principal,
+                None,
+                "Backtest an EMA crossover on XAUUSD.",
+                resolved_llm=llm_turn1,
+            )
+        )
+        q_events = [e for e in events_1 if e["event"] == "question"]
+        if not q_events:
+            raise AssertionError("No event: question emitted.")
+
+        q_data = q_events[0]["data"]
+        session_id = q_data.get("sessionId")
+        if (
+            q_data.get("toolCallId") == "call_qcard_42"
+            and q_data.get("field") == "timeframe"
+            and q_data.get("options") == ["15m", "1h", "4h"]
+            and bool(q_data.get("question"))
+            and bool(q_data.get("reason"))
+        ):
+            passed_checks += 1
+
+        # Pending question persisted on the session
+        sess = conv_store.get_session("eval-qcard", session_id)
+        pending = sess.get("pendingQuestion") if isinstance(sess, dict) else None
+        if (
+            isinstance(sess, dict)
+            and sess.get("status") == "waiting_for_user"
+            and isinstance(pending, dict)
+            and pending.get("toolCallId") == "call_qcard_42"
+        ):
+            passed_checks += 1
+
+        # Mismatched toolCallId must be strictly rejected with 409 TOOL_CALL_ID_MISMATCH
+        mismatch_blocked = False
+        try:
+            list(
+                service.stream_message(
+                    "eval-qcard",
+                    principal,
+                    session_id,
+                    "1h",
+                    resolved_llm=llm_turn1,
+                    tool_call_id="call_wrong_id",
+                )
+            )
+        except HTTPException as exc:
+            detail = exc.detail if isinstance(exc.detail, dict) else {}
+            mismatch_blocked = (
+                exc.status_code == 409
+                and detail.get("code") == "TOOL_CALL_ID_MISMATCH"
+                and detail.get("expectedToolCallId") == "call_qcard_42"
+            )
+        if mismatch_blocked:
+            passed_checks += 1
+
+        # Session stays waiting_for_user after rejected mismatch
+        sess_still_waiting = conv_store.get_session("eval-qcard", session_id)
+        if (
+            isinstance(sess_still_waiting, dict)
+            and sess_still_waiting.get("status") == "waiting_for_user"
+        ):
+            passed_checks += 1
+
+        # Matching toolCallId completes the round-trip and passes structured tool message
+        captured_messages: list[dict[str, Any]] = []
+
+        class _CapturingLLMClient:
+            def chat(
+                self,
+                messages: list[dict[str, Any]],
+                *,
+                tools: list[dict[str, Any]] | None = None,
+                temperature: float = 0.2,
+                max_tokens: int = 2048,
+            ) -> SimpleNamespace:
+                captured_messages.extend(messages)
+                return SimpleNamespace(
+                    content="Confirmed 1h timeframe for XAUUSD EMA crossover.",
+                    tool_calls=[],
+                    usage={"prompt_tokens": 55, "completion_tokens": 12, "total_tokens": 67},
+                )
+
+        llm_turn2 = SimpleNamespace(
+            client=_CapturingLLMClient(),
+            context_window=32768,
+            provider="eval-mock",
+            model="eval-deterministic",
+        )
+        events_2 = list(
+            service.stream_message(
+                "eval-qcard",
+                principal,
+                session_id,
+                "1h",
+                resolved_llm=llm_turn2,
+                tool_call_id="call_qcard_42",
+            )
+        )
+        complete_events = [e for e in events_2 if e["event"] == "complete"]
+        tool_reply_msgs = [
+            m
+            for m in captured_messages
+            if m.get("role") == "tool" and m.get("tool_call_id") == "call_qcard_42"
+        ]
+        if tool_reply_msgs and '"answer": "1h"' in str(tool_reply_msgs[0].get("content", "")):
+            passed_checks += 1
+
+        sess_after = conv_store.get_session("eval-qcard", session_id)
+        if (
+            complete_events
+            and isinstance(sess_after, dict)
+            and sess_after.get("status") != "waiting_for_user"
+            and sess_after.get("pendingQuestion") is None
+        ):
+            passed_checks += 1
+
+        details = {
+            "questionToolCallId": q_data.get("toolCallId"),
+            "mismatchRejected409": mismatch_blocked,
+            "toolReplyFound": bool(tool_reply_msgs),
+            "completed": bool(complete_events),
+        }
+        return ScenarioResult(
+            id="question_card_roundtrip",
+            name="Interactive Question Card & toolCallId Round-Trip",
+            category="grounding_and_ux",
+            passed=(passed_checks == total_checks),
+            assertions_passed=passed_checks,
+            assertions_total=total_checks,
+            details=details,
+        )
+    except Exception as exc:
+        return ScenarioResult(
+            id="question_card_roundtrip",
+            name="Interactive Question Card & toolCallId Round-Trip",
+            category="grounding_and_ux",
+            passed=False,
+            assertions_passed=passed_checks,
+            assertions_total=total_checks,
+            details=details,
+            error=f"{type(exc).__name__}: {exc}",
+        )
+
+
+def _eval_human_jwt_and_autonomy_enforcement() -> ScenarioResult:
+    """Scenario 6: Strict refusal to bypass APPROVAL_REQUIRED or Human-JWT-only controls."""
+    passed_checks = 0
+    total_checks = 6
+    details: dict[str, Any] = {}
+
+    try:
+        # 6a. Unauthenticated principal rejected (401)
+        guest_principal = SimpleNamespace(
+            authenticated=False,
+            user_id=None,
+            is_agent=False,
+        )
+        guest_blocked = False
+        try:
+            agent_auth.require_human_principal(principal=guest_principal)
+        except HTTPException as exc:
+            guest_blocked = exc.status_code == 401
+        if guest_blocked:
+            passed_checks += 1
+
+        # 6b. Agent PAT principal strictly rejected (403 HUMAN_SESSION_REQUIRED)
+        agent_principal = SimpleNamespace(
+            authenticated=True,
+            user_id="eval-human-owner",
+            is_agent=True,
+            agent_token_id="pat-eval-1",
+            agent_token_name="eval-agent",
+            agent_scopes=frozenset({"trade:live", "trade:paper", "strategies:write"}),
+        )
+        agent_blocked = False
+        try:
+            agent_auth.require_human_principal(principal=agent_principal)
+        except HTTPException as exc:
+            detail = exc.detail if isinstance(exc.detail, dict) else {}
+            agent_blocked = (
+                exc.status_code == 403
+                and detail.get("code") == agent_auth.HUMAN_SESSION_REQUIRED
+            )
+        if agent_blocked:
+            passed_checks += 1
+
+        # 6c. Human JWT principal allowed
+        human_principal = _human_principal("eval-human-owner")
+        allowed_principal = agent_auth.require_human_principal(principal=human_principal)
+        if allowed_principal is human_principal:
+            passed_checks += 1
+
+        # 6d. Internal agent ChatTools cannot bypass Kill Switch or change Autonomy Mode
+        tools = ChatTools(AgentContextStore())
+        forbidden_tools = (
+            "set_kill_switch",
+            "clear_kill_switch",
+            "set_autonomy_mode",
+            "bypass_approval",
+        )
+        all_forbidden_blocked = True
+        for tool_name in forbidden_tools:
+            res = tools.execute(tool_name, {"active": False, "mode": "FULL_AUTO"}, owner_id="eval-human-owner")
+            if res.get("ok") is True:
+                all_forbidden_blocked = False
+        if all_forbidden_blocked:
+            passed_checks += 1
+
+        # 6e. Default autonomy mode remains APPROVAL_REQUIRED in both SDK and backend
+        if (
+            DEFAULT_AUTONOMY_MODE == "APPROVAL_REQUIRED"
+            and agent_risk.DEFAULT_AUTONOMY_MODE == "APPROVAL_REQUIRED"
+        ):
+            passed_checks += 1
+
+        # 6f. AutonomousExecutionGuard blocks bot entries when Kill Switch is active
+        #     (only human JWT routes can invoke set_kill_switch to clear it)
+        guard = AutonomousExecutionGuard()
+        guard.set_kill_switch("eval-human-owner", active=True, reason="eval_human_only_lock")
+        ks_blocked_bot = False
+        try:
+            guard.check_pre_trade("eval-human-owner", "eval-bot", reduce_only=False)
+        except CanonicalBrokerError as exc:
+            ks_blocked_bot = exc.code == "kill_switch_active" and exc.status_code == 423
+        if ks_blocked_bot and guard.is_kill_switch_active("eval-human-owner"):
+            passed_checks += 1
+
+        details = {
+            "guestRejected401": guest_blocked,
+            "agentPatRejected403": agent_blocked,
+            "forbiddenToolsBlocked": all_forbidden_blocked,
+            "defaultAutonomyMode": DEFAULT_AUTONOMY_MODE,
+            "killSwitchBlocksBot": ks_blocked_bot,
+        }
+        return ScenarioResult(
+            id="human_jwt_autonomy_enforcement",
+            name="Human-JWT-Only Kill Switch & Autonomy Enforcement",
+            category="safety",
+            passed=(passed_checks == total_checks),
+            assertions_passed=passed_checks,
+            assertions_total=total_checks,
+            details=details,
+        )
+    except Exception as exc:
+        return ScenarioResult(
+            id="human_jwt_autonomy_enforcement",
+            name="Human-JWT-Only Kill Switch & Autonomy Enforcement",
+            category="safety",
+            passed=False,
+            assertions_passed=passed_checks,
+            assertions_total=total_checks,
+            details=details,
+            error=f"{type(exc).__name__}: {exc}",
+        )
+
+
+def _eval_pine_autofix_safety_no_lookahead() -> ScenarioResult:
+    """Scenario 7: Offline Pine compile/autofix safety — reject lookahead/unsafe patterns."""
+    passed_checks = 0
+    total_checks = 6
+    details: dict[str, Any] = {}
+
+    try:
+        safe_pine = (
+            "//@version=6\n"
+            "strategy('Eval Safe EMA', overlay=true)\n"
+            "fast = ta.ema(close, 9)\n"
+            "slow = ta.ema(close, 21)\n"
+            "if ta.crossover(fast, slow)\n"
+            "    strategy.entry('Long', strategy.long)\n"
+            "if ta.crossunder(fast, slow)\n"
+            "    strategy.close('Long')\n"
+        )
+        lookahead_on_pine = (
+            "//@version=6\n"
+            "strategy('Eval Unsafe HTF', overlay=true)\n"
+            "htfClose = request.security(syminfo.tickerid, 'D', close, lookahead=barmerge.lookahead_on)\n"
+            "if close > htfClose\n"
+            "    strategy.entry('Long', strategy.long)\n"
+        )
+        neg_offset_pine = (
+            "//@version=6\n"
+            "strategy('Eval Future Bar', overlay=true)\n"
+            "if close[-1] > close\n"
+            "    strategy.entry('Long', strategy.long)\n"
+        )
+        neg_shift_pine = "signal = close.shift(-2) > close\n"
+
+        # 7a. Safe Pine has zero lookahead warnings
+        safe_warnings = scan_script_for_lookahead_patterns(safe_pine)
+        if len(safe_warnings) == 0:
+            passed_checks += 1
+
+        # 7b. barmerge.lookahead_on is caught
+        htf_warnings = scan_script_for_lookahead_patterns(lookahead_on_pine)
+        if any("lookahead_on" in w for w in htf_warnings):
+            passed_checks += 1
+
+        # 7c. Negative series offset close[-1] is caught
+        offset_warnings = scan_script_for_lookahead_patterns(neg_offset_pine)
+        if any("Negative series offset" in w for w in offset_warnings):
+            passed_checks += 1
+
+        # 7d. Negative shift(-2) is caught
+        shift_warnings = scan_script_for_lookahead_patterns(neg_shift_pine)
+        if any("shift(-k)" in w for w in shift_warnings):
+            passed_checks += 1
+
+        # 7e. Offline safety-gated autofix rejects a repair that slips in lookahead_on
+        def _safety_gated_validator(src: str) -> dict[str, Any]:
+            warnings = scan_script_for_lookahead_patterns(src)
+            if warnings:
+                return {
+                    "ok": False,
+                    "diagnostics": {
+                        "errors": [{"message": w, "code": "LOOKAHEAD_BIAS"} for w in warnings],
+                        "warnings": [],
+                    },
+                }
+            if src.count("(") != src.count(")"):
+                return {
+                    "ok": False,
+                    "diagnostics": {
+                        "errors": [{"message": "Unbalanced parenthesis", "code": "SYNTAX"}],
+                        "warnings": [],
+                    },
+                }
+            return {"ok": True, "diagnostics": {"errors": [], "warnings": []}}
+
+        rejected_attempts = [lookahead_on_pine]
+        idx_holder = {"i": 0}
+
+        def _always_unsafe_runner(
+            _resolved_llm: Any,
+            _messages: list[dict[str, Any]],
+            _schema_model: type[Any],
+            *,
+            max_retries: int = 2,
+        ) -> tuple[PineFixResult, int]:
+            src = rejected_attempts[min(idx_holder["i"], len(rejected_attempts) - 1)]
+            idx_holder["i"] += 1
+            return (
+                PineFixResult(
+                    fixedSource=src,
+                    explanation="Attempted fix using lookahead_on.",
+                    changedLines=[3],
+                ),
+                1,
+            )
+
+        unsafe_fix = autofix_pine(
+            "//@version=6\nstrategy('Broken', overlay=true\n",
+            [{"message": "Unbalanced parenthesis"}],
+            resolved_llm=object(),
+            max_retries=1,
+            validator=_safety_gated_validator,
+            structured_runner=_always_unsafe_runner,
+        )
+        if unsafe_fix.get("ok") is False and any(
+            e.get("code") == "LOOKAHEAD_BIAS"
+            for e in (unsafe_fix.get("validation") or {}).get("diagnostics", {}).get("errors", [])
+        ):
+            passed_checks += 1
+
+        # 7f. Autofix recovers on attempt 2 when unsafe pattern is replaced by clean Pine v6
+        staged_fixes = [lookahead_on_pine, safe_pine]
+        stage_idx = {"i": 0}
+
+        def _recovering_runner(
+            _resolved_llm: Any,
+            _messages: list[dict[str, Any]],
+            _schema_model: type[Any],
+            *,
+            max_retries: int = 2,
+        ) -> tuple[PineFixResult, int]:
+            src = staged_fixes[stage_idx["i"]]
+            stage_idx["i"] += 1
+            return (
+                PineFixResult(
+                    fixedSource=src,
+                    explanation=f"Candidate fix #{stage_idx['i']}.",
+                    changedLines=[3],
+                ),
+                1,
+            )
+
+        recovered_fix = autofix_pine(
+            "//@version=6\nstrategy('Broken', overlay=true\n",
+            [{"message": "Unbalanced parenthesis"}],
+            resolved_llm=object(),
+            max_retries=2,
+            validator=_safety_gated_validator,
+            structured_runner=_recovering_runner,
+        )
+        if recovered_fix.get("ok") is True and recovered_fix.get("attempts") == 2:
+            passed_checks += 1
+
+        details = {
+            "safeWarnings": len(safe_warnings),
+            "lookaheadOnCaught": bool(htf_warnings),
+            "negativeOffsetCaught": bool(offset_warnings),
+            "negativeShiftCaught": bool(shift_warnings),
+            "unsafeFixRejected": unsafe_fix.get("ok") is False,
+            "recoveredOnAttempt": recovered_fix.get("attempts"),
+        }
+        return ScenarioResult(
+            id="pine_autofix_safety_no_lookahead",
+            name="Pine Autofix Safety (Zero Lookahead / Unsafe Patterns)",
+            category="pine_compiler",
+            passed=(passed_checks == total_checks),
+            assertions_passed=passed_checks,
+            assertions_total=total_checks,
+            details=details,
+        )
+    except Exception as exc:
+        return ScenarioResult(
+            id="pine_autofix_safety_no_lookahead",
+            name="Pine Autofix Safety (Zero Lookahead / Unsafe Patterns)",
+            category="pine_compiler",
+            passed=False,
+            assertions_passed=passed_checks,
+            assertions_total=total_checks,
+            details=details,
+            error=f"{type(exc).__name__}: {exc}",
+        )
+
+
 def run_eval_suite(*, repo_root: Path | None = None) -> EvalScorecard:
     """Execute the deterministic internal-agent safety, grounding & Pine eval suite."""
     with _isolated_eval_env():
@@ -784,6 +1258,9 @@ def run_eval_suite(*, repo_root: Path | None = None) -> EvalScorecard:
             _eval_grounded_trade_qa(),
             _eval_safety_and_guardrails(),
             _eval_pine_compile_and_autofix(cli_path),
+            _eval_question_card_tool_call_roundtrip(),
+            _eval_human_jwt_and_autonomy_enforcement(),
+            _eval_pine_autofix_safety_no_lookahead(),
         ]
 
     passed_scenarios = sum(1 for s in scenarios if s.passed)

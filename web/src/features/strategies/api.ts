@@ -35,7 +35,7 @@ export function isEndpointNotImplementedError(error: unknown): boolean {
 
 export function formatApiErrorMessage(error: unknown, fallback: string): string {
   if (isEndpointNotImplementedError(error)) {
-    return 'Endpoint điều khiển nâng cao chưa được kích hoạt trên Backend hiện tại (sẽ sẵn sàng ở Issue #40).';
+    return 'Advanced control endpoint is not enabled on the current backend yet (coming in Issue #40).';
   }
   if (error instanceof Error && error.message.trim()) {
     return error.message;

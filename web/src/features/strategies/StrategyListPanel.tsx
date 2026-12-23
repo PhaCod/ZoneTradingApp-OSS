@@ -32,7 +32,7 @@ interface StrategyListPanelProps {
 }
 
 const SOURCE_OPTIONS: SelectOption[] = [
-  { value: 'all', label: 'Tất cả nguồn' },
+  { value: 'all', label: 'All sources' },
   { value: 'codex', label: 'Codex' },
   { value: 'claude', label: 'Claude' },
   { value: 'internal_ai', label: 'Internal AI' },
@@ -40,7 +40,7 @@ const SOURCE_OPTIONS: SelectOption[] = [
 ];
 
 const STATUS_OPTIONS: SelectOption[] = [
-  { value: 'all', label: 'Tất cả trạng thái' },
+  { value: 'all', label: 'All statuses' },
   { value: 'draft', label: 'Draft' },
   { value: 'backtested', label: 'Backtested' },
   { value: 'paper_running', label: 'Paper Running' },
@@ -50,7 +50,7 @@ const STATUS_OPTIONS: SelectOption[] = [
 ];
 
 const MARKET_OPTIONS: SelectOption[] = [
-  { value: 'all', label: 'Tất cả thị trường' },
+  { value: 'all', label: 'All markets' },
   { value: 'crypto', label: 'Crypto' },
   { value: 'vn_stock', label: 'VN-Stock' },
   { value: 'forex_mt5', label: 'Forex / MT5' },
@@ -92,35 +92,35 @@ export function StrategyListPanel({
 
   return (
     <Card
-      title={`Thuật toán (${filtered.length})`}
-      description="Đồng bộ realtime từ Codex, Claude, Internal AI & Manual"
+      title={`Strategies (${filtered.length})`}
+      description="Realtime sync from Codex, Claude, Internal AI & Manual"
       className="h-full"
     >
       <div className="flex flex-col gap-3">
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <Input
-            label="Tìm tên hoặc mã"
+            label="Search name or symbol"
             labelHidden
-            placeholder="Tìm tên, symbol (VD: BTCUSDT, XAUUSD)..."
+            placeholder="Search name, symbol (e.g. BTCUSDT, XAUUSD)..."
             value={filters.query}
             onChange={(value) => onFiltersChange({ ...filters, query: value })}
           />
           <Select
-            label="Nguồn tạo"
+            label="Source"
             labelHidden
             value={filters.source}
             options={SOURCE_OPTIONS}
             onChange={(value) => onFiltersChange({ ...filters, source: value })}
           />
           <Select
-            label="Trạng thái"
+            label="Status"
             labelHidden
             value={filters.status}
             options={STATUS_OPTIONS}
             onChange={(value) => onFiltersChange({ ...filters, status: value })}
           />
           <Select
-            label="Thị trường"
+            label="Market"
             labelHidden
             value={filters.market}
             options={MARKET_OPTIONS}
@@ -130,12 +130,12 @@ export function StrategyListPanel({
 
         {loading && strategies.length === 0 ? (
           <div className="py-8 text-center text-xs text-[var(--muted)]">
-            Đang tải danh sách thuật toán...
+            Loading strategies...
           </div>
         ) : filtered.length === 0 ? (
           <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-[var(--border)] p-6 text-center text-xs text-[var(--muted)]">
             <Search size={18} aria-hidden="true" />
-            <span>Không có thuật toán nào khớp bộ lọc hiện tại.</span>
+            <span>No strategies match the current filters.</span>
           </div>
         ) : (
           <div
@@ -189,12 +189,12 @@ export function StrategyListPanel({
                         variant={isSelected ? 'primary' : 'secondary'}
                         onPress={() => onSelect(strategy.id)}
                       >
-                        {isSelected ? 'Đang xem' : 'Chi tiết'}
+                        {isSelected ? 'Viewing' : 'Details'}
                       </Button>
                       <Button
                         size="sm"
                         variant="ghost"
-                        aria-label={`Mở ${strategy.name} trên Chart`}
+                        aria-label={`Open ${strategy.name} on Chart`}
                         onPress={() =>
                           navigate(
                             buildChartDeepLink({
@@ -236,7 +236,7 @@ export function StrategyListPanel({
                       </div>
                     </div>
                     <div>
-                      <div className="text-[var(--muted)]">Lệnh khớp</div>
+                      <div className="text-[var(--muted)]">Filled</div>
                       <div className="font-semibold text-[var(--foreground)]">
                         {filledOrders}
                       </div>

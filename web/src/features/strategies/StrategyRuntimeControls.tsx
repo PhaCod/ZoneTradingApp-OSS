@@ -40,8 +40,8 @@ interface StrategyRuntimeControlsProps {
 }
 
 const RUNTIME_MODE_OPTIONS: SelectOption[] = [
-  { value: 'PAPER_FORWARD', label: 'PAPER_FORWARD (Mô phỏng thời gian thực)' },
-  { value: 'LIVE_CONTROLLED', label: 'LIVE_CONTROLLED (Thực thi thật có kiểm soát)' },
+  { value: 'PAPER_FORWARD', label: 'PAPER_FORWARD (Realtime simulation)' },
+  { value: 'LIVE_CONTROLLED', label: 'LIVE_CONTROLLED (Controlled live execution)' },
 ];
 
 export function StrategyRuntimeControls({
@@ -79,8 +79,8 @@ export function StrategyRuntimeControls({
         }
         setFeedback({
           status: 'warning',
-          title: 'Không thể tải danh sách AlgoRuntime',
-          message: formatApiErrorMessage(err, 'Lỗi khi tải trạng thái AlgoRuntime.'),
+          title: 'Unable to load AlgoRuntime list',
+          message: formatApiErrorMessage(err, 'Failed to load AlgoRuntime status.'),
         });
       } finally {
         if (active) {
@@ -148,14 +148,14 @@ export function StrategyRuntimeControls({
       ]);
       setFeedback({
         status: 'success',
-        title: 'Đã khởi chạy AlgoRuntime Worker',
-        message: `Deployment ${res.deployment.deploymentId} đang chạy ở chế độ ${res.deployment.mode}.`,
+        title: 'AlgoRuntime worker started',
+        message: `Deployment ${res.deployment.deploymentId} is running in ${res.deployment.mode} mode.`,
       });
     } catch (err) {
       setFeedback({
         status: 'danger',
-        title: 'Không thể khởi chạy Worker',
-        message: formatApiErrorMessage(err, 'Lỗi khởi chạy AlgoRuntime deployment.'),
+        title: 'Failed to start worker',
+        message: formatApiErrorMessage(err, 'Failed to start AlgoRuntime deployment.'),
       });
     } finally {
       setBusyId(null);
@@ -172,14 +172,14 @@ export function StrategyRuntimeControls({
       );
       setFeedback({
         status: 'success',
-        title: 'Đã dừng Worker',
-        message: `Deployment ${deploymentId} đã chuyển sang STOPPED.`,
+        title: 'Worker stopped',
+        message: `Deployment ${deploymentId} transitioned to STOPPED.`,
       });
     } catch (err) {
       setFeedback({
         status: 'warning',
-        title: 'Dừng Worker thất bại',
-        message: formatApiErrorMessage(err, 'Không thể dừng deployment.'),
+        title: 'Failed to stop worker',
+        message: formatApiErrorMessage(err, 'Unable to stop deployment.'),
       });
     } finally {
       setBusyId(null);
@@ -199,14 +199,14 @@ export function StrategyRuntimeControls({
       );
       setFeedback({
         status: 'danger',
-        title: 'Đã Emergency Halt Worker',
-        message: `Deployment ${deploymentId} đã bị ngắt khẩn cấp (HALTED).`,
+        title: 'Worker emergency halted',
+        message: `Deployment ${deploymentId} was emergency halted (HALTED).`,
       });
     } catch (err) {
       setFeedback({
         status: 'warning',
-        title: 'Emergency Halt thất bại',
-        message: formatApiErrorMessage(err, 'Không thể halt deployment.'),
+        title: 'Emergency Halt failed',
+        message: formatApiErrorMessage(err, 'Unable to halt deployment.'),
       });
     } finally {
       setBusyId(null);
@@ -223,14 +223,14 @@ export function StrategyRuntimeControls({
       );
       setFeedback({
         status: 'success',
-        title: 'Đã reset Circuit Breaker',
-        message: `Deployment ${deploymentId} đã được khôi phục trạng thái.`,
+        title: 'Circuit Breaker reset',
+        message: `Deployment ${deploymentId} has been restored.`,
       });
     } catch (err) {
       setFeedback({
         status: 'warning',
-        title: 'Reset Circuit Breaker thất bại',
-        message: formatApiErrorMessage(err, 'Không thể reset circuit breaker.'),
+        title: 'Circuit Breaker reset failed',
+        message: formatApiErrorMessage(err, 'Unable to reset circuit breaker.'),
       });
     } finally {
       setBusyId(null);
@@ -254,7 +254,7 @@ export function StrategyRuntimeControls({
           onPress={() => setRefreshTick((t) => t + 1)}
         >
           <RefreshCw size={13} aria-hidden="true" />
-          <span>Đồng bộ Worker</span>
+          <span>Sync Worker</span>
         </Button>
       </div>
 
@@ -271,7 +271,7 @@ export function StrategyRuntimeControls({
       {/* Deploy new worker */}
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         <Select
-          label="Chế độ Runtime"
+          label="Runtime Mode"
           value={deployMode}
           options={RUNTIME_MODE_OPTIONS}
           onChange={(v) =>
@@ -282,7 +282,7 @@ export function StrategyRuntimeControls({
           label="Account Key"
           value={accountKey}
           onChange={setAccountKey}
-          placeholder="paper:default hoặc mt5:live-01"
+          placeholder="paper:default or mt5:live-01"
         />
         <div className="flex items-end">
           <Button
@@ -300,7 +300,7 @@ export function StrategyRuntimeControls({
       {/* Active Deployments */}
       {strategyDeployments.length === 0 ? (
         <div className="rounded-md border border-dashed border-[var(--border)] p-3 text-center text-xs text-[var(--muted)]">
-          Chưa có AlgoRuntime worker nào đang chạy cho thuật toán này.
+          No AlgoRuntime worker is currently running for this strategy.
         </div>
       ) : (
         <div className="flex flex-col gap-2.5">
@@ -425,7 +425,7 @@ export function StrategyRuntimeControls({
         </div>
         {signalFeed.length === 0 ? (
           <div className="text-xs text-[var(--muted)]">
-            Chưa có tín hiệu hoặc cảnh báo chặn lệnh (NewsBlackout / StoplossGuard) gần đây.
+            No recent signals or order guard alerts (NewsBlackout / StoplossGuard).
           </div>
         ) : (
           <div

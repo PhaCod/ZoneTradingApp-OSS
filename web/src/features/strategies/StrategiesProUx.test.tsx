@@ -256,7 +256,7 @@ describe('Strategies Pro UX (Issue #102)', () => {
 
     // 1. Trigger Backtest
     const runBacktestBtn = await screen.findByRole('button', {
-      name: /^Chạy Backtest$/i,
+      name: /^Run Backtest$/i,
     });
     const btCallsBefore = listBtSpy.mock.calls.length;
     await user.click(runBacktestBtn);
@@ -363,21 +363,21 @@ describe('Strategies Pro UX (Issue #102)', () => {
     await waitFor(() => {
       expect(promoteSpy).toHaveBeenCalledWith('str_alpha_01', 'validated');
       expect(
-        screen.getByText(/Chưa đủ điều kiện chuyển giai đoạn \(409\)/i),
+        screen.getByText(/Stage promotion blocked \(409\)/i),
       ).toBeInTheDocument();
     });
 
     // Retry promote succeeds
     await user.click(screen.getByRole('button', { name: /Promote Stage/i }));
     await waitFor(() => {
-      expect(screen.getByText(/Promote vòng đời thành công/i)).toBeInTheDocument();
+      expect(screen.getByText(/Lifecycle promoted/i)).toBeInTheDocument();
     });
 
     // Rollback version
     await user.click(screen.getByRole('button', { name: /Rollback Version/i }));
     await waitFor(() => {
       expect(rollbackSpy).toHaveBeenCalledWith('str_alpha_01', 1, 'Rollback to v1');
-      expect(screen.getByText(/Rollback phiên bản thành công/i)).toBeInTheDocument();
+      expect(screen.getByText(/Version rollback succeeded/i)).toBeInTheDocument();
     });
 
     // Clone Strategy
@@ -394,9 +394,9 @@ describe('Strategies Pro UX (Issue #102)', () => {
     // New Strategy Modal (click header button)
     const newButtons = screen.getAllByRole('button', { name: /New Strategy/i });
     await user.click(newButtons[0]!);
-    const nameInput = await screen.findByLabelText(/Tên thuật toán/i);
+    const nameInput = await screen.findByLabelText(/Strategy name/i);
     await user.type(nameInput, 'ETH Breakout Pro');
-    await user.click(screen.getByRole('button', { name: /Tạo thuật toán/i }));
+    await user.click(screen.getByRole('button', { name: /Create strategy/i }));
 
     await waitFor(() => {
       expect(createSpy).toHaveBeenCalledWith(

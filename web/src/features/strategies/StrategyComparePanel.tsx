@@ -119,8 +119,8 @@ export function StrategyComparePanel({
 
   return (
     <Card
-      title="So sánh Thuật toán (Side-by-Side Compare)"
-      description="Chọn 2–3 thuật toán để đối chiếu hiệu năng, rủi ro và trùng lặp phơi nhiễm symbol/hướng."
+      title="Side-by-Side Strategy Compare"
+      description="Select 2–3 strategies to compare performance, risk, and symbol/direction overlap."
     >
       <div
         className="flex flex-col gap-4"
@@ -129,11 +129,11 @@ export function StrategyComparePanel({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 text-xs text-[var(--muted)]">
             <GitCompareArrows size={14} aria-hidden="true" />
-            <span>Đã chọn {selectedStrategies.length} / 3 thuật toán</span>
+            <span>Selected {selectedStrategies.length} / 3 strategies</span>
           </div>
           <Button size="sm" variant="ghost" onPress={onClose}>
             <X size={13} aria-hidden="true" />
-            <span>Đóng so sánh</span>
+            <span>Close compare</span>
           </Button>
         </div>
 
@@ -156,15 +156,15 @@ export function StrategyComparePanel({
         </div>
 
         {selectedStrategies.length < 2 ? (
-          <Alert status="default" title="Chọn ít nhất 2 thuật toán">
-            Chọn từ 2 đến 3 thuật toán phía trên để hiển thị bảng đối chiếu chi tiết.
+          <Alert status="default" title="Select at least 2 strategies">
+            Choose 2 to 3 strategies above to view the side-by-side comparison table.
           </Alert>
         ) : (
           <>
             {overlaps.length > 0 && (
               <Alert
                 status="warning"
-                title="Cảnh báo trùng lặp phơi nhiễm Symbol / Hướng"
+                title="Symbol / Direction Exposure Overlap Warning"
               >
                 <div
                   className="flex flex-col gap-1 text-xs"
@@ -174,10 +174,10 @@ export function StrategyComparePanel({
                     <div key={ov.symbol} className="flex flex-wrap items-center gap-1.5">
                       <AlertTriangle size={13} aria-hidden="true" />
                       <strong>{ov.symbol}</strong>
-                      <span>trùng giữa {ov.strategies.join(' & ')}</span>
+                      <span>shared between {ov.strategies.join(' & ')}</span>
                       {ov.sharedDirections.length > 0 && (
                         <Chip color="warning">
-                          Hướng trùng: {ov.sharedDirections.join(', ')}
+                          Shared direction: {ov.sharedDirections.join(', ')}
                         </Chip>
                       )}
                     </div>
@@ -193,7 +193,7 @@ export function StrategyComparePanel({
               >
                 <thead className="border-b border-[var(--border)] bg-[var(--surface)]/70 text-[11px] text-[var(--muted)]">
                   <tr>
-                    <th className="px-3 py-2">Chỉ số</th>
+                    <th className="px-3 py-2">Metric</th>
                     {selectedStrategies.map((s) => {
                       const src = resolveSourceBadge(s);
 
