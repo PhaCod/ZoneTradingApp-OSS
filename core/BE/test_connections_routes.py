@@ -737,6 +737,9 @@ class ConnectionsPortfolioRoutesTests(unittest.TestCase):
         self.app.dependency_overrides[connections_routes.get_registry_builder] = (
             lambda: _build_rich_registry
         )
+        self.app.dependency_overrides[connections_routes.get_fx_rate_provider] = (
+            lambda: connections_routes.default_fx_rate
+        )
 
         # USD summary
         res_usd = self.client.get(
@@ -745,6 +748,8 @@ class ConnectionsPortfolioRoutesTests(unittest.TestCase):
         self.assertEqual(res_usd.status_code, 200, res_usd.text)
         usd = res_usd.json()
         self.assertEqual(usd["reportingCurrency"], "USD")
+        self.assertIn("fxSource", usd)
+        self.assertIn("fxUpdatedAt", usd)
         self.assertFalse(usd["fallbackMode"])
         # Strict REAL vs VIRTUAL separation:
         # REAL = 10,200 + 10,000 = 20,200 USD (2 accounts)

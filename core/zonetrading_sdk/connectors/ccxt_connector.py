@@ -792,8 +792,8 @@ class CcxtConnector:
                 except Exception:
                     market_info = None
 
-        min_qty = 0.001
-        qty_step = 0.001
+        min_qty: float | None = None
+        qty_step: float | None = None
         max_qty = 100_000.0
         tick_size = 0.01
         contract_size = 1.0
@@ -802,14 +802,27 @@ class CcxtConnector:
             precision = market_info.get("precision") or {}
             limits = market_info.get("limits") or {}
             amt_limits = limits.get("amount") or {}
-            qty_step = _precision_to_step(precision.get("amount"), qty_step)
-            min_qty = float(amt_limits.get("min") or qty_step or min_qty)
+            parsed_step = _precision_to_step(precision.get("amount"), 0.0)
+            if parsed_step > 0.0:
+                qty_step = parsed_step
+            raw_min = amt_limits.get("min")
+            if raw_min is not None and float(raw_min) > 0.0:
+                min_qty = float(raw_min)
+            elif qty_step is not None and qty_step > 0.0:
+                min_qty = qty_step
             if amt_limits.get("max") is not None:
                 max_qty = float(amt_limits["max"])
             tick_size = _precision_to_step(precision.get("price"), tick_size)
             if market_info.get("contractSize") is not None:
                 contract_size = float(market_info["contractSize"] or 1.0)
             quote_ccy = str(market_info.get("quote") or "USDT").upper()
+        if qty_step is None or qty_step <= 0.0 or min_qty is None or min_qty <= 0.0:
+            if self.trade_mode == "REAL":
+                raise InvalidQuantityError(
+                    f"{self.label} load_markets() missing valid amount precision/min limit for live symbol '{raw_sym}'."
+                )
+            qty_step = 0.001 if (qty_step is None or qty_step <= 0.0) else qty_step
+            min_qty = 0.001 if (min_qty is None or min_qty <= 0.0) else min_qty
 
         spec = SymbolSpec(
             symbol=canonical_ccxt_symbol_segment(raw_sym, self._market),
@@ -860,6 +873,9 @@ class CcxtConnector:
             # Spot allows selling spot holdings or rejecting if no position; exchange enforces balance.
             pass
         raw_sym = self._resolve_raw_symbol(req.symbol)
+        if self.trade_mode == "REAL":
+            # Ensure real load_markets() precision/limits are loaded before live submission
+            self.get_symbol_spec(raw_sym)
         client = self._get_client()
         started = time.perf_counter()
 

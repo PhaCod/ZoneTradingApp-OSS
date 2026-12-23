@@ -77,8 +77,10 @@ from zonetrading_sdk.execution.registry import ConnectorRegistry
 from zonetrading_sdk.fallback import is_sdk_enabled
 from zonetrading_sdk.portfolio.aggregator import (
     FxRateProvider,
+    LiveFxRateProvider,
     PortfolioAggregator,
     default_fx_rate,
+    fx_provider_metadata,
 )
 from zonetrading_sdk.vault.local_vault import (
     LocalCredentialVault,
@@ -220,8 +222,23 @@ def get_paper_quote_provider() -> QuoteProvider:
     return _default_quote_provider
 
 
+def _get_active_market_registry() -> Any | None:
+    try:
+        from BE.market_data.registry import active_registry
+
+        return active_registry()
+    except Exception:
+        return None
+
+
+_live_fx_rate_provider = LiveFxRateProvider(
+    ttl_sec=300.0,
+    registry_getter=_get_active_market_registry,
+)
+
+
 def get_fx_rate_provider() -> FxRateProvider:
-    return default_fx_rate
+    return _live_fx_rate_provider
 
 
 def get_registry_builder() -> RegistryBuilder | None:
@@ -1357,6 +1374,7 @@ def get_portfolio_summary(
         "fallbackMode": bool(
             summary.get("fallbackMode", summary.get("fallbackUsed", False))
         ),
+        **fx_provider_metadata(fx_rate_provider),
         "realSummary": summary.get("realSummary"),
         "virtualSummary": summary.get("virtualSummary"),
         "accounts": summary.get("accounts", []),
@@ -1464,6 +1482,7 @@ def get_portfolio_holdings(
     result["holdings"] = normalized_holdings
     result["count"] = len(normalized_holdings)
     result["fallbackMode"] = False
+    result.update(fx_provider_metadata(fx_rate_provider))
     return result
 
 
@@ -1521,6 +1540,7 @@ def get_portfolio_allocation(
     aggregator = PortfolioAggregator(registry, fx_rate=fx_rate_provider)
     result = aggregator.aggregate_allocation(reporting_currency=reporting_currency)
     result["fallbackMode"] = False
+    result.update(fx_provider_metadata(fx_rate_provider))
     return result
 
 

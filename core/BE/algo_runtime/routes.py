@@ -63,7 +63,7 @@ class StartDeploymentBody(BaseModel):
     strategyVersionId: str | None = Field(default=None, max_length=120)
     expectedTradeMode: Literal["PAPER", "DEMO", "LIVE"] | None = None
     tickTimeoutSec: float = Field(default=2.0, gt=0.05, le=30.0)
-    cpuLimitSec: int | None = Field(default=30, ge=1, le=3600)
+    cpuLimitSec: int | None = Field(default=None, ge=1, le=3600)
     maxMemoryMb: float = Field(default=512.0, ge=16.0, le=8192.0)
     maxConsecutiveErrors: int = Field(default=3, ge=1, le=100)
     maxStaleFeedSec: float = Field(default=30.0, gt=0.05, le=3600.0)

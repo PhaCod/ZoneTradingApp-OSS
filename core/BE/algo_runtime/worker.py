@@ -347,10 +347,160 @@ def validate_strategy_spec(strategy: str) -> str:
     return raw
 
 
+class _WorkerExecutionPort:
+    """IPC-safe ``ExecutionPort`` adapter capturing ``StrategyBase`` orders as ``OrderIntent``s.
+
+    Runs strictly inside the isolated child process with NO broker credentials or
+    ``ExecutionRouter`` access.
+    """
+
+    def __init__(self) -> None:
+        self._pending: list[dict[str, Any]] = []
+
+    def submit_order(self, req: Any) -> None:
+        self._pending.append(
+            {
+                "intentId": str(getattr(req, "client_order_id", "") or f"intent_{uuid4().hex[:12]}"),
+                "symbol": str(getattr(req, "symbol", "")),
+                "side": str(getattr(req, "side", "BUY")).upper(),
+                "orderType": str(getattr(req, "order_type", "MARKET")).upper(),
+                "quantity": float(getattr(req, "quantity", 0.0)),
+                "price": getattr(req, "price", None),
+                "stopLoss": getattr(req, "stop_loss", None),
+                "takeProfit": getattr(req, "take_profit", None),
+                "reduceOnly": bool(getattr(req, "reduce_only", False)),
+                "reason": str(getattr(req, "comment", "") or "strategy_base"),
+            }
+        )
+        return None
+
+    def modify_order(
+        self, order_id: str, mod: Any, *, strategy_id: str | None = None
+    ) -> None:
+        return None
+
+    def cancel_order(self, order_id: str, *, strategy_id: str | None = None) -> None:
+        return None
+
+    def close_position(
+        self,
+        position_id: str | None = None,
+        *,
+        symbol: str | None = None,
+        quantity: float | None = None,
+        strategy_id: str | None = None,
+    ) -> None:
+        if symbol and quantity:
+            self._pending.append(
+                {
+                    "symbol": str(symbol),
+                    "side": "SELL",
+                    "orderType": "MARKET",
+                    "quantity": float(quantity),
+                    "reduceOnly": True,
+                    "reason": "strategy_base_close_position",
+                }
+            )
+        return None
+
+    def get_positions(self, symbol: str | None = None) -> tuple[Any, ...]:
+        return ()
+
+    def get_open_orders(self, symbol: str | None = None) -> tuple[Any, ...]:
+        return ()
+
+    def get_account_snapshot(self) -> None:
+        return None
+
+    def drain_intents(self) -> list[dict[str, Any]]:
+        out = list(self._pending)
+        self._pending.clear()
+        return out
+
+
+def adapt_strategy_base(
+    strategy_cls: type[Any],
+    params: dict[str, Any],
+) -> Callable[[dict[str, Any], dict[str, Any]], list[dict[str, Any]]]:
+    """Wrap a ``zonetrading_sdk.runtime.StrategyBase`` subclass for ``IsolatedStrategyWorker``."""
+    from zonetrading_sdk.runtime.events import BarEvent, TickEvent
+
+    port = _WorkerExecutionPort()
+    strategy_id = str(params.get("strategy_id") or strategy_cls.__name__)
+    raw_symbols = params.get("symbols")
+    symbols = tuple(str(s) for s in raw_symbols) if isinstance(raw_symbols, (list, tuple)) else ()
+    timeframe = str(params.get("timeframe") or "1h")
+    instance = strategy_cls(
+        strategy_id,
+        symbols=symbols,
+        timeframe=timeframe,
+        execution_port=port,
+    )
+    instance.start()
+
+    def _on_payload(tick: dict[str, Any], _state: dict[str, Any]) -> list[dict[str, Any]]:
+        symbol = str(tick.get("symbol") or (symbols[0] if symbols else ""))
+        ts_raw = tick.get("timestamp_ns") or tick.get("ts_event_ns")
+        if ts_raw is not None:
+            ts_ns = int(ts_raw)
+        else:
+            ts_ms = tick.get("timestamp_ms") or tick.get("timestampMs")
+            ts_sec = tick.get("time_sec")
+            if ts_ms is not None:
+                ts_ns = int(float(ts_ms) * 1_000_000)
+            elif ts_sec is not None:
+                ts_ns = int(float(ts_sec) * 1_000_000_000)
+            else:
+                ts_ns = time.time_ns()
+
+        if all(k in tick for k in ("open", "high", "low", "close")):
+            ev = BarEvent(
+                symbol=symbol,
+                timeframe=str(tick.get("timeframe") or timeframe),
+                open=float(tick["open"]),
+                high=float(tick["high"]),
+                low=float(tick["low"]),
+                close=float(tick["close"]),
+                volume=float(tick.get("volume") or 0.0),
+                ts_event_ns=ts_ns,
+                ts_init_ns=ts_ns,
+                source=str(tick.get("source") or "algo_runtime"),
+                closed=bool(tick.get("closed", True)),
+            )
+            instance.on_bar(ev)
+        else:
+            price = float(tick.get("price", tick.get("close", 0.0)))
+            ev_tick = TickEvent(
+                symbol=symbol,
+                price=price,
+                size=float(tick.get("size", tick.get("volume", 0.0)) or 0.0),
+                ts_event_ns=ts_ns,
+                ts_init_ns=ts_ns,
+                source=str(tick.get("source") or "algo_runtime"),
+            )
+            instance.on_tick(ev_tick)
+        return port.drain_intents()
+
+    return _on_payload
+
+
+def _is_strategy_base_subclass(obj: Any) -> bool:
+    if not isinstance(obj, type):
+        return False
+    try:
+        from zonetrading_sdk.runtime.strategy import StrategyBase
+
+        return issubclass(obj, StrategyBase) and obj is not StrategyBase
+    except Exception:
+        return False
+
+
 def _resolve_strategy_callable(
     strategy: str | Callable[[dict[str, Any], dict[str, Any]], Any],
     params: dict[str, Any],
 ) -> Callable[[dict[str, Any], dict[str, Any]], Any]:
+    if _is_strategy_base_subclass(strategy):
+        return adapt_strategy_base(strategy, params)  # type: ignore[arg-type]
     if callable(strategy):
         return strategy
     raw = validate_strategy_spec(strategy)
@@ -358,6 +508,8 @@ def _resolve_strategy_callable(
         mod_name, attr_name = raw.split(":", 1)
         mod = importlib.import_module(mod_name)
         fn = getattr(mod, attr_name)
+        if _is_strategy_base_subclass(fn):
+            return adapt_strategy_base(fn, params)
         if not callable(fn):
             raise TypeError(f"Resolved object '{raw}' is not callable.")
         return fn
@@ -498,7 +650,7 @@ class IsolatedStrategyWorker:
         *,
         params: dict[str, Any] | None = None,
         tick_timeout_sec: float = 2.0,
-        cpu_limit_sec: int | None = 30,
+        cpu_limit_sec: int | None = None,
         max_memory_mb: float = 512.0,
         startup_timeout_sec: float = 10.0,
     ) -> None:

@@ -9,6 +9,13 @@ from typing import Any
 
 from BE.workspace_storage import connection as workspace_connection
 from zonetrading_sdk.connectors.base import BrokerConnector
+from zonetrading_sdk.execution.reconciler import (
+    DiscrepancyKind,
+    ExecutionReconciler,
+    ReconciliationDiscrepancy,
+    classify_close_reason,
+    normalize_broker_order_status,
+)
 from zonetrading_sdk.execution.router import _init_sdk_tables
 from zonetrading_sdk.models import (
     CanonicalOrder,
@@ -16,18 +23,6 @@ from zonetrading_sdk.models import (
     ExecutionReceipt,
     OrderStatus,
 )
-
-_BINANCE_STATUS_MAP: dict[str, OrderStatus] = {
-    "NEW": "OPEN",
-    "PARTIALLY_FILLED": "PARTIAL",
-    "FILLED": "FILLED",
-    "CANCELED": "CANCELLED",
-    "CANCELLED": "CANCELLED",
-    "PENDING_CANCEL": "OPEN",
-    "REJECTED": "REJECTED",
-    "EXPIRED": "REJECTED",
-    "EXPIRED_IN_MATCH": "REJECTED",
-}
 
 
 def _init_reconciler_tables(db: Any) -> None:
@@ -85,16 +80,7 @@ def _init_reconciler_tables(db: Any) -> None:
 
 
 def _infer_close_reason(orig_type: str, exec_type: str, reduce_only: bool) -> str:
-    upper = orig_type.upper()
-    if "STOP" in upper:
-        return "SL_HIT"
-    if "TAKE_PROFIT" in upper:
-        return "TP_HIT"
-    if reduce_only:
-        return "REDUCE_ONLY_FILL"
-    if exec_type.upper() == "LIQUIDATION":
-        return "LIQUIDATION"
-    return "EXTERNAL_CLOSE"
+    return classify_close_reason(orig_type, exec_type, reduce_only)
 
 
 class CrossProviderReconciler:
@@ -102,6 +88,7 @@ class CrossProviderReconciler:
 
     def __init__(self, *, periodic_interval_sec: float = 1.0) -> None:
         self.periodic_interval_sec = max(0.05, float(periodic_interval_sec))
+        self.core_reconciler = ExecutionReconciler(emit_risk_events=False)
         self._global_lock = threading.RLock()
         self._account_locks: dict[tuple[str, str], threading.RLock] = {}
         self._last_seq: dict[tuple[str, str], int] = {}
@@ -401,7 +388,7 @@ class CrossProviderReconciler:
                 orig_type_raw = str(payload.get("ot") or order_type_raw).upper()
                 raw_status = str(payload.get("X") or "NEW").upper()
                 exec_type = str(payload.get("x") or "").upper()
-                status: OrderStatus = _BINANCE_STATUS_MAP.get(raw_status, "OPEN")
+                status: OrderStatus = normalize_broker_order_status(raw_status, "OPEN")  # type: ignore[assignment]
                 orig_qty = float(payload.get("q", 0.0) or 0.0)
                 cum_filled = float(payload.get("z", 0.0) or 0.0)
                 last_fill_qty = float(payload.get("l", 0.0) or 0.0)
@@ -695,6 +682,7 @@ class CrossProviderReconciler:
             positions_closed = 0
             orders_synced = 0
             orders_closed = 0
+            discrepancies: list[dict[str, Any]] = []
 
             with workspace_connection() as db:
                 _init_reconciler_tables(db)
@@ -739,12 +727,38 @@ class CrossProviderReconciler:
                     prev = existing_pos_by_key.get(pkey)
                     if prev is None:
                         positions_opened += 1
+                        discrepancies.append(
+                            ReconciliationDiscrepancy(
+                                kind="UNTRACKED_BROKER_POSITION",
+                                entity_type="POSITION",
+                                entity_id=pkey,
+                                symbol=pos.symbol,
+                                strategy_id=None,
+                                local_value=None,
+                                broker_value={"quantity": float(pos.quantity), "side": pos.side},
+                                action_taken="adopted_broker_position",
+                                severity="WARNING",
+                            ).payload()
+                        )
                     elif (
                         abs(float(prev["quantity"]) - float(pos.quantity)) > 1e-9
                         or prev["stop_loss"] != pos.stop_loss
                         or prev["take_profit"] != pos.take_profit
                     ):
                         positions_updated += 1
+                        discrepancies.append(
+                            ReconciliationDiscrepancy(
+                                kind="POSITION_QTY_MISMATCH",
+                                entity_type="POSITION",
+                                entity_id=pkey,
+                                symbol=pos.symbol,
+                                strategy_id=None,
+                                local_value={"quantity": float(prev["quantity"])},
+                                broker_value={"quantity": float(pos.quantity)},
+                                action_taken="synced_position_from_broker",
+                                severity="WARNING",
+                            ).payload()
+                        )
                     db.execute(
                         """INSERT INTO algo_reconciled_positions(
                             owner_id, account_key, position_key, symbol, side, quantity,
@@ -774,6 +788,19 @@ class CrossProviderReconciler:
                 for pkey, prev in existing_pos_by_key.items():
                     if pkey not in seen_pos_keys:
                         positions_closed += 1
+                        discrepancies.append(
+                            ReconciliationDiscrepancy(
+                                kind="EXTERNAL_CLOSE",
+                                entity_type="POSITION",
+                                entity_id=pkey,
+                                symbol=str(prev["symbol"]),
+                                strategy_id=None,
+                                local_value={"quantity": float(prev["quantity"])},
+                                broker_value=None,
+                                action_taken="closed_externally_closed_position",
+                                severity="CRITICAL",
+                            ).payload()
+                        )
                         db.execute(
                             """UPDATE algo_reconciled_positions
                             SET quantity=0.0, status='CLOSED', close_reason='EXTERNAL_CLOSE_OR_SL_TP',
@@ -829,15 +856,31 @@ class CrossProviderReconciler:
                         orders_closed += 1
                         final_status = "CANCELLED"
                         cid = str(prev_ord["client_order_id"] or "")
+                        disc_kind: DiscrepancyKind = "GHOST_ORDER"
                         if callable(reconcile_fn) and cid:
                             rec = reconcile_fn(cid, str(prev_ord["symbol"]))
                             if rec is not None:
                                 final_status = rec.status
+                                if rec.status == "FILLED":
+                                    disc_kind = "EXTERNAL_FILL"
                                 if rec.status in ("FILLED", "PARTIAL", "CANCELLED"):
                                     if self._update_idempotency_tx(
                                         db, owner_id, account_key, cid, rec, create_if_missing=False
                                     ):
                                         reconciled_unknown += 1
+                        discrepancies.append(
+                            ReconciliationDiscrepancy(
+                                kind=disc_kind,
+                                entity_type="ORDER",
+                                entity_id=okey,
+                                symbol=str(prev_ord["symbol"]),
+                                strategy_id=None,
+                                local_value={"status": str(prev_ord["status"])},
+                                broker_value={"status": final_status},
+                                action_taken=f"synced_order_as_{final_status}",
+                                severity="WARNING",
+                            ).payload()
+                        )
                         db.execute(
                             """UPDATE algo_reconciled_orders
                             SET status=?, updated_at_ms=?
@@ -859,6 +902,7 @@ class CrossProviderReconciler:
                 "ordersSynced": orders_synced,
                 "ordersClosed": orders_closed,
                 "openOrdersCount": len(broker_orders),
+                "discrepancies": discrepancies,
                 "latencyMs": latency_ms,
             }
 

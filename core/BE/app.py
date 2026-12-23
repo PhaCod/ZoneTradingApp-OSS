@@ -201,6 +201,8 @@ from BE.execution_routes import router as execution_router
 app.include_router(execution_router)
 from BE.events_routes import router as events_router
 app.include_router(events_router)
+from BE.options_routes import router as options_router
+app.include_router(options_router)
 from BE.algo_runtime.routes import router as algo_runtime_router
 app.include_router(algo_runtime_router)
 from BE.access_control import install_access_control

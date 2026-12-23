@@ -5,7 +5,13 @@ from __future__ import annotations
 import threading
 from typing import Any
 
+from zonetrading_sdk.capabilities import (
+    PROVIDER_CAPABILITIES,
+    get_provider_capabilities,
+)
 from zonetrading_sdk.connectors.base import BrokerConnector
+
+KNOWN_PROVIDERS: tuple[str, ...] = tuple(PROVIDER_CAPABILITIES.keys())
 
 
 def make_account_key(provider_id: str, account_id: str) -> str:
@@ -61,3 +67,16 @@ class ConnectorRegistry:
                     "reason": type(error).__name__,
                 }
         return summary
+
+    def capabilities_summary(self) -> dict[str, dict[str, Any]]:
+        """Return canonical capability payloads for registered connectors."""
+        with self._lock:
+            items = list(self._connectors.items())
+        out: dict[str, dict[str, Any]] = {}
+        for key, connector in items:
+            caps = getattr(connector, "capabilities", None) or get_provider_capabilities(
+                connector.provider_id
+            )
+            if caps is not None and hasattr(caps, "payload"):
+                out[key] = caps.payload()
+        return out

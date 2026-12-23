@@ -10,7 +10,7 @@ import calendar
 import importlib.util
 import math
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime, time, timedelta
 from typing import Any, Literal
 from zoneinfo import ZoneInfo
@@ -201,9 +201,38 @@ class DerivativeRootTemplate:
         expiry = _nth_weekday_of_month(year, month, calendar.FRIDAY, 3)
         return expiry, None
 
-    def build_spec(self, year: int, month: int) -> InstrumentSpec:
+    def build_spec(
+        self,
+        year: int,
+        month: int,
+        *,
+        initial_margin_override: float | None = None,
+        maintenance_margin_override: float | None = None,
+    ) -> InstrumentSpec:
+        """Build an ``InstrumentSpec`` for the given contract month.
+
+        NOTE: ``self.initial_margin`` and ``self.maintenance_margin`` are static
+        exchange reference defaults intended for offline/backtest use. When running
+        live, pass ``initial_margin_override`` and/or ``maintenance_margin_override``
+        from the broker's live contract/account snapshot.
+        """
         symbol = self.format_symbol(year, month)
         expiry, fnd = self.expiry_and_fnd(year, month)
+        im = (
+            float(initial_margin_override)
+            if initial_margin_override is not None
+            else self.initial_margin
+        )
+        mm = (
+            float(maintenance_margin_override)
+            if maintenance_margin_override is not None
+            else self.maintenance_margin
+        )
+        if not math.isfinite(im) or not math.isfinite(mm) or im <= 0.0 or mm <= 0.0 or mm > im:
+            raise ValueError(
+                f"Invalid margin override for {symbol}: initial_margin={im}, maintenance_margin={mm} "
+                "(must satisfy 0 < maintenance_margin <= initial_margin)."
+            )
         return InstrumentSpec(
             instrument_id=InstrumentId(provider=self.provider, market=self.market, symbol=symbol),
             raw_symbol=symbol,
@@ -221,10 +250,32 @@ class DerivativeRootTemplate:
             expiry_date=expiry.isoformat(),
             first_notice_date=fnd.isoformat() if fnd else None,
             settlement_type=self.settlement_type,
-            initial_margin=self.initial_margin,
-            maintenance_margin=self.maintenance_margin,
+            initial_margin=im,
+            maintenance_margin=mm,
             price_limit_pct=self.price_limit_pct,
         )
+
+
+def apply_broker_margin_override(
+    spec: InstrumentSpec,
+    *,
+    initial_margin: float | None = None,
+    maintenance_margin: float | None = None,
+) -> InstrumentSpec:
+    """Return a copy of ``spec`` with live broker margin requirements applied."""
+    im = float(initial_margin) if initial_margin is not None else float(spec.initial_margin)
+    mm = (
+        float(maintenance_margin)
+        if maintenance_margin is not None
+        else float(spec.maintenance_margin)
+    )
+    if not math.isfinite(im) or not math.isfinite(mm) or im <= 0.0 or mm <= 0.0 or mm > im:
+        raise ValueError(
+            f"Invalid broker margin override for {spec.raw_symbol}: "
+            f"initial_margin={im}, maintenance_margin={mm} "
+            "(must satisfy 0 < maintenance_margin <= initial_margin)."
+        )
+    return replace(spec, initial_margin=im, maintenance_margin=mm)
 
 
 BUILTIN_DERIVATIVE_ROOTS: dict[str, DerivativeRootTemplate] = {

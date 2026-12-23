@@ -715,8 +715,8 @@ class BinanceConnector:
                     break
             if match is None and symbols:
                 match = symbols[0]
-        min_qty = 0.001
-        qty_step = 0.001
+        min_qty: float | None = None
+        qty_step: float | None = None
         max_qty = 100000.0
         tick_size = 0.01
         quote_ccy = "USDT"
@@ -725,11 +725,22 @@ class BinanceConnector:
             for flt in match.get("filters") or []:
                 ftype = flt.get("filterType")
                 if ftype == "LOT_SIZE":
-                    min_qty = float(flt.get("minQty", min_qty))
-                    qty_step = float(flt.get("stepSize", qty_step))
+                    raw_min = flt.get("minQty")
+                    raw_step = flt.get("stepSize")
+                    if raw_min is not None:
+                        min_qty = float(raw_min)
+                    if raw_step is not None:
+                        qty_step = float(raw_step)
                     max_qty = float(flt.get("maxQty", max_qty))
                 elif ftype == "PRICE_FILTER":
                     tick_size = float(flt.get("tickSize", tick_size))
+        if qty_step is None or qty_step <= 0.0 or min_qty is None or min_qty <= 0.0:
+            if self.trade_mode == "REAL":
+                raise InvalidQuantityError(
+                    f"Binance exchangeInfo missing valid LOT_SIZE (minQty/stepSize) for live symbol '{sym}'."
+                )
+            qty_step = 0.001 if (qty_step is None or qty_step <= 0.0) else qty_step
+            min_qty = 0.001 if (min_qty is None or min_qty <= 0.0) else min_qty
         spec = SymbolSpec(
             symbol=sym,
             min_qty=min_qty,
@@ -781,6 +792,9 @@ class BinanceConnector:
 
     def place_order(self, req: OrderRequest) -> ExecutionReceipt:
         symbol = req.symbol.upper()
+        if self.trade_mode == "REAL":
+            # Ensure real exchangeInfo LOT_SIZE metadata is loaded before live submission
+            self.get_symbol_spec(symbol)
         side: OrderSide = req.side
         params: dict[str, Any] = {
             "symbol": symbol,

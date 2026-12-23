@@ -44,7 +44,7 @@ class DeploymentConfig:
     strategy_version_id: str | None = None
     expected_trade_mode: TradeMode | None = None
     tick_timeout_sec: float = 2.0
-    cpu_limit_sec: int | None = 30
+    cpu_limit_sec: int | None = None
     max_memory_mb: float = 512.0
     max_consecutive_errors: int = 3
     max_stale_feed_sec: float = 30.0

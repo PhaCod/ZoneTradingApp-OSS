@@ -753,9 +753,47 @@ class ExecutionReconciler:
         return report
 
 
+def classify_close_reason(
+    orig_type: str,
+    exec_type: str = "",
+    reduce_only: bool = False,
+) -> str:
+    """Classify a broker close/fill event into a canonical close reason."""
+    upper = str(orig_type or "").upper()
+    if "STOP" in upper:
+        return "SL_HIT"
+    if "TAKE_PROFIT" in upper:
+        return "TP_HIT"
+    if reduce_only:
+        return "REDUCE_ONLY_FILL"
+    if str(exec_type or "").upper() == "LIQUIDATION":
+        return "LIQUIDATION"
+    return "EXTERNAL_CLOSE"
+
+
+_BROKER_ORDER_STATUS_MAP: dict[str, str] = {
+    "NEW": "OPEN",
+    "PARTIALLY_FILLED": "PARTIAL",
+    "FILLED": "FILLED",
+    "CANCELED": "CANCELLED",
+    "CANCELLED": "CANCELLED",
+    "PENDING_CANCEL": "OPEN",
+    "REJECTED": "REJECTED",
+    "EXPIRED": "REJECTED",
+    "EXPIRED_IN_MATCH": "REJECTED",
+}
+
+
+def normalize_broker_order_status(raw_status: str, default: str = "OPEN") -> str:
+    """Map venue-specific raw order statuses (e.g. Binance) to canonical ``OrderStatus``."""
+    return _BROKER_ORDER_STATUS_MAP.get(str(raw_status or "").upper(), default)
+
+
 __all__ = [
     "DiscrepancyKind",
     "ExecutionReconciler",
     "ReconciliationDiscrepancy",
     "ReconciliationReport",
+    "classify_close_reason",
+    "normalize_broker_order_status",
 ]

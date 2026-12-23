@@ -11,6 +11,7 @@ export default defineConfig({
       'src/features/agent-console/**/*.test.{ts,tsx}',
       'src/features/portfolio/**/*.test.{ts,tsx}',
       'src/features/strategies/**/*.test.{ts,tsx}',
+      'src/features/options/**/*.test.{ts,tsx}',
     ],
     setupFiles: ['tests/terminal-setup.ts'],
     maxWorkers: 2,

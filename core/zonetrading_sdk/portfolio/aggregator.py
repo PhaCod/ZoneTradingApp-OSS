@@ -5,10 +5,12 @@ from __future__ import annotations
 import json
 import math
 import re
+import threading
 import time
+import urllib.request
 from collections.abc import Callable
 from datetime import datetime, timezone
-from typing import Any
+from typing import Any, Literal
 
 from BE import workspace_storage
 from zonetrading_sdk.execution.registry import ConnectorRegistry, make_account_key
@@ -46,6 +48,10 @@ _BROKER_SUFFIX_RE = re.compile(
 _QUOTE_SUFFIXES = ("USDT", "USDC", "BUSD", "USD", "VND")
 
 
+_FX_TARGET_CURRENCIES = ("EUR", "GBP", "AUD", "CAD", "CHF", "JPY", "VND")
+_PUBLIC_FX_ENDPOINT = "https://open.er-api.com/v6/latest/USD"
+
+
 def default_fx_rate(from_ccy: str, to_ccy: str) -> float:
     """Convert 1 unit of ``from_ccy`` into ``to_ccy`` using sensible default rates."""
 
@@ -58,6 +64,217 @@ def default_fx_rate(from_ccy: str, to_ccy: str) -> float:
     if src_usd is None or dst_usd is None:
         raise ValueError(f"Unsupported FX pair: {src}->{dst}")
     return src_usd / dst_usd
+
+
+def _fetch_public_usd_rates(timeout_sec: float = 3.0) -> dict[str, float]:
+    """Fetch free public FX rates quoted as USD-value-per-1-unit of currency."""
+    req = urllib.request.Request(
+        _PUBLIC_FX_ENDPOINT,
+        headers={"Accept": "application/json", "User-Agent": "ZoneTrading/1.0"},
+        method="GET",
+    )
+    with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
+        payload = json.loads(resp.read().decode("utf-8"))
+    raw_rates = payload.get("rates") if isinstance(payload, dict) else None
+    if not isinstance(raw_rates, dict):
+        raise ValueError("FX endpoint did not return a 'rates' mapping.")
+    # open.er-api returns units-of-CCY per 1 USD -> invert to USD per 1 unit of CCY
+    parsed: dict[str, float] = {}
+    for ccy in _FX_TARGET_CURRENCIES:
+        val = raw_rates.get(ccy)
+        if isinstance(val, (int, float)) and not isinstance(val, bool) and math.isfinite(val) and val > 0:
+            parsed[ccy] = 1.0 / float(val)
+    if not parsed:
+        raise ValueError("FX endpoint returned no usable currency rates.")
+    return parsed
+
+
+class LiveFxRateProvider:
+    """TTL-cached live FX rate provider with safe fallback to ``_USD_RATES``.
+
+    Sources (tried in order when cache is cold/expired):
+    1. Optional ``market_registry`` ticks (e.g. ``EURUSD``, ``GBPUSDT``, ``USDVND``).
+    2. Optional ``fetcher`` callable (or free public endpoint ``open.er-api.com``).
+    3. Fallback to built-in ``_USD_RATES`` when offline or unreachable.
+    """
+
+    def __init__(
+        self,
+        *,
+        ttl_sec: float = 300.0,
+        timeout_sec: float = 3.0,
+        market_registry: Any | None = None,
+        registry_getter: Callable[[], Any | None] | None = None,
+        fetcher: Callable[[], dict[str, float]] | None = None,
+        clock: Callable[[], float] = time.time,
+        enable_network: bool = True,
+    ) -> None:
+        self._ttl_sec = max(1.0, float(ttl_sec))
+        self._timeout_sec = max(0.5, float(timeout_sec))
+        self._market_registry = market_registry
+        self._registry_getter = registry_getter
+        self._fetcher = fetcher
+        self._clock = clock
+        self._enable_network = enable_network
+        self._lock = threading.Lock()
+        self._rates: dict[str, float] = dict(_USD_RATES)
+        self._source: Literal["live", "fallback"] = "fallback"
+        self._updated_at_ms: int | None = None
+        self._fallback_currencies: list[str] = list(_FX_TARGET_CURRENCIES)
+        self._expires_at: float = 0.0
+
+    @property
+    def fx_source(self) -> Literal["live", "fallback"]:
+        with self._lock:
+            return self._source
+
+    @property
+    def fx_updated_at(self) -> int | None:
+        with self._lock:
+            return self._updated_at_ms
+
+    @property
+    def fx_fallback_currencies(self) -> list[str]:
+        with self._lock:
+            return list(self._fallback_currencies)
+
+    def metadata(self) -> dict[str, Any]:
+        with self._lock:
+            return {
+                "fxSource": self._source,
+                "fxUpdatedAt": self._updated_at_ms,
+                "fxFallbackCurrencies": list(self._fallback_currencies),
+            }
+
+    def _rates_from_registry(self) -> dict[str, float]:
+        reg = self._market_registry
+        if reg is None and self._registry_getter is not None:
+            try:
+                reg = self._registry_getter()
+            except Exception:
+                reg = None
+        if reg is None:
+            return {}
+        get_tick = getattr(reg, "get_tick", None)
+        if not callable(get_tick):
+            return {}
+        candidates: dict[str, tuple[tuple[str, bool], ...]] = {
+            "EUR": (("EURUSDT", False), ("EURUSD", False), ("binance:EURUSDT", False)),
+            "GBP": (("GBPUSDT", False), ("GBPUSD", False), ("binance:GBPUSDT", False)),
+            "AUD": (("AUDUSDT", False), ("AUDUSD", False), ("binance:AUDUSDT", False)),
+            "CAD": (("CADUSD", False), ("USDCAD", True)),
+            "CHF": (("CHFUSD", False), ("USDCHF", True)),
+            "JPY": (("JPYUSD", False), ("USDJPY", True)),
+            "VND": (("USDVND", True),),
+        }
+        out: dict[str, float] = {}
+        for ccy, lookups in candidates.items():
+            for sym, invert in lookups:
+                try:
+                    tick = get_tick(sym)
+                except Exception:
+                    continue
+                if not isinstance(tick, dict):
+                    continue
+                px = _safe_float(tick.get("mid") or tick.get("last") or tick.get("bid"), 0.0)
+                if px <= 0.0:
+                    continue
+                out[ccy] = (1.0 / px) if invert else px
+                break
+        return out
+
+    def refresh(self, *, force: bool = False) -> dict[str, Any]:
+        now = float(self._clock())
+        with self._lock:
+            if not force and self._expires_at > now:
+                return {
+                    "fxSource": self._source,
+                    "fxUpdatedAt": self._updated_at_ms,
+                    "fxFallbackCurrencies": list(self._fallback_currencies),
+                }
+
+        merged: dict[str, float] = {}
+        # 1. Try MarketDataRegistry ticks first
+        reg_rates = self._rates_from_registry()
+        merged.update(reg_rates)
+
+        # 2. Fill remaining currencies from injected fetcher or public endpoint
+        if self._fetcher is not None:
+            try:
+                fetched = self._fetcher()
+                if isinstance(fetched, dict):
+                    for k, v in fetched.items():
+                        ccy = str(k).strip().upper()
+                        fv = _safe_float(v, 0.0)
+                        if fv > 0.0 and ccy not in merged:
+                            merged[ccy] = fv
+            except Exception:
+                pass
+        elif self._enable_network and len(merged) < len(_FX_TARGET_CURRENCIES):
+            try:
+                fetched = _fetch_public_usd_rates(timeout_sec=self._timeout_sec)
+                for ccy, fv in fetched.items():
+                    if ccy not in merged:
+                        merged[ccy] = fv
+            except Exception:
+                pass
+
+        with self._lock:
+            now_ms = int(now * 1000)
+            if merged:
+                updated = dict(_USD_RATES)
+                updated.update(merged)
+                self._rates = updated
+                self._source = "live"
+                self._updated_at_ms = now_ms
+                self._fallback_currencies = sorted(
+                    ccy for ccy in _FX_TARGET_CURRENCIES if ccy not in merged
+                )
+            else:
+                self._rates = dict(_USD_RATES)
+                self._source = "fallback"
+                self._fallback_currencies = list(_FX_TARGET_CURRENCIES)
+                if self._updated_at_ms is None:
+                    self._updated_at_ms = now_ms
+            self._expires_at = now + self._ttl_sec
+            return {
+                "fxSource": self._source,
+                "fxUpdatedAt": self._updated_at_ms,
+                "fxFallbackCurrencies": list(self._fallback_currencies),
+            }
+
+    def __call__(self, from_ccy: str, to_ccy: str) -> float:
+        src = str(from_ccy or "USD").strip().upper()
+        dst = str(to_ccy or "USD").strip().upper()
+        if src == dst:
+            return 1.0
+        now = float(self._clock())
+        with self._lock:
+            needs_refresh = now >= self._expires_at
+        if needs_refresh:
+            self.refresh()
+        with self._lock:
+            src_usd = self._rates.get(src)
+            dst_usd = self._rates.get(dst)
+        if src_usd is None or dst_usd is None:
+            raise ValueError(f"Unsupported FX pair: {src}->{dst}")
+        return src_usd / dst_usd
+
+
+def fx_provider_metadata(provider: FxRateProvider) -> dict[str, Any]:
+    """Return ``{"fxSource": ..., "fxUpdatedAt": ...}`` for any FX provider callable."""
+    meta_fn = getattr(provider, "metadata", None)
+    if callable(meta_fn):
+        try:
+            meta = meta_fn()
+            if isinstance(meta, dict):
+                return {
+                    "fxSource": meta.get("fxSource", "fallback"),
+                    "fxUpdatedAt": meta.get("fxUpdatedAt"),
+                }
+        except Exception:
+            pass
+    return {"fxSource": "fallback", "fxUpdatedAt": None}
 
 
 def normalize_underlying(symbol: str) -> str:

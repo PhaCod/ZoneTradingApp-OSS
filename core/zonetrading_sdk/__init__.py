@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from zonetrading_sdk import alpha, engines, events_feed, options, runtime
 from zonetrading_sdk.backtest import (
     BacktestContext,
     MultiAssetBacktester,
@@ -169,6 +170,12 @@ from zonetrading_sdk.vault import (
 )
 
 __all__ = [
+    # V1.5 / V2.0 Subpackages
+    "alpha",
+    "engines",
+    "events_feed",
+    "options",
+    "runtime",
     # Models
     "TradeMode",
     "OrderSide",

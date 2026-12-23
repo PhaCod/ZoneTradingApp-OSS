@@ -39,7 +39,8 @@ def _dedupe_and_sort_bars(bars: Sequence[CanonicalBar]) -> list[CanonicalBar]:
     return [by_ts[ts] for ts in sorted(by_ts.keys())]
 
 
-def _bar_to_record(bar: CanonicalBar) -> dict[str, Any]:
+def bar_to_record(bar: CanonicalBar) -> dict[str, Any]:
+    """Serialize a ``CanonicalBar`` into a plain JSON/Parquet-compatible dict."""
     return {
         "time_sec": int(bar.time_sec),
         "open": float(bar.open),
@@ -53,12 +54,13 @@ def _bar_to_record(bar: CanonicalBar) -> dict[str, Any]:
     }
 
 
-def _record_to_bar(
+def record_to_bar(
     rec: dict[str, Any],
     *,
     default_source: str,
     default_timeframe: str,
 ) -> CanonicalBar:
+    """Deserialize a stored OHLCV record dict into a ``CanonicalBar``."""
     return CanonicalBar(
         time_sec=int(rec["time_sec"]),
         open=float(rec["open"]),
@@ -72,8 +74,46 @@ def _record_to_bar(
     )
 
 
-def _has_pyarrow() -> bool:
+def has_pyarrow() -> bool:
+    """Return True if optional dependency ``pyarrow`` is importable."""
     return importlib.util.find_spec("pyarrow") is not None
+
+
+def write_jsonl_gz_records_atomic(
+    target: Path,
+    records: Sequence[dict[str, Any]],
+    *,
+    tmp_prefix: str = ".tmp_bars_",
+) -> None:
+    """Atomically persist serialized record dicts to a gzip-compressed JSONL file."""
+    target.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path: str | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="wb",
+            prefix=tmp_prefix,
+            suffix=".jsonl.gz",
+            dir=str(target.parent),
+            delete=False,
+        ) as tmp_file:
+            tmp_path = tmp_file.name
+        with gzip.open(tmp_path, mode="wt", encoding="utf-8", compresslevel=6) as gz:
+            for rec in records:
+                gz.write(json.dumps(rec, allow_nan=False, separators=(",", ":")))
+                gz.write("\n")
+        os.replace(tmp_path, target)
+        tmp_path = None
+    finally:
+        if tmp_path is not None and os.path.exists(tmp_path):
+            try:
+                os.remove(tmp_path)
+            except OSError:
+                pass
+
+
+_bar_to_record = bar_to_record
+_record_to_bar = record_to_bar
+_has_pyarrow = has_pyarrow
 
 
 class HistoricalBarCache:
@@ -240,35 +280,11 @@ class HistoricalBarCache:
 
     @staticmethod
     def _write_jsonl_gz_atomic(target: Path, bars: Sequence[CanonicalBar]) -> None:
-        target.parent.mkdir(parents=True, exist_ok=True)
-        tmp_path: str | None = None
-        try:
-            with tempfile.NamedTemporaryFile(
-                mode="wb",
-                prefix=".tmp_bars_",
-                suffix=".jsonl.gz",
-                dir=str(target.parent),
-                delete=False,
-            ) as tmp_file:
-                tmp_path = tmp_file.name
-            with gzip.open(tmp_path, mode="wt", encoding="utf-8", compresslevel=6) as gz:
-                for bar in bars:
-                    gz.write(
-                        json.dumps(
-                            _bar_to_record(bar),
-                            allow_nan=False,
-                            separators=(",", ":"),
-                        )
-                    )
-                    gz.write("\n")
-            os.replace(tmp_path, target)
-            tmp_path = None
-        finally:
-            if tmp_path is not None and os.path.exists(tmp_path):
-                try:
-                    os.remove(tmp_path)
-                except OSError:
-                    pass
+        write_jsonl_gz_records_atomic(
+            target,
+            [bar_to_record(bar) for bar in bars],
+            tmp_prefix=".tmp_bars_",
+        )
 
     @staticmethod
     def _read_jsonl_gz(
@@ -519,4 +535,8 @@ class HistoricalBarCache:
 __all__ = [
     "CacheBackend",
     "HistoricalBarCache",
+    "bar_to_record",
+    "has_pyarrow",
+    "record_to_bar",
+    "write_jsonl_gz_records_atomic",
 ]
