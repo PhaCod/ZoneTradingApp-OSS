@@ -76,6 +76,13 @@ class StartDeploymentBody(BaseModel):
     def _validate_strategy(cls, value: str) -> str:
         return validate_strategy_spec(value)
 
+    @field_validator("calendarExchange")
+    @classmethod
+    def _validate_calendar_exchange(cls, value: str | None) -> str | None:
+        from BE.algo_runtime.circuit_breaker import validate_calendar_exchange
+
+        return validate_calendar_exchange(value)
+
 
 class StepTickBody(BaseModel):
     tick: dict[str, Any] = Field(default_factory=dict)

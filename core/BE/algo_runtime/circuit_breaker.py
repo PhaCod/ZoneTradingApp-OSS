@@ -12,6 +12,20 @@ from typing import Any
 from zonetrading_sdk.symbology import ExchangeCalendar
 
 
+def validate_calendar_exchange(exchange: str | None) -> str | None:
+    """Validate optional ``calendar_exchange`` against ``ExchangeCalendar`` aliases."""
+    if exchange is None:
+        return None
+    cleaned = str(exchange).strip()
+    if not cleaned:
+        return None
+    try:
+        ExchangeCalendar()._normalize_exchange(cleaned)
+    except KeyError as exc:
+        raise ValueError(f"Unsupported calendar_exchange '{cleaned}'.") from exc
+    return cleaned
+
+
 @dataclass(frozen=True)
 class CircuitBreakerConfig:
     """Configuration for ``DeploymentCircuitBreaker``."""
@@ -32,6 +46,12 @@ class CircuitBreakerConfig:
             raise ValueError("max_memory_mb must be > 0.")
         if self.session_open_grace_sec < 0:
             raise ValueError("session_open_grace_sec must be >= 0.")
+        if self.calendar_exchange is not None:
+            object.__setattr__(
+                self,
+                "calendar_exchange",
+                validate_calendar_exchange(self.calendar_exchange),
+            )
 
 
 class DeploymentCircuitBreaker:
@@ -86,7 +106,10 @@ class DeploymentCircuitBreaker:
         return ex or None
 
     def _resolve_now_dt(self, now_dt: datetime | None) -> datetime:
-        return now_dt if now_dt is not None else self._wall_clock()
+        dt = now_dt if now_dt is not None else self._wall_clock()
+        if dt.tzinfo is None:
+            return dt.replace(tzinfo=timezone.utc)
+        return dt
 
     def record_feed_tick(self, ts: float | None = None) -> None:
         with self._lock:

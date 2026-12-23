@@ -227,8 +227,31 @@ class SessionAwareStaleFeedTests(unittest.TestCase):
         self.assertEqual(breaker.halt_code, "stale_feed")
 
     def test_config_validation_and_runtime_routes_wiring(self) -> None:
+        from pydantic import ValidationError
+
         with self.assertRaises(ValueError):
             CircuitBreakerConfig(session_open_grace_sec=-1.0)
+        with self.assertRaises(ValueError):
+            CircuitBreakerConfig(calendar_exchange="UNKNOWN_EXCHANGE_XYZ")
+        with self.assertRaises(ValidationError):
+            StartDeploymentBody(
+                mode="PAPER_FORWARD",
+                accountKey="paper:default",
+                calendarExchange="UNKNOWN_EXCHANGE_XYZ",
+            )
+
+        # Naive now_dt is coerced to UTC rather than exchange-local timezone
+        naive_sat_utc = datetime(2026, 12, 26, 12, 0, 0)
+        cb_naive = DeploymentCircuitBreaker(
+            "dep-naive",
+            CircuitBreakerConfig(calendar_exchange="HOSE", max_stale_feed_sec=30.0),
+        )
+        ok_naive, reason_naive = cb_naive.check_feed_freshness(
+            now=cb_naive.last_feed_ts + 120.0,
+            now_dt=naive_sat_utc,
+        )
+        self.assertTrue(ok_naive)
+        self.assertEqual(reason_naive, "waiting_for_session")
 
         body = StartDeploymentBody(
             mode="PAPER_FORWARD",
