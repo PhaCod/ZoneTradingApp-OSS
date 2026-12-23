@@ -608,7 +608,7 @@ export function PortfolioDashboard({
 
         {rows.length === 0 ? (
           <div className="rounded-lg border border-dashed border-[var(--border)] p-6 text-center text-xs text-[var(--muted)]">
-            No broker accounts connected yet. Click &ldquo;+ Add Broker Account&rdquo; above
+            No broker accounts connected yet. Click &ldquo;Add Broker Account&rdquo; above
             to connect Binance, VN Stocks (DNSE / SSI), MetaTrader 5, or Paper Broker.
           </div>
         ) : (

@@ -1,8 +1,9 @@
 import { ApiError, requestJson } from '../../shared/api/http.ts';
 import { sessionStore, type Session } from './session.ts';
-import { setHostSignIn } from '../desktop-shell/host/hostSignIn.ts';
+import { hostSignInEnabled, setHostSignIn } from '../desktop-shell/host/hostSignIn.ts';
 
 let refreshing: Promise<Session> | null = null;
+let restoring: Promise<Session | null> | null = null;
 
 /** Public Core auth policy (`GET /api/auth/config`). Older Core has no route. */
 export interface AuthConfig {
@@ -51,13 +52,11 @@ export async function signOut(): Promise<void> {
   // In the host's app window, stay signed out until the next manual sign-in.
   setHostSignIn(false);
   sessionStore.set(null);
-  if (session) {
-    await requestJson('/auth/logout', {
-      method: 'POST',
-      credentials: 'include',
-      body: JSON.stringify({ refreshToken: session.refreshToken }),
-    }).catch(() => {});
-  }
+  await requestJson('/auth/logout', {
+    method: 'POST',
+    credentials: 'include',
+    body: JSON.stringify(session ? { refreshToken: session.refreshToken } : {}),
+  }).catch(() => {});
 }
 
 export async function accountRequest<T>(
@@ -90,19 +89,18 @@ export async function accountRequest<T>(
 export async function refreshSession(
   session = sessionStore.getSnapshot(),
 ): Promise<Session> {
-  if (!session) {
-    throw new ApiError(401, 'Sign in to sync workspaces.');
-  }
+  const expectedUserId = session?.user.id ?? null;
   refreshing ??= requestJson<Session>('/auth/refresh', {
     method: 'POST',
     credentials: 'include',
-    body: JSON.stringify({ refreshToken: session.refreshToken }),
+    body: JSON.stringify(session ? { refreshToken: session.refreshToken } : {}),
   })
     .catch((error: unknown) => {
       if (
         error instanceof ApiError &&
         (error.status === 401 || error.status === 403) &&
-        sessionStore.getSnapshot()?.user.id === session.user.id
+        expectedUserId !== null &&
+        sessionStore.getSnapshot()?.user.id === expectedUserId
       ) {
         sessionStore.set(null);
       }
@@ -112,12 +110,51 @@ export async function refreshSession(
       refreshing = null;
     });
   const renewed = await refreshing;
-  if (sessionStore.getSnapshot()?.user.id !== session.user.id) {
+  const currentUserId = sessionStore.getSnapshot()?.user.id ?? null;
+  if (expectedUserId !== null ? currentUserId !== expectedUserId : currentUserId !== null) {
     throw new ApiError(401, 'Session changed.');
   }
   sessionStore.set(renewed);
 
   return renewed;
+}
+
+/**
+ * Bootstrap in-memory session from the HttpOnly `zt_refresh_token` cookie on page reload.
+ * Uses a single-flight promise and never throws on unauthenticated (401/403) responses.
+ */
+export function restoreSession(): Promise<Session | null> {
+  const current = sessionStore.getSnapshot();
+  if (current) {
+    return Promise.resolve(current);
+  }
+  if (!hostSignInEnabled()) {
+    return Promise.resolve(null);
+  }
+  restoring ??= requestJson<Session>('/auth/refresh', {
+    method: 'POST',
+    credentials: 'include',
+    body: JSON.stringify({}),
+  })
+    .then((session) => {
+      if (!session?.accessToken || !session?.user?.id) {
+        return null;
+      }
+      // Do not overwrite if user signed in/out manually while restore was in flight.
+      if (sessionStore.getSnapshot() === null && hostSignInEnabled()) {
+        sessionStore.set(session);
+
+        return session;
+      }
+
+      return sessionStore.getSnapshot();
+    })
+    .catch(() => null)
+    .finally(() => {
+      restoring = null;
+    });
+
+  return restoring;
 }
 
 export async function fetchWsTicket(): Promise<string | null> {

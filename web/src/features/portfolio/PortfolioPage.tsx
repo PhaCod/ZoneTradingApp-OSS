@@ -2,8 +2,10 @@ import { ArrowLeft, LogIn, OctagonAlert, Plus, Wallet } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 
 import { navigate } from '../../shared/navigation/navigation.ts';
-import { Alert, Button } from '../../shared/ui/index.ts';
+import { Alert, Button, Tabs } from '../../shared/ui/index.ts';
 import { useSession } from '../auth/session.ts';
+import { MarketCacheManagerPanel } from '../market-cache/MarketCacheManagerPanel.tsx';
+import { OptionsWorkspaceSection } from '../options/OptionsWorkspaceSection.tsx';
 import { AddConnectionWizard } from './AddConnectionWizard.tsx';
 import {
   emergencyFlattenPortfolio,
@@ -37,6 +39,7 @@ interface PortfolioPageProps {
 
 export function PortfolioPage({ onReady }: PortfolioPageProps) {
   const session = useSession();
+  const [activeTab, setActiveTab] = useState<'overview' | 'options' | 'cache'>('overview');
   const [currency, setCurrency] = useState<ReportingCurrency>('USD');
   const [wizardOpen, setWizardOpen] = useState(false);
   const [refreshTick, setRefreshTick] = useState(0);
@@ -214,7 +217,7 @@ export function PortfolioPage({ onReady }: PortfolioPageProps) {
                   onPress={() => setWizardOpen((open) => !open)}
                 >
                   <Plus size={14} />
-                  <span>{wizardOpen ? 'Hide Wizard' : '+ Add Broker Account'}</span>
+                  <span>{wizardOpen ? 'Hide Wizard' : 'Add Broker Account'}</span>
                 </Button>
               </>
             ) : (
@@ -272,45 +275,64 @@ export function PortfolioPage({ onReady }: PortfolioPageProps) {
               </Alert>
             )}
 
-            <VaultStatusBar
-              vaultStatus={vaultStatus}
-              loading={loading}
-              onVaultChanged={handleVaultChanged}
+            <Tabs
+              label="Portfolio & tools"
+              value={activeTab}
+              onChange={(key) => setActiveTab(key as 'overview' | 'options' | 'cache')}
+              items={[
+                { id: 'overview', label: 'Overview & Holdings' },
+                { id: 'options', label: 'Option Chain & Greeks' },
+                { id: 'cache', label: 'Local Data Cache' },
+              ]}
             />
 
-            {wizardOpen && (
-              <AddConnectionWizard
-                vaultLocked={effectiveVaultLocked}
-                onClose={() => setWizardOpen(false)}
-                onConnected={triggerRefresh}
-              />
+            {activeTab === 'overview' && (
+              <>
+                <VaultStatusBar
+                  vaultStatus={vaultStatus}
+                  loading={loading}
+                  onVaultChanged={handleVaultChanged}
+                />
+
+                {wizardOpen && (
+                  <AddConnectionWizard
+                    vaultLocked={effectiveVaultLocked}
+                    onClose={() => setWizardOpen(false)}
+                    onConnected={triggerRefresh}
+                  />
+                )}
+
+                <PortfolioDashboard
+                  currency={currency}
+                  onCurrencyChange={setCurrency}
+                  summary={summary}
+                  connections={connections}
+                  vaultLocked={effectiveVaultLocked}
+                  loading={loading}
+                  onRefresh={triggerRefresh}
+                  onInspectAccount={(broker) => setSelectedBroker(broker)}
+                />
+
+                <PortfolioNavChart
+                  snapshots={historyResponse?.snapshots ?? []}
+                  currency={currency}
+                  loading={loading}
+                />
+
+                <PortfolioHoldingsPanel
+                  currency={currency}
+                  holdingsResponse={holdingsResponse}
+                  allocationResponse={allocationResponse}
+                  selectedBroker={selectedBroker}
+                  onClearBroker={() => setSelectedBroker(null)}
+                  onPositionClosed={triggerRefresh}
+                />
+              </>
             )}
 
-            <PortfolioDashboard
-              currency={currency}
-              onCurrencyChange={setCurrency}
-              summary={summary}
-              connections={connections}
-              vaultLocked={effectiveVaultLocked}
-              loading={loading}
-              onRefresh={triggerRefresh}
-              onInspectAccount={(broker) => setSelectedBroker(broker)}
-            />
+            {activeTab === 'options' && <OptionsWorkspaceSection />}
 
-            <PortfolioNavChart
-              snapshots={historyResponse?.snapshots ?? []}
-              currency={currency}
-              loading={loading}
-            />
-
-            <PortfolioHoldingsPanel
-              currency={currency}
-              holdingsResponse={holdingsResponse}
-              allocationResponse={allocationResponse}
-              selectedBroker={selectedBroker}
-              onClearBroker={() => setSelectedBroker(null)}
-              onPositionClosed={triggerRefresh}
-            />
+            {activeTab === 'cache' && <MarketCacheManagerPanel />}
           </>
         )}
       </main>

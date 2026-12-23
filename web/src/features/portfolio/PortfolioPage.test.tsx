@@ -333,7 +333,7 @@ describe('PortfolioPage', () => {
     await screen.findByText('Real Net Worth (REAL Only)');
 
     // Open wizard
-    await user.click(screen.getByRole('button', { name: /\+ Add Broker Account/i }));
+    await user.click(screen.getByRole('button', { name: /Add Broker Account/i }));
 
     // Step 1: Select Binance Spot / Futures
     await user.click(screen.getByRole('button', { name: /Binance Spot \/ Futures/i }));
@@ -627,7 +627,7 @@ describe('PortfolioPage', () => {
     render(<PortfolioPage />);
     await screen.findByText('Real Net Worth (REAL Only)');
 
-    await user.click(screen.getByRole('button', { name: /\+ Add Broker Account/i }));
+    await user.click(screen.getByRole('button', { name: /Add Broker Account/i }));
 
     // Step 1: Choose OKX / Bybit (CCXT) -> OKX + Futures
     await user.click(screen.getByRole('button', { name: /OKX \/ Bybit \(CCXT\)/i }));
@@ -725,7 +725,7 @@ describe('PortfolioPage', () => {
     render(<PortfolioPage />);
     await screen.findByText('Real Net Worth (REAL Only)');
 
-    await user.click(screen.getByRole('button', { name: /\+ Add Broker Account/i }));
+    await user.click(screen.getByRole('button', { name: /Add Broker Account/i }));
 
     // Step 1: Choose OKX / Bybit (CCXT) -> Bybit + Spot
     await user.click(screen.getByRole('button', { name: /OKX \/ Bybit \(CCXT\)/i }));
