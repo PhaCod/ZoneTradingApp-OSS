@@ -1,0 +1,26 @@
+services:
+  zonetrading:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: zonetrading-oss:latest
+    container_name: zonetrading-oss
+    ports:
+      - "${ZONETRADING_PORT:-3000}:3000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      ZONETRADING_DEFAULT_MT5_ENABLED: "${ZONETRADING_DEFAULT_MT5_ENABLED:-false}"
+      ZONETRADING_MARKET_PROVIDERS: "${ZONETRADING_MARKET_PROVIDERS:-binance,binance-futures,vn-stock}"
+      ZONETRADING_FRONTEND_DIST: "/app/web/dist"
+      ZONETRADING_DATA_DIR: "/data"
+      OPENCHARTS_USERS_DB: "/data/users.db"
+      ZONETRADING_WORKSPACE_DB: "/data/workspace.db"
+      ZONETRADING_CACHE_DIR: "/data/ohlcv_cache"
+    volumes:
+      - zonetrading_data:/data
+    restart: unless-stopped
+
+volumes:
+  zonetrading_data:

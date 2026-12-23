@@ -1,0 +1,62 @@
+$ErrorActionPreference = "Stop"
+
+$RootDir = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
+$CoreDir = Join-Path $RootDir "core"
+$WebDir = Join-Path $RootDir "web"
+$VenvDir = Join-Path $CoreDir ".venv"
+$Port = if ($env:ZONETRADING_PORT) { $env:ZONETRADING_PORT } else { "3000" }
+
+Write-Host "==> ZoneTrading Open-Source Quickstart (Windows)" -ForegroundColor Cyan
+
+if (-not (Get-Command python -ErrorAction SilentlyContinue)) {
+    Write-Error "Python 3.11+ is required and must be on PATH."
+}
+if (-not (Get-Command npm -ErrorAction SilentlyContinue)) {
+    Write-Error "Node.js 22+ and npm are required and must be on PATH."
+}
+
+if (-not (Test-Path $VenvDir)) {
+    Write-Host "==> Creating Python virtual environment at $VenvDir..."
+    python -m venv $VenvDir
+}
+
+$VenvPy = Join-Path $VenvDir "Scripts\python.exe"
+& $VenvPy -c "import fastapi, uvicorn, numpy, certifi" 2>$null
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "==> Installing Python backend dependencies..."
+    & $VenvPy -m pip install --upgrade pip
+    & $VenvPy -m pip install -r (Join-Path $CoreDir "BE\requirements.txt")
+}
+
+if (-not (Test-Path (Join-Path $WebDir "node_modules"))) {
+    Write-Host "==> Installing frontend dependencies (npm ci)..."
+    Push-Location $WebDir
+    npm ci
+    Pop-Location
+}
+
+if (-not (Test-Path (Join-Path $WebDir "dist\index.html"))) {
+    Write-Host "==> Building frontend bundle (web/dist)..."
+    Push-Location $WebDir
+    npm run build
+    Pop-Location
+}
+
+$env:ZONETRADING_FRONTEND_DIST = Join-Path $WebDir "dist"
+if (-not $env:ZONETRADING_DEFAULT_MT5_ENABLED) {
+    $env:ZONETRADING_DEFAULT_MT5_ENABLED = "false"
+}
+if (-not $env:ZONETRADING_MARKET_PROVIDERS) {
+    $env:ZONETRADING_MARKET_PROVIDERS = "binance,binance-futures,vn-stock"
+}
+
+$Url = "http://127.0.0.1:$Port/chart"
+Write-Host ""
+Write-Host "==> Starting ZoneTrading at $Url" -ForegroundColor Green
+Write-Host "    Press Ctrl+C to stop."
+Write-Host ""
+
+Start-Job -ScriptBlock { param($u) Start-Sleep -Seconds 2; Start-Process $u } -ArgumentList $Url | Out-Null
+
+Set-Location $CoreDir
+& $VenvPy -m uvicorn BE.app:app --host 127.0.0.1 --port $Port
