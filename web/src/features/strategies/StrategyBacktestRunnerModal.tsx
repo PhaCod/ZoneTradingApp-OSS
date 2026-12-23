@@ -117,7 +117,7 @@ export function StrategyBacktestRunnerModal({
       setBacktestResult(res);
       onBacktestCompleted();
     } catch (err) {
-      setErrorMsg(formatApiErrorMessage(err, 'Không thể chạy Backtest.'));
+      setErrorMsg(formatApiErrorMessage(err, 'Unable to run Backtest.'));
     } finally {
       setRunningBacktest(false);
     }
@@ -156,7 +156,7 @@ export function StrategyBacktestRunnerModal({
       }
     } catch (err) {
       setErrorMsg(
-        formatApiErrorMessage(err, 'Không thể chạy Walk-Forward / Monte Carlo.'),
+        formatApiErrorMessage(err, 'Unable to run Walk-Forward / Monte Carlo.'),
       );
     } finally {
       setRunningAntiOverfit(false);
@@ -175,7 +175,7 @@ export function StrategyBacktestRunnerModal({
       });
       setLookaheadResult(res);
     } catch (err) {
-      setErrorMsg(formatApiErrorMessage(err, 'Không thể kiểm tra Lookahead-Bias.'));
+      setErrorMsg(formatApiErrorMessage(err, 'Unable to check Lookahead-Bias.'));
     } finally {
       setRunningLookahead(false);
     }
@@ -198,14 +198,14 @@ export function StrategyBacktestRunnerModal({
       isOpen={isOpen}
       onOpenChange={onOpenChange}
       title={`One-Click Backtest & Anti-Overfit — ${detail.name}`}
-      closeLabel="Đóng"
+      closeLabel="Close"
       className="max-w-2xl"
     >
       <div className="flex flex-col gap-4">
         {errorMsg && (
           <Alert
             status="danger"
-            title="Lỗi thực thi"
+            title="Execution error"
             onDismiss={() => setErrorMsg(null)}
           >
             {errorMsg}
@@ -270,7 +270,7 @@ export function StrategyBacktestRunnerModal({
             ) : (
               <Play size={14} aria-hidden="true" />
             )}
-            <span>{runningBacktest ? 'Đang chạy...' : 'Chạy Backtest'}</span>
+            <span>{runningBacktest ? 'Running...' : 'Run Backtest'}</span>
           </Button>
 
           <Button
@@ -285,7 +285,7 @@ export function StrategyBacktestRunnerModal({
               <Activity size={14} aria-hidden="true" />
             )}
             <span>
-              {runningAntiOverfit ? 'Đang kiểm định...' : 'Walk-Forward & MC'}
+              {runningAntiOverfit ? 'Testing...' : 'Walk-Forward & MC'}
             </span>
           </Button>
 
@@ -301,7 +301,7 @@ export function StrategyBacktestRunnerModal({
               <ShieldAlert size={14} aria-hidden="true" />
             )}
             <span>
-              {runningLookahead ? 'Đang quét...' : 'Lookahead-Bias Check'}
+              {runningLookahead ? 'Scanning...' : 'Lookahead-Bias Check'}
             </span>
           </Button>
         </div>
@@ -330,7 +330,7 @@ export function StrategyBacktestRunnerModal({
             <div className="mb-2 flex items-center justify-between">
               <div className="flex items-center gap-1.5 font-semibold">
                 <Sparkles size={14} aria-hidden="true" />
-                <span>Kết quả Backtest</span>
+                <span>Backtest Results</span>
               </div>
               <Chip color={backtestResult.ok ? 'success' : 'danger'}>
                 {backtestResult.ok ? 'COMPLETED' : 'FAILED'}
@@ -369,7 +369,7 @@ export function StrategyBacktestRunnerModal({
             </div>
             {backtestResult.backtestRunId && (
               <div className="mt-2 text-[11px] text-[var(--muted)]">
-                Đã lưu báo cáo <code>{backtestResult.backtestRunId}</code> và tự động làm mới lịch sử.
+                Saved report <code>{backtestResult.backtestRunId}</code> and refreshed history.
               </div>
             )}
           </div>
@@ -430,7 +430,7 @@ export function StrategyBacktestRunnerModal({
             {lookaheadResult.hasLookaheadBias ? (
               <Alert
                 status="danger"
-                title="Cảnh báo Lookahead-Bias được phát hiện!"
+                title="Lookahead-Bias warning detected!"
               >
                 <div className="flex flex-col gap-1.5 text-xs">
                   <div className="flex items-center gap-1.5">
@@ -452,8 +452,8 @@ export function StrategyBacktestRunnerModal({
                 status={lookaheadResult.clean ? 'success' : 'warning'}
                 title={
                   lookaheadResult.clean
-                    ? 'Không phát hiện Lookahead-Bias'
-                    : 'Không có Lookahead-Bias nhưng có lỗi biên dịch Pine'
+                    ? 'No Lookahead-Bias detected'
+                    : 'No Lookahead-Bias, but Pine compilation errors found'
                 }
               >
                 <div className="flex flex-col gap-1 text-xs">

@@ -259,7 +259,7 @@ export function PortfolioPage({ onReady }: PortfolioPageProps) {
                 onPress={() => navigate('/chart')}
               >
                 <ArrowLeft size={14} />
-                <span>Return to Chart to Sign In</span>
+                <span>Use Sign In in the top bar</span>
               </Button>
             </div>
           </section>

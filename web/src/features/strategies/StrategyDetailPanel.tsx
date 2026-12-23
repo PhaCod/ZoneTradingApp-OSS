@@ -78,15 +78,15 @@ interface StrategyDetailPanelProps {
 }
 
 const PROMOTE_STAGE_OPTIONS: SelectOption[] = [
-  { value: 'validated', label: 'Validated (Đã kiểm tra cú pháp)' },
-  { value: 'backtested', label: 'Backtested (Đã kiểm thử lịch sử)' },
-  { value: 'paper_running', label: 'Paper Running (Chạy mô phỏng)' },
-  { value: 'live_proposed', label: 'Live Proposed (Đề xuất chạy thật)' },
+  { value: 'validated', label: 'Validated (Syntax checked)' },
+  { value: 'backtested', label: 'Backtested (Historical tested)' },
+  { value: 'paper_running', label: 'Paper Running (Simulated)' },
+  { value: 'live_proposed', label: 'Live Proposed (Ready for review)' },
 ];
 
 const ORDER_MODE_OPTIONS: SelectOption[] = [
-  { value: 'ALL', label: 'Tất cả chế độ (REAL / DEMO / PAPER)' },
-  { value: 'REAL', label: 'REAL (Tiền thật)' },
+  { value: 'ALL', label: 'All modes (REAL / DEMO / PAPER)' },
+  { value: 'REAL', label: 'REAL (Live funds)' },
   { value: 'DEMO', label: 'DEMO' },
   { value: 'PAPER', label: 'PAPER' },
 ];
@@ -237,9 +237,9 @@ export function StrategyDetailPanel({
 
   if (loading && !detail) {
     return (
-      <Card title="Chi tiết Thuật toán">
+      <Card title="Strategy Details">
         <div className="py-12 text-center text-xs text-[var(--muted)]">
-          Đang tải chi tiết thuật toán...
+          Loading strategy details...
         </div>
       </Card>
     );
@@ -247,9 +247,9 @@ export function StrategyDetailPanel({
 
   if (!detail) {
     return (
-      <Card title="Chi tiết Thuật toán">
+      <Card title="Strategy Details">
         <div className="py-12 text-center text-xs text-[var(--muted)]">
-          Chọn một thuật toán bên trái để xem mã nguồn, báo cáo backtest, lịch sử lệnh và bảng điều khiển.
+          Select a strategy on the left to view source code, backtest reports, order history, and runtime controls.
         </div>
       </Card>
     );
@@ -271,14 +271,14 @@ export function StrategyDetailPanel({
       onStrategyMutated(updated);
       setControlFeedback({
         status: 'success',
-        title: 'Đã cập nhật trạng thái',
-        message: `Thuật toán ${detail.name} chuyển sang ${formatLifecycleLabel(nextStatus)}.`,
+        title: 'Status updated',
+        message: `Strategy ${detail.name} moved to ${formatLifecycleLabel(nextStatus)}.`,
       });
     } catch (error) {
       setControlFeedback({
         status: 'warning',
-        title: 'Không thể cập nhật trạng thái',
-        message: formatApiErrorMessage(error, 'Lỗi khi cập nhật trạng thái thuật toán.'),
+        title: 'Unable to update status',
+        message: formatApiErrorMessage(error, 'Failed to update strategy status.'),
       });
     } finally {
       setBusyAction(false);
@@ -301,14 +301,14 @@ export function StrategyDetailPanel({
       onStrategyMutated(updated);
       setControlFeedback({
         status: 'success',
-        title: 'Đã lưu giới hạn rủi ro',
+        title: 'Risk limits saved',
         message: `Max Lot=${maxLot}, Max Daily Loss=${maxDailyLossPct}%, Symbols=${allowedSymbols.join(', ') || 'ALL'}.`,
       });
     } catch (error) {
       setControlFeedback({
         status: 'warning',
-        title: 'Lưu giới hạn rủi ro thất bại',
-        message: formatApiErrorMessage(error, 'Lỗi khi lưu cấu hình rủi ro.'),
+        title: 'Failed to save risk limits',
+        message: formatApiErrorMessage(error, 'Failed to save risk configuration.'),
       });
     } finally {
       setBusyAction(false);
@@ -323,17 +323,17 @@ export function StrategyDetailPanel({
       onStrategyMutated({ ...detail, lifecycleStatus: 'stopped' });
       setControlFeedback({
         status: res.status === 'stopped_via_fallback' ? 'warning' : 'danger',
-        title: 'Kill Switch đã kích hoạt',
+        title: 'Kill Switch activated',
         message:
           res.status === 'stopped_via_fallback'
-            ? 'Đã dừng thuật toán qua chế độ tương thích (endpoint đóng vị thế tự động sẽ kích hoạt ở Issue #40).'
-            : `Đã dừng thuật toán ${detail.name} và gửi lệnh đóng ${res.closedPositions ?? 0} vị thế liên quan.`,
+            ? 'Stopped strategy in compatibility mode (automatic position closing endpoint will be enabled in Issue #40).'
+            : `Stopped strategy ${detail.name} and submitted close orders for ${res.closedPositions ?? 0} linked positions.`,
       });
     } catch (error) {
       setControlFeedback({
         status: 'warning',
-        title: 'Kill Switch gặp lỗi',
-        message: formatApiErrorMessage(error, 'Không thể kích hoạt Kill Switch.'),
+        title: 'Kill Switch failed',
+        message: formatApiErrorMessage(error, 'Unable to activate Kill Switch.'),
       });
     } finally {
       setBusyAction(false);
@@ -354,24 +354,24 @@ export function StrategyDetailPanel({
       onStrategyMutated(updated);
       setOverviewFeedback({
         status: 'success',
-        title: 'Promote vòng đời thành công',
-        message: `Thuật toán ${detail.name} đã chuyển sang giai đoạn ${formatLifecycleLabel(updated.lifecycleStatus)}.`,
+        title: 'Lifecycle promoted',
+        message: `Strategy ${detail.name} moved to stage ${formatLifecycleLabel(updated.lifecycleStatus)}.`,
       });
       onRefreshRequested?.();
     } catch (error) {
       if (error instanceof ApiError && error.status === 409) {
         setOverviewFeedback({
           status: 'warning',
-          title: 'Chưa đủ điều kiện chuyển giai đoạn (409)',
+          title: 'Stage promotion blocked (409)',
           message:
             error.message ||
-            `Không thể nhảy thẳng từ ${formatLifecycleLabel(detail.lifecycleStatus)} sang ${formatLifecycleLabel(promoteTarget)}. Hãy hoàn tất từng bước: draft → validated → backtested → paper_running → live_proposed.`,
+            `Cannot skip directly from ${formatLifecycleLabel(detail.lifecycleStatus)} to ${formatLifecycleLabel(promoteTarget)}. Complete each step: draft → validated → backtested → paper_running → live_proposed.`,
         });
       } else {
         setOverviewFeedback({
           status: 'danger',
-          title: 'Promote thất bại',
-          message: formatApiErrorMessage(error, 'Không thể chuyển giai đoạn thuật toán.'),
+          title: 'Promotion failed',
+          message: formatApiErrorMessage(error, 'Unable to promote strategy stage.'),
         });
       }
     } finally {
@@ -394,15 +394,15 @@ export function StrategyDetailPanel({
       );
       setOverviewFeedback({
         status: 'success',
-        title: 'Rollback phiên bản thành công',
-        message: `Đã tạo phiên bản mới v${created.versionNumber} từ v${targetVer.versionNumber} (giữ nguyên lịch sử kiểm toán).`,
+        title: 'Version rollback succeeded',
+        message: `Created new version v${created.versionNumber} from v${targetVer.versionNumber} (audit history preserved).`,
       });
       onRefreshRequested?.();
     } catch (error) {
       setOverviewFeedback({
         status: 'danger',
-        title: 'Rollback thất bại',
-        message: formatApiErrorMessage(error, 'Không thể rollback phiên bản.'),
+        title: 'Rollback failed',
+        message: formatApiErrorMessage(error, 'Unable to roll back version.'),
       });
     } finally {
       setOverviewBusy(false);
@@ -425,15 +425,15 @@ export function StrategyDetailPanel({
       });
       setOverviewFeedback({
         status: 'success',
-        title: 'Đã nhân bản thuật toán',
-        message: `Đã tạo bản sao "${cloned.name}" ở trạng thái Draft.`,
+        title: 'Strategy cloned',
+        message: `Created copy "${cloned.name}" in Draft status.`,
       });
       onStrategyCreated?.(cloned);
     } catch (error) {
       setOverviewFeedback({
         status: 'danger',
-        title: 'Nhân bản thất bại',
-        message: formatApiErrorMessage(error, 'Không thể nhân bản thuật toán.'),
+        title: 'Clone failed',
+        message: formatApiErrorMessage(error, 'Unable to clone strategy.'),
       });
     } finally {
       setOverviewBusy(false);
@@ -461,7 +461,7 @@ export function StrategyDetailPanel({
             {formatLifecycleLabel(detail.lifecycleStatus)}
           </Chip>
           <span className="text-xs text-[var(--muted)]">
-            {detail.symbol} • {detail.timeframe} • {detail.versions.length} phiên bản
+            {detail.symbol} • {detail.timeframe} • {detail.versions.length} versions
           </span>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -498,7 +498,7 @@ export function StrategyDetailPanel({
             }
           >
             <CandlestickChart size={14} aria-hidden="true" />
-            <span>Mở trên Chart</span>
+            <span>Open on Chart</span>
           </Button>
           <Button
             size="sm"
@@ -506,7 +506,7 @@ export function StrategyDetailPanel({
             onPress={() => navigate('/agent-console')}
           >
             <Bot size={14} aria-hidden="true" />
-            <span>Auto-Fix với AI</span>
+            <span>Auto-Fix with AI</span>
           </Button>
         </div>
       </div>
@@ -517,7 +517,7 @@ export function StrategyDetailPanel({
         data-testid="lifecycle-promote-panel"
       >
         <div className="mb-2 text-xs font-semibold text-[var(--foreground)]">
-          Vòng đời phát hành (Lifecycle Promotion Gate)
+          Lifecycle Promotion Gate
         </div>
         <div className="mb-3 flex flex-wrap items-center gap-1.5 text-[11px]">
           {LIFECYCLE_STAGES.map((stage, idx) => {
@@ -538,7 +538,7 @@ export function StrategyDetailPanel({
         <div className="flex flex-wrap items-end gap-2">
           <div className="w-64 max-w-full">
             <Select
-              label="Giai đoạn mục tiêu"
+              label="Target stage"
               value={promoteTarget}
               options={PROMOTE_STAGE_OPTIONS}
               onChange={setPromoteTarget}
@@ -560,7 +560,7 @@ export function StrategyDetailPanel({
         <div className="flex flex-wrap items-end justify-between gap-2 rounded-lg border border-[var(--border)] p-3">
           <div className="w-72 max-w-full">
             <Select
-              label="Khôi phục phiên bản (Rollback)"
+              label="Version to restore"
               value={resolvedRollbackVersionId}
               options={versionOptions}
               onChange={setRollbackVersionId}
@@ -581,7 +581,7 @@ export function StrategyDetailPanel({
       {Object.keys(activeParams).length > 0 && (
         <div className="rounded-lg border border-[var(--border)] p-3">
           <div className="mb-2 text-xs font-semibold text-[var(--foreground)]">
-            Tham số đầu vào (v{latestVersion?.versionNumber ?? 1})
+            Input parameters (v{latestVersion?.versionNumber ?? 1})
           </div>
           <div className="flex flex-wrap gap-2">
             {Object.entries(activeParams).map(([k, v]) => (
@@ -602,7 +602,7 @@ export function StrategyDetailPanel({
       <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)]/70 p-3">
         <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-[var(--foreground)]">
           <Code2 size={14} aria-hidden="true" />
-          <span>Mã nguồn hiện tại ({detail.sourceType ?? 'pine'})</span>
+          <span>Current source code ({detail.sourceType ?? 'pine'})</span>
         </div>
         <pre className="max-h-60 overflow-auto rounded bg-black/30 p-3 font-mono text-xs text-[var(--foreground)]">
           {activeCode}
@@ -612,17 +612,17 @@ export function StrategyDetailPanel({
       {versionOptions.length >= 2 && (
         <div className="rounded-lg border border-[var(--border)] p-3">
           <div className="mb-2 text-xs font-semibold text-[var(--foreground)]">
-            So sánh Diff giữa 2 phiên bản
+            Version Diff Compare
           </div>
           <div className="mb-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
             <Select
-              label="Phiên bản cũ"
+              label="Old version"
               value={resolvedLeftVersionId}
               options={versionOptions}
               onChange={setLeftVersionId}
             />
             <Select
-              label="Phiên bản mới"
+              label="New version"
               value={resolvedRightVersionId}
               options={versionOptions}
               onChange={setRightVersionId}
@@ -633,7 +633,7 @@ export function StrategyDetailPanel({
             data-testid="version-diff-viewer"
           >
             {diffLines.length === 0
-              ? 'Hai phiên bản đang chọn có nội dung giống nhau.'
+              ? 'The two selected versions have identical content.'
               : diffLines.map((line, idx) => (
                   <div
                     key={idx}
@@ -659,7 +659,7 @@ export function StrategyDetailPanel({
     <div className="flex flex-col gap-4 pt-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs text-[var(--muted)]">
-          Chạy Backtest, Walk-Forward/Monte Carlo (#22) và Lookahead-Bias Check (#46) ngay tại đây.
+          Run Backtest, Walk-Forward/Monte Carlo (#22), and Lookahead-Bias Check (#46) right here.
         </span>
         <Button
           size="sm"
@@ -674,14 +674,14 @@ export function StrategyDetailPanel({
       {backtests.length === 0 ? (
         <Alert
           status="default"
-          title="Chưa có lịch sử Backtest"
+          title="No backtest history yet"
         >
-          Chạy backtest từ Chart, AI Agent hoặc MCP để lưu báo cáo tự động tại đây.
+          Run a backtest from Chart, AI Agent, or MCP to record reports automatically here.
         </Alert>
       ) : (
         <>
           <Select
-            label="Chọn lần chạy Backtest"
+            label="Select backtest run"
             value={resolvedBacktestId}
             options={backtestOptions}
             onChange={setSelectedBacktestId}
@@ -797,7 +797,7 @@ export function StrategyDetailPanel({
                           colSpan={6}
                           className="px-3 py-4 text-center text-[var(--muted)]"
                         >
-                          Báo cáo này không có bảng lệnh chi tiết.
+                          This report has no detailed trade table.
                         </td>
                       </tr>
                     ) : (
@@ -848,7 +848,7 @@ export function StrategyDetailPanel({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="w-72 max-w-full">
           <Select
-            label="Lọc chế độ thực thi"
+            label="Filter execution mode"
             value={orderModeFilter}
             options={ORDER_MODE_OPTIONS}
             onChange={setOrderModeFilter}
@@ -856,7 +856,7 @@ export function StrategyDetailPanel({
         </div>
         <div className="flex items-center gap-2 text-xs text-[var(--muted)]">
           <Chip color="danger">REAL</Chip>
-          <span>tách biệt rõ với</span>
+          <span>strictly separated from</span>
           <Chip color="warning">DEMO</Chip>
           <Chip color="accent">PAPER</Chip>
         </div>
@@ -866,14 +866,14 @@ export function StrategyDetailPanel({
       <div className="rounded-lg border border-[var(--border)] p-3">
         <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold">
           <Activity size={14} aria-hidden="true" />
-          <span>Đối chiếu hiệu năng: Backtest vs Paper Forward-Test vs Live</span>
+          <span>Performance comparison: Backtest vs Paper Forward-Test vs Live</span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-[var(--border)] text-[11px] text-[var(--muted)]">
               <tr>
-                <th className="px-2 py-1.5">Kênh</th>
-                <th className="px-2 py-1.5">Số lệnh</th>
+                <th className="px-2 py-1.5">Channel</th>
+                <th className="px-2 py-1.5">Trades</th>
                 <th className="px-2 py-1.5">Win Rate</th>
                 <th className="px-2 py-1.5">Net PnL</th>
                 <th className="px-2 py-1.5">Avg Slippage</th>
@@ -906,14 +906,14 @@ export function StrategyDetailPanel({
           <thead className="border-b border-[var(--border)] bg-[var(--surface)]/70 text-[11px] text-[var(--muted)]">
             <tr>
               <th className="px-2.5 py-2">Mode</th>
-              <th className="px-2.5 py-2">Tài khoản</th>
-              <th className="px-2.5 py-2">Mã</th>
+              <th className="px-2.5 py-2">Account</th>
+              <th className="px-2.5 py-2">Symbol</th>
               <th className="px-2.5 py-2">Side</th>
               <th className="px-2.5 py-2">KL</th>
-              <th className="px-2.5 py-2">Vào / Ra</th>
-              <th className="px-2.5 py-2">Phí / Slip</th>
+              <th className="px-2.5 py-2">Entry / Exit</th>
+              <th className="px-2.5 py-2">Fee / Slip</th>
               <th className="px-2.5 py-2">PnL</th>
-              <th className="px-2.5 py-2">Tín hiệu</th>
+              <th className="px-2.5 py-2">Signal</th>
               <th className="px-2.5 py-2">Chart</th>
             </tr>
           </thead>
@@ -924,7 +924,7 @@ export function StrategyDetailPanel({
                   colSpan={10}
                   className="px-3 py-6 text-center text-[var(--muted)]"
                 >
-                  Chưa có lệnh nào gắn với thuật toán này trong bộ lọc hiện tại.
+                  No orders linked to this strategy match the current filter.
                 </td>
               </tr>
             ) : (
@@ -976,7 +976,7 @@ export function StrategyDetailPanel({
                           )
                         }
                       >
-                        Xem nến
+                        View candle
                       </Button>
                     </td>
                   </tr>
@@ -1003,7 +1003,7 @@ export function StrategyDetailPanel({
 
       <div className="rounded-lg border border-[var(--border)] p-4">
         <div className="mb-3 text-xs font-semibold text-[var(--foreground)]">
-          Điều khiển vòng đời thuật toán
+          Strategy lifecycle controls
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button
@@ -1047,7 +1047,7 @@ export function StrategyDetailPanel({
 
       <div className="rounded-lg border border-[var(--border)] p-4">
         <div className="mb-3 text-xs font-semibold text-[var(--foreground)]">
-          Giới hạn rủi ro riêng cho thuật toán
+          Strategy-specific risk limits
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <NumberField
@@ -1066,7 +1066,7 @@ export function StrategyDetailPanel({
             onChange={setMaxDailyLossPct}
           />
           <Input
-            label="Allowed Symbols (phân tách bằng dấu phẩy)"
+            label="Allowed Symbols (comma-separated)"
             value={allowedSymbolsText}
             onChange={setAllowedSymbolsText}
             placeholder="XAUUSD, binance:BTCUSDT"
@@ -1079,7 +1079,7 @@ export function StrategyDetailPanel({
             isDisabled={busyAction}
             onPress={() => void handleSaveRisk()}
           >
-            Lưu giới hạn rủi ro
+            Save risk limits
           </Button>
         </div>
       </div>
@@ -1092,18 +1092,18 @@ export function StrategyDetailPanel({
 
       <ConfirmationDialog
         isOpen={killModalOpen}
-        title="Xác nhận Kill Switch khẩn cấp"
-        description={`Bạn chắc chắn muốn dừng ngay thuật toán "${detail.name}" và đóng toàn bộ vị thế mở gắn với thuật toán này?`}
-        confirmLabel="Kích hoạt Kill Switch"
-        cancelLabel="Hủy"
-        closeLabel="Đóng"
+        title="Confirm emergency Kill Switch"
+        description={`Are you sure you want to immediately stop strategy "${detail.name}" and close all open positions linked to it?`}
+        confirmLabel="Activate Kill Switch"
+        cancelLabel="Cancel"
+        closeLabel="Close"
         busy={busyAction}
         onConfirm={() => void handleConfirmKillSwitch()}
         onCancel={() => setKillModalOpen(false)}
       >
         <p className="text-xs text-[var(--muted)]">
-          Hành động này chỉ tác động tới các vị thế có gắn tag của thuật toán{' '}
-          <code>{detail.id}</code> và chuyển trạng thái về Stopped ngay lập tức.
+          This action only affects positions tagged with strategy{' '}
+          <code>{detail.id}</code> and sets its status to Stopped immediately.
         </p>
       </ConfirmationDialog>
     </div>

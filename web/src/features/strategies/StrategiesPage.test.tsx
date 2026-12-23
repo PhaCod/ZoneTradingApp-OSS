@@ -345,8 +345,8 @@ describe('StrategiesPage (Issue #39)', () => {
     expect(within(ordersTable).getByText('PAPER')).toBeInTheDocument();
     expect(within(ordersTable).getByText('Liquidity sweep + BOS')).toBeInTheDocument();
 
-    // Click "Xem nến" on first order -> deep-links to /chart with symbol/timeframe/focusTime
-    const jumpButtons = within(ordersTable).getAllByRole('button', { name: /Xem nến/i });
+    // Click "View candle" on first order -> deep-links to /chart with symbol/timeframe/focusTime
+    const jumpButtons = within(ordersTable).getAllByRole('button', { name: /View candle/i });
     await user.click(jumpButtons[0]!);
     expect(navigateSpy).toHaveBeenCalledWith(
       expect.stringContaining('/chart?symbol=XAUUSD&timeframe=15m&strategyId=str_codex_01&focusTime='),
@@ -374,13 +374,13 @@ describe('StrategiesPage (Issue #39)', () => {
       });
 
     await user.click(screen.getByRole('button', { name: /^Kill Switch$/i }));
-    const dialogTitle = await screen.findByText(/Xác nhận Kill Switch khẩn cấp/i);
+    const dialogTitle = await screen.findByText(/Confirm emergency Kill Switch/i);
     expect(dialogTitle).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /Kích hoạt Kill Switch/i }));
+    await user.click(screen.getByRole('button', { name: /Activate Kill Switch/i }));
     await waitFor(() => {
       expect(killSpy).toHaveBeenCalledWith('str_codex_01');
-      expect(screen.getByText(/Kill Switch đã kích hoạt/i)).toBeInTheDocument();
+      expect(screen.getByText(/Kill Switch activated/i)).toBeInTheDocument();
     });
   });
 
@@ -424,7 +424,7 @@ describe('StrategiesPage (Issue #39)', () => {
     await user.click(screen.getByRole('tab', { name: /Backtest Reports \(1\)/i }));
     await waitFor(() => {
       expect(
-        screen.getByText(/Báo cáo này không có bảng lệnh chi tiết/i),
+        screen.getByText(/This report has no detailed trade table/i),
       ).toBeInTheDocument();
     });
   });
