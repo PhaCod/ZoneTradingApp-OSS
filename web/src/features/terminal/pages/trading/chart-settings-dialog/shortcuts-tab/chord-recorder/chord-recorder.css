@@ -1,0 +1,48 @@
+@layer components {
+  /* Same footprint as the Chart settings inputs: 24px field, thin border. */
+  .chart-settings-dialog .chord-recorder {
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 96px;
+    height: var(--cs-control-height, 24px);
+    min-height: var(--cs-control-height, 24px);
+    padding: 0 7px;
+    border: var(--cs-line, 1px solid var(--border));
+    border-radius: var(--cs-control-radius, 4px);
+    background: var(--field-background, var(--surface));
+    box-shadow: none;
+    font-size: 11px;
+    font-weight: 400;
+  }
+
+  .chart-settings-dialog .chord-recorder:hover {
+    background: var(--cs-hover);
+  }
+
+  .chart-settings-dialog .chord-recorder kbd {
+    color: var(--foreground);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chart-settings-dialog .chord-recorder[data-empty='true'] kbd {
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  .chart-settings-dialog .chord-recorder[data-recording='true'] {
+    border-color: var(--accent);
+    background: var(--cs-active, transparent);
+  }
+
+  .chart-settings-dialog .chord-recorder[data-recording='true'] kbd {
+    color: var(--accent);
+  }
+
+  .chart-settings-dialog .chord-recorder:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: -1px;
+  }
+}

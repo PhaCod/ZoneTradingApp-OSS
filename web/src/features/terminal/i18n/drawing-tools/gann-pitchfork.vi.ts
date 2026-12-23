@@ -1,0 +1,61 @@
+/** Gann, pitchfork and cycle lane option labels (extra-tools/settings/gann-pitchfork.settings.ts). */
+export const gannPitchforkToolsVi: Readonly<Record<string, string>> = {
+  // Gann box / square / fan
+  'Price levels': 'Các mức giá',
+  'Time levels': 'Các mức thời gian',
+  Display: 'Hiển thị',
+  Angles: 'Các góc',
+  'Lines from the first corner through every level on the opposite edges.':
+    'Các đường từ góc đầu tiên đi qua mọi mức trên các cạnh đối diện.',
+  Reverse: 'Đảo ngược',
+  Background: 'Nền',
+  'Fill zones with level colors': 'Tô các vùng theo màu của mức',
+  Labels: 'Nhãn',
+  'Left labels': 'Nhãn bên trái',
+  'Right labels': 'Nhãn bên phải',
+  'Top labels': 'Nhãn phía trên',
+  'Bottom labels': 'Nhãn phía dưới',
+  Levels: 'Mức',
+  Fans: 'Các tia quạt',
+  Arcs: 'Các cung',
+  'Price units per time unit: 0.125 = 1x8, 1 = 1x1, 8 = 8x1.':
+    'Số đơn vị giá trên mỗi đơn vị thời gian: 0.125 = 1x8, 1 = 1x1, 8 = 8x1.',
+  'Background between fan lines': 'Nền giữa các tia quạt',
+  'Background opacity (%)': 'Độ mờ nền (%)',
+  // Pitchforks
+  Pitchfork: 'Pitchfork',
+  Style: 'Kiểu',
+  Original: 'Nguyên bản',
+  Schiff: 'Schiff',
+  'Modified Schiff': 'Schiff điều chỉnh',
+  Inside: 'Bên trong',
+  'Median line': 'Đường trung tuyến',
+  'Extend lines': 'Kéo dài các đường',
+  'Extend the median and level lines past the right edge.':
+    'Kéo dài đường trung tuyến và các đường mức qua mép phải.',
+  'Extend lines backward': 'Kéo dài các đường về phía sau',
+  // Regression trend
+  Inputs: 'Đầu vào',
+  Source: 'Nguồn',
+  close: 'Giá đóng cửa',
+  open: 'Giá mở cửa',
+  high: 'Giá cao nhất',
+  low: 'Giá thấp nhất',
+  'Use upper deviation': 'Dùng độ lệch trên',
+  'Upper deviation': 'Độ lệch trên',
+  'Use lower deviation': 'Dùng độ lệch dưới',
+  'Lower deviation': 'Độ lệch dưới',
+  Lines: 'Đường',
+  'Base line': 'Đường cơ sở',
+  'Upper line': 'Đường trên',
+  'Lower line': 'Đường dưới',
+  'Extend left': 'Kéo dài sang trái',
+  'Extend right': 'Kéo dài sang phải',
+  "Pearson's R": 'Hệ số R của Pearson',
+  'Correlation of the source with time over the anchored range.':
+    'Tương quan giữa nguồn và thời gian trong phạm vi đã neo.',
+  // Cycles
+  Cycles: 'Chu kỳ',
+  Line: 'Đường',
+  Baseline: 'Đường nền',
+};

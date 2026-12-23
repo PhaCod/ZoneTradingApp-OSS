@@ -1,0 +1,65 @@
+/* Lives inside .terminal-order-ticket. Section rhythm and the action buttons
+   (.ticket-add-tp) reuse order-ticket.css. */
+.terminal-order-ticket .ticket-clusters {
+  color: var(--ticket-muted);
+  font-size: var(--ticket-meta);
+}
+
+.terminal-order-ticket .ticket-cluster {
+  --cluster-color: var(--ticket-buy);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--ticket-radius);
+  background: var(--ticket-field-bg);
+}
+
+.terminal-order-ticket .ticket-cluster[data-side='sell'] {
+  --cluster-color: var(--ticket-sell);
+}
+
+.terminal-order-ticket .ticket-cluster-title {
+  color: var(--cluster-color);
+  font-weight: 500;
+}
+
+.terminal-order-ticket .ticket-cluster-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 3px;
+}
+
+.terminal-order-ticket .ticket-cluster-action {
+  width: 100%;
+  height: auto;
+  white-space: normal;
+}
+
+.terminal-order-ticket .ticket-cluster-action[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+
+.terminal-order-ticket .ticket-cluster-close[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--ticket-sell) 12%, transparent);
+  color: var(--ticket-sell);
+}
+
+.terminal-order-ticket .ticket-cluster-cancel {
+  align-self: flex-end;
+}
+
+.ticket-cluster-partial {
+  display: grid;
+  gap: 4px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 0.5px solid var(--border);
+}
+
+.ticket-cluster-partial .ticket-cluster-action {
+  width: 100%;
+}

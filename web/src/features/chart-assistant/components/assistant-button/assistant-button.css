@@ -1,0 +1,16 @@
+@layer components {
+  .chart-toolbar .chart-assistant-trigger {
+    width: 28px;
+    min-width: 28px;
+    height: 28px;
+    min-height: 28px;
+    padding: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--muted);
+  }
+  .chart-toolbar .chart-assistant-trigger[aria-expanded='true'] {
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+  }
+}

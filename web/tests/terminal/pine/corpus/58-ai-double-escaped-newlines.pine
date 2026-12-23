@@ -1,0 +1,1 @@
+//@version=6\nindicator("Double escaped", overlay=true)\nplot(ta.sma(close, 20), "SMA")\n

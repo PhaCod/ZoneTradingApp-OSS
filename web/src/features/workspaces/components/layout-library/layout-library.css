@@ -1,0 +1,591 @@
+@layer components {
+  /* ========================================
+     Layout library
+     ======================================== */
+
+  .layout-library {
+    --library-font-size: 11px;
+    --library-name-size: 11px;
+    --library-meta-size: 10px;
+    --library-section-size: 10px;
+
+    --library-item-height: 42px;
+    --library-item-gap: 4px;
+    --library-item-radius: 5px;
+
+    --library-icon-button-size: 24px;
+    --library-separator-size: 0.5px;
+
+    box-sizing: border-box;
+
+    width: min(420px, calc(100vw - 24px));
+    max-width: calc(100vw - 24px);
+
+    font-size: var(--library-font-size);
+    line-height: 1.4;
+  }
+
+  .layout-library .layout-library-body {
+    display: grid;
+    gap: 8px;
+
+    min-width: 0;
+    min-height: 0;
+
+    padding: 8px !important;
+  }
+
+  /* Modal title */
+
+  .layout-library h2 {
+    font-size: 13px !important;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  /* ========================================
+     Search
+     ======================================== */
+
+  .layout-library-search {
+    position: relative;
+    min-width: 0;
+  }
+
+  .layout-library-search > svg {
+    position: absolute;
+    top: 50%;
+    left: 9px;
+    z-index: 1;
+
+    width: 13px;
+    height: 13px;
+
+    color: var(--muted);
+
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  .layout-library .layout-library-search .input {
+    box-sizing: border-box;
+
+    width: 100%;
+    min-width: 0;
+
+    height: 30px;
+    min-height: 30px;
+
+    padding: 0 8px 0 28px;
+
+    border: 1px solid var(--border);
+    border-radius: 5px;
+
+    background: color-mix(in srgb, var(--foreground) 3%, transparent);
+
+    color: var(--foreground);
+
+    font-size: var(--library-font-size) !important;
+    font-weight: 400;
+    line-height: 1.4;
+  }
+
+  .layout-library .layout-library-search .input::placeholder {
+    font-size: inherit;
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  /* ========================================
+     Section label
+     ======================================== */
+
+  .layout-library-section {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 0 4px;
+
+    color: var(--muted);
+
+    font-size: var(--library-section-size);
+    font-weight: 400;
+    line-height: 1.4;
+
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .layout-library-section > span {
+    font-size: var(--library-section-size) !important;
+  }
+
+  .layout-library-count {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ========================================
+     Shared ScrollArea
+
+     Scrollbar style và padding được quản lý
+     bởi shared ScrollArea.
+     ======================================== */
+
+  .layout-library-scroll {
+    --library-scroll-max-height: min(320px, 55dvh);
+
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+
+    height: auto;
+    max-height: var(--library-scroll-max-height);
+  }
+
+  .layout-library-scroll [data-overlayscrollbars-viewport] {
+    min-width: 0;
+    max-height: var(--library-scroll-max-height);
+  }
+
+  /* ========================================
+     Workspace list
+     ======================================== */
+
+  .layout-library-list {
+    display: flex;
+    flex-direction: column;
+
+    gap: var(--library-item-gap);
+
+    box-sizing: border-box;
+
+    width: 100%;
+    min-width: 0;
+
+    padding: 0;
+  }
+
+  /* ========================================
+     Workspace item
+     ======================================== */
+
+  .layout-library-item {
+    display: flex;
+    align-items: center;
+
+    flex: none;
+    gap: 1px;
+
+    box-sizing: border-box;
+
+    width: 100%;
+    min-width: 0;
+    min-height: var(--library-item-height);
+
+    padding: 0 3px 0 0;
+
+    border-radius: var(--library-item-radius);
+
+    background: transparent;
+
+    transition: background-color 120ms ease;
+  }
+
+  .layout-library-item:hover {
+    background: color-mix(in srgb, var(--foreground) 4%, transparent);
+  }
+
+  .layout-library-item[data-active='true'] {
+    background: color-mix(in srgb, var(--foreground) 6%, transparent);
+  }
+
+  .layout-library-item[data-active='true']:hover {
+    background: color-mix(in srgb, var(--foreground) 8%, transparent);
+  }
+
+  .layout-library-item[data-confirming='true'] {
+    background: color-mix(in srgb, var(--danger, #ef4444) 7%, transparent);
+  }
+
+  .layout-library-item[data-deleting='true'] {
+    opacity: 0.6;
+  }
+
+  /* ========================================
+     Workspace selection
+     ======================================== */
+
+  .layout-library .layout-library-select {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+
+    flex: 1 1 0;
+    gap: 7px;
+
+    box-sizing: border-box;
+
+    width: auto;
+    min-width: 0;
+
+    height: auto;
+    min-height: var(--library-item-height);
+
+    padding: 6px 14px 6px 6px;
+
+    border: 0;
+    border-radius: var(--library-item-radius);
+
+    background: transparent;
+    color: var(--foreground);
+
+    text-align: left;
+
+    font-size: var(--library-font-size) !important;
+    font-weight: 400;
+  }
+
+  .layout-library .layout-library-select:hover,
+  .layout-library .layout-library-select[aria-pressed='true'] {
+    background: transparent;
+  }
+
+  .layout-library .layout-library-select:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: -1px;
+  }
+
+  /* ========================================
+     Active indicator
+     ======================================== */
+
+  .layout-library-select::before {
+    content: '';
+
+    position: absolute;
+    top: 50%;
+    right: 6px;
+
+    width: 2px;
+    height: 16px;
+
+    border-radius: 999px;
+    background: var(--accent);
+
+    opacity: 0;
+
+    transform: translateY(-50%);
+    pointer-events: none;
+
+    transition: opacity 120ms ease;
+  }
+
+  .layout-library-select[aria-pressed='true']::before {
+    opacity: 1;
+  }
+
+  /* ========================================
+     Workspace icon
+     ======================================== */
+
+  .layout-library .layout-library-item-icon {
+    display: grid;
+    place-items: center;
+
+    flex: 0 0 18px;
+
+    width: 18px;
+    height: 18px;
+
+    border: 0;
+
+    background: transparent;
+    color: var(--muted);
+  }
+
+  .layout-library .layout-library-item-icon > svg {
+    flex: none;
+
+    width: 14px;
+    height: 14px;
+
+    color: var(--muted);
+  }
+
+  .layout-library .layout-library-select[aria-pressed='true'] .layout-library-item-icon,
+  .layout-library
+    .layout-library-select[aria-pressed='true']
+    .layout-library-item-icon
+    > svg {
+    color: var(--muted);
+  }
+
+  /* ========================================
+     Workspace text
+     ======================================== */
+
+  .layout-library .layout-library-select .layout-library-item-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+
+    flex: 1;
+    gap: 3px;
+
+    min-width: 0;
+
+    font-size: var(--library-name-size) !important;
+    line-height: 1;
+  }
+
+  .layout-library .layout-library-item-text > * {
+    display: block;
+
+    width: 100%;
+    min-width: 0;
+
+    margin: 0;
+    padding: 0;
+
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .layout-library .layout-library-select .layout-library-item-name {
+    font-size: var(--library-name-size) !important;
+    font-weight: 500;
+    line-height: 14px;
+
+    letter-spacing: 0;
+    color: var(--foreground);
+  }
+
+  .layout-library .layout-library-select .layout-library-item-meta {
+    font-size: var(--library-meta-size) !important;
+    font-weight: 400;
+    line-height: 12px;
+
+    letter-spacing: 0;
+    color: var(--muted);
+  }
+
+  /* ========================================
+     Item separator
+     ======================================== */
+
+  .layout-library-item-separator {
+    display: block;
+
+    flex: 0 0 var(--library-separator-size);
+
+    width: var(--library-separator-size);
+    height: 18px;
+
+    margin-inline: 1px;
+
+    background: var(--border);
+    opacity: 0.7;
+
+    pointer-events: none;
+  }
+
+  /* ========================================
+     Item actions
+     ======================================== */
+
+  .layout-library-item-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+
+    flex: none;
+    gap: 2px;
+
+    padding-left: 1px;
+  }
+
+  /* ========================================
+     Icon buttons
+     ======================================== */
+
+  .layout-library .layout-library-icon-button {
+    display: grid;
+    place-items: center;
+
+    flex: none;
+
+    box-sizing: border-box;
+
+    width: var(--library-icon-button-size);
+    min-width: var(--library-icon-button-size);
+
+    height: var(--library-icon-button-size);
+    min-height: var(--library-icon-button-size);
+
+    margin: 0;
+    padding: 0;
+
+    border: 0;
+    border-radius: 4px;
+
+    background: transparent;
+    color: var(--muted);
+
+    transition:
+      background-color 120ms ease,
+      color 120ms ease;
+  }
+
+  .layout-library .layout-library-icon-button > span {
+    display: grid;
+    place-items: center;
+
+    width: 100%;
+    height: 100%;
+
+    font-size: 0 !important;
+    line-height: 0;
+  }
+
+  .layout-library .layout-library-icon-button svg {
+    display: block;
+    flex: none;
+
+    width: 13px;
+    height: 13px;
+
+    color: inherit;
+  }
+
+  .layout-library .layout-library-icon-button:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: -1px;
+  }
+
+  /* Delete */
+
+  .layout-library .layout-library-delete-button {
+    color: var(--muted);
+  }
+
+  .layout-library
+    .layout-library-delete-button:not(:disabled):not([data-disabled]):not(
+      [aria-disabled='true']
+    ):hover {
+    background: color-mix(in srgb, var(--danger, #ef4444) 10%, transparent);
+
+    color: var(--danger, #ef4444);
+  }
+
+  /* Confirm */
+
+  .layout-library .layout-library-confirm-button {
+    background: color-mix(in srgb, var(--danger, #ef4444) 12%, transparent);
+
+    color: var(--danger, #ef4444);
+  }
+
+  .layout-library .layout-library-confirm-button:hover {
+    background: color-mix(in srgb, var(--danger, #ef4444) 20%, transparent);
+  }
+
+  /* Cancel */
+
+  .layout-library .layout-library-cancel-button:hover {
+    background: color-mix(in srgb, var(--foreground) 7%, transparent);
+
+    color: var(--foreground);
+  }
+
+  /* Disabled */
+
+  .layout-library .layout-library-icon-button:disabled,
+  .layout-library .layout-library-icon-button[data-disabled],
+  .layout-library .layout-library-icon-button[aria-disabled='true'] {
+    opacity: 0.3;
+    cursor: not-allowed;
+
+    background: transparent;
+    color: var(--muted);
+  }
+
+  /* ========================================
+     Empty state
+     ======================================== */
+
+  .layout-library-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 6px;
+
+    min-height: 90px;
+    padding: 10px;
+
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .layout-library-empty > svg {
+    opacity: 0.6;
+  }
+
+  .layout-library-empty > span {
+    font-size: 11px !important;
+    font-weight: 400;
+    line-height: 1.4;
+  }
+
+  /* ========================================
+     Error
+     ======================================== */
+
+  .layout-library-error {
+    margin: 0;
+    padding: 6px 8px;
+
+    border-radius: 4px;
+
+    background: color-mix(in srgb, var(--danger, #ef4444) 8%, transparent);
+
+    color: var(--danger, #ef4444);
+
+    font-size: 10px !important;
+    font-weight: 400;
+    line-height: 1.5;
+
+    overflow-wrap: anywhere;
+  }
+
+  /* ========================================
+     Responsive
+     ======================================== */
+
+  @media (max-width: 600px) {
+    .layout-library {
+      width: min(420px, calc(100vw - 16px));
+      max-width: calc(100vw - 16px);
+    }
+
+    .layout-library-scroll {
+      --library-scroll-max-height: min(320px, 50dvh);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .layout-library-item,
+    .layout-library-select::before,
+    .layout-library-icon-button {
+      transition: none;
+    }
+  }
+}

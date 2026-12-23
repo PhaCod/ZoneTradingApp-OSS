@@ -1,0 +1,16 @@
+{
+  "name": "zonetrading-mcp",
+  "version": "1.0.0",
+  "description": "Zero-dependency Model Context Protocol (MCP) stdio server for ZoneTradingApp AI Agent Integration",
+  "type": "module",
+  "bin": {
+    "zonetrading-mcp": "./src/index.mjs"
+  },
+  "scripts": {
+    "start": "node src/index.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

@@ -1,0 +1,49 @@
+@layer components {
+  .trade-route-editor {
+    display: grid;
+    gap: var(--popup-gap);
+    min-width: 0;
+    margin-top: 4px;
+    padding-top: 12px;
+    border-top: var(--popup-line);
+  }
+  .trade-route-editor__connection {
+    display: grid;
+    grid-template-columns: minmax(150px, 1fr) minmax(150px, 1fr) auto;
+    align-items: end;
+    gap: 8px;
+  }
+  .trade-route-editor__connection > :is(.select, .input-field) {
+    min-width: 0;
+  }
+  .trade-route-editor__connection > .zt-select {
+    gap: 2px;
+  }
+  .trade-route-editor__connection > .chip {
+    align-self: end;
+    margin-bottom: 8px;
+    border-radius: 4px;
+  }
+  .trade-route-editor__hint,
+  .trade-route-editor__empty {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--popup-meta-size);
+    line-height: 1.5;
+  }
+  @media (max-width: 640px) {
+    .trade-route-editor__connection {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .trade-route-editor__connection > * {
+      min-width: 0;
+      width: 100%;
+    }
+    .trade-route-editor__connection > .chip {
+      align-self: start;
+      justify-self: start;
+      margin-bottom: 0;
+      width: auto;
+    }
+  }
+}

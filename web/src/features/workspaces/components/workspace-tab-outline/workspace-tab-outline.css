@@ -1,0 +1,17 @@
+@layer components {
+  .workspace-tab-outline {
+    position: absolute;
+    left: -9px;
+    top: -1px;
+    width: calc(100% + 18px);
+    height: calc(100% + 1px);
+    overflow: visible;
+    pointer-events: none;
+  }
+  .workspace-tab-outline path {
+    fill: var(--surface);
+    stroke: var(--border);
+    stroke-width: 1px;
+    stroke-linejoin: round;
+  }
+}

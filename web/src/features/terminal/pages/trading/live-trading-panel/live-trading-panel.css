@@ -1,0 +1,430 @@
+/* Live/Paper report — only the table area scrolls. */
+.terminal-trading-report {
+  --report-header-height: 26px;
+  --report-row-height: 28px;
+  --report-control-size: 24px;
+  --report-line: 0.5px;
+  --report-row-line: color-mix(in srgb, var(--border) 50%, transparent);
+  --report-hover: color-mix(in srgb, var(--foreground) 4%, transparent);
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  color: var(--foreground);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.terminal-trading-report .report-account-summary {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  box-sizing: border-box;
+  gap: 4px 14px;
+  min-width: 0;
+  min-height: 30px;
+  padding: 3px 10px;
+  border-bottom: var(--report-line) solid var(--border);
+  background: var(--surface);
+}
+
+.terminal-trading-report .report-account-metrics {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 20px;
+  min-width: 0;
+}
+
+.terminal-trading-report .report-account-metric {
+  display: inline-flex;
+  flex: 0 0 auto;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.terminal-trading-report .report-account-metric > span {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.terminal-trading-report .report-account-metric strong {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  color: var(--foreground);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.terminal-trading-report .report-account-metric small {
+  margin: 0;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 400;
+  line-height: inherit;
+}
+
+.terminal-trading-report .report-account-connection {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  margin-inline-start: auto;
+  white-space: nowrap;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.terminal-trading-report .report-connection-dot {
+  width: 5px;
+  height: 5px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--warning, #e3af40);
+}
+
+.terminal-trading-report .report-connection-dot[data-connected='true'] {
+  background: var(--success, #26a69a);
+}
+
+.terminal-trading-report .report-error {
+  flex: none;
+  margin: 0;
+  padding: 6px 8px;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.terminal-trading-report .report-table {
+  width: 100%;
+  min-width: 540px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+}
+
+.terminal-trading-report .report-table--positions {
+  min-width: 760px;
+}
+
+.terminal-trading-report .report-col-symbol {
+  width: 14%;
+}
+
+.terminal-trading-report .report-col-side {
+  width: 15%;
+}
+
+.terminal-trading-report .report-col-actions {
+  width: 144px;
+}
+
+.terminal-trading-report .report-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  height: var(--report-header-height);
+  padding: 4px 8px;
+  border-bottom: var(--report-line) solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.terminal-trading-report .report-table td {
+  box-sizing: border-box;
+  height: var(--report-row-height);
+  padding: 2px 8px;
+  border-bottom: var(--report-line) solid var(--report-row-line);
+  white-space: nowrap;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.terminal-trading-report .report-table tbody > tr:hover {
+  background: var(--report-hover);
+}
+
+.terminal-trading-report .report-table--positions :is(th, td):nth-child(n + 3),
+.terminal-trading-report .report-table--orders :is(th, td):nth-child(n + 3),
+.terminal-trading-report
+  .report-table--history
+  :is(th, td):nth-child(n + 3):nth-child(-n + 6) {
+  text-align: right;
+}
+
+.terminal-trading-report .report-symbol {
+  display: inline-flex;
+  align-items: center;
+  width: auto;
+  min-width: 0;
+  height: auto;
+  min-height: 20px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+  font-size: 11px;
+  font-weight: 550;
+  box-shadow: none;
+}
+
+.terminal-trading-report .report-symbol:hover {
+  color: var(--accent);
+}
+
+.terminal-trading-report .report-side-lots {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.terminal-trading-report .report-pnl {
+  font-weight: 550;
+}
+
+.terminal-trading-report .report-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+}
+
+.terminal-trading-report .report-action-trigger {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--report-control-size);
+  height: var(--report-control-size);
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.terminal-trading-report :is(.report-action, .report-refresh) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  box-sizing: border-box;
+  width: var(--report-control-size);
+  min-width: var(--report-control-size);
+  height: var(--report-control-size);
+  min-height: var(--report-control-size);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* Keep imported PartialCloseControl free to size its own label/trigger. */
+.terminal-trading-report .report-action {
+  width: auto;
+  padding-inline: 5px;
+}
+
+.terminal-trading-report .report-action-trigger .report-action {
+  width: var(--report-control-size);
+  padding: 0;
+}
+
+.terminal-trading-report :is(.report-action, .report-refresh) svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  pointer-events: none;
+}
+
+.terminal-trading-report :is(.report-action, .report-refresh):not(:disabled):hover {
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
+  color: var(--foreground);
+}
+
+.terminal-trading-report .report-action--danger {
+  color: var(--sell, var(--danger, #ef5350));
+}
+
+.terminal-trading-report .report-action--danger:not(:disabled):hover {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  color: var(--sell, var(--danger, #ef5350));
+}
+
+.terminal-trading-report .report-action:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.terminal-trading-report
+  :is(.report-action, .report-refresh, .report-symbol):focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+
+@media (max-width: 639px) {
+  .terminal-trading-report .report-account-metrics {
+    gap: 4px 12px;
+  }
+}
+
+/* Remaining height belongs to the table and empty state, never the summary. */
+.terminal-trading-report .report-body {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.terminal-trading-report .report-table-scroll {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--foreground) 23%, transparent) transparent;
+}
+
+/* In empty mode this wrapper contains only the column headers. */
+.terminal-trading-report .report-table-scroll[data-empty='true'] {
+  flex: 0 0 auto;
+  overflow-y: hidden;
+}
+
+.terminal-trading-report .report-empty-state {
+  display: grid;
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  place-items: center;
+  overflow: hidden;
+}
+
+.terminal-trading-report .report-empty-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 4px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.terminal-trading-report .report-empty-message svg {
+  display: block;
+  flex: none;
+  opacity: 0.75;
+}
+
+/* An actual query error can have more text or a retry action. */
+.terminal-trading-report .report-empty-state[data-status='query'] {
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+
+.terminal-trading-report .report-empty-state[data-status='query'] > * {
+  margin-block: auto;
+  flex-shrink: 0;
+}
+
+/* Live/Paper Orders only. Keep Account Summary and report scroll unchanged. */
+.terminal-trading-report .report-table--orders {
+  table-layout: fixed;
+  min-width: 560px;
+}
+
+.terminal-trading-report .report-order-col-symbol {
+  width: 17%;
+}
+
+.terminal-trading-report .report-order-col-type {
+  width: 22%;
+}
+
+.terminal-trading-report .report-order-col-actions {
+  width: 72px;
+}
+
+.terminal-trading-report .report-table--orders td {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.terminal-trading-report .report-order-symbol {
+  font-weight: 550;
+}
+
+.terminal-trading-report .report-order-type {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+}
+
+.terminal-trading-report .report-order-type > span:first-child {
+  flex: none;
+  font-weight: 500;
+}
+
+.terminal-trading-report .report-order-type > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--muted);
+}
+
+.terminal-trading-report .report-table--orders :is(th, td):last-child {
+  padding-inline: 6px;
+}
+
+.terminal-trading-report .report-table-scroll[data-empty='false'] .report-table--orders {
+  table-layout: auto;
+}
+
+.terminal-trading-report .report-table--orders td {
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.terminal-trading-report .report-order-type > span:last-child {
+  overflow: visible;
+  text-overflow: clip;
+}

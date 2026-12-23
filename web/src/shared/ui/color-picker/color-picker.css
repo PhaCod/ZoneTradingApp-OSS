@@ -1,0 +1,757 @@
+@layer components {
+  /* ========================================
+     Color picker trigger
+     ======================================== */
+
+  .zt-color-picker {
+    --color-picker-font-size: 11px;
+    --color-picker-trigger-height: 28px;
+    --color-picker-radius: 5px;
+
+    min-width: 0;
+  }
+
+  .zt-color-picker .color-picker__trigger {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+
+    gap: 7px;
+
+    box-sizing: border-box;
+
+    min-width: 0;
+
+    height: var(--color-picker-trigger-height);
+    min-height: var(--color-picker-trigger-height);
+
+    padding: 0 7px;
+
+    border: 1px solid var(--border);
+    border-radius: var(--color-picker-radius);
+
+    background: color-mix(in srgb, var(--foreground) 3%, transparent);
+
+    color: var(--foreground);
+
+    font-size: var(--color-picker-font-size) !important;
+    font-weight: 400;
+
+    transition:
+      background-color 120ms ease,
+      border-color 120ms ease;
+  }
+
+  .zt-color-picker .color-picker__trigger:hover,
+  .zt-color-picker .color-picker__trigger[aria-expanded='true'] {
+    background: color-mix(in srgb, var(--foreground) 6%, transparent);
+
+    border-color: color-mix(in srgb, var(--foreground) 15%, var(--border));
+  }
+
+  .zt-color-picker .color-picker__trigger:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* Trigger swatch: the color fills the whole square; the hairline ring sits outside
+     the box so no border, inset shadow or trigger background shows inside it. */
+
+  .zt-color-picker,
+  .zt-color-picker-popover {
+    --color-picker-swatch-ring: 0 0 0 1px
+      color-mix(in srgb, var(--foreground) 16%, transparent);
+  }
+
+  .zt-color-picker .zt-color-picker__trigger-swatch {
+    display: block;
+
+    flex: 0 0 17px;
+
+    box-sizing: border-box;
+
+    width: 17px;
+    height: 17px;
+
+    border: 0;
+    border-radius: 3px;
+
+    box-shadow: var(--color-picker-swatch-ring);
+  }
+
+  /* Trigger label */
+
+  .zt-color-picker .zt-color-picker__trigger-label {
+    flex: 1;
+
+    min-width: 0;
+
+    font-size: var(--color-picker-font-size) !important;
+    font-weight: 400;
+
+    line-height: 1.4;
+
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  /* Trigger HEX */
+
+  .zt-color-picker .zt-color-picker__trigger-value {
+    flex: none;
+
+    color: var(--muted);
+
+    font-size: 10px !important;
+    font-weight: 400;
+
+    font-variant-numeric: tabular-nums;
+
+    line-height: 1.4;
+    letter-spacing: 0;
+  }
+
+  /* ========================================
+     Swatch-only control (ControlInput type="color")
+     Consumers size the slot; the frame, padding and field background inherited
+     from old native color inputs are reset so the swatch is a filled square.
+     ======================================== */
+
+  .zt-color-picker.zt-control-color {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    box-sizing: border-box;
+
+    width: 22px;
+    height: 22px;
+    min-width: 0;
+    min-height: 0;
+
+    padding: 0 !important;
+
+    border: 0 !important;
+    border-radius: var(--color-picker-radius);
+
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  .zt-color-picker.zt-control-color > .color-picker__trigger {
+    flex: none;
+
+    width: auto;
+    max-width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+
+    aspect-ratio: 1 / 1;
+
+    gap: 0;
+    padding: 0;
+
+    border: 0;
+    border-radius: 4px;
+
+    background: transparent;
+  }
+
+  .zt-color-picker.zt-control-color > .color-picker__trigger:hover,
+  .zt-color-picker.zt-control-color > .color-picker__trigger[aria-expanded='true'] {
+    background: transparent;
+  }
+
+  .zt-color-picker.zt-control-color > .color-picker__trigger > :not(:first-child) {
+    display: none;
+  }
+
+  .zt-color-picker.zt-control-color .zt-color-picker__trigger-swatch {
+    flex: 1 1 auto;
+
+    width: 100%;
+    height: 100%;
+
+    border-radius: inherit;
+  }
+
+  .zt-color-picker.zt-control-color
+    > .color-picker__trigger:hover
+    .zt-color-picker__trigger-swatch,
+  .zt-color-picker.zt-control-color
+    > .color-picker__trigger[aria-expanded='true']
+    .zt-color-picker__trigger-swatch {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--foreground) 40%, transparent);
+  }
+
+  /* ========================================
+     Popover
+     ======================================== */
+
+  .zt-color-picker-popover {
+    --picker-font-size: 11px;
+    --picker-meta-size: 10px;
+
+    --picker-width: 248px;
+    --picker-padding: 8px;
+    --picker-gap: 8px;
+
+    --picker-area-height: 126px;
+
+    --picker-radius: 5px;
+    --picker-button-size: 26px;
+
+    --picker-color-gap: 3px;
+    --picker-color-columns: 10;
+
+    box-sizing: border-box;
+
+    width: min(var(--picker-width), calc(100dvw - 24px));
+
+    max-width: calc(100dvw - 24px);
+    max-height: min(480px, calc(100dvh - 32px));
+
+    min-width: 0;
+    min-height: 0;
+
+    padding: 0 !important;
+
+    font-size: var(--picker-font-size);
+    line-height: 1.4;
+  }
+
+  /* ========================================
+     Popover content
+     ======================================== */
+
+  .zt-color-picker__content {
+    display: flex;
+    flex-direction: column;
+
+    gap: var(--picker-gap);
+
+    box-sizing: border-box;
+
+    width: 100%;
+    min-width: 0;
+
+    padding: var(--picker-padding);
+  }
+
+  /* ========================================
+     Header
+     ======================================== */
+
+  .zt-color-picker__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 8px;
+
+    min-width: 0;
+    min-height: 22px;
+  }
+
+  .zt-color-picker__title {
+    flex: 1;
+
+    min-width: 0;
+
+    padding-left: 2px;
+
+    font-size: var(--picker-font-size) !important;
+    font-weight: 500;
+
+    color: var(--foreground);
+
+    line-height: 1.4;
+
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  /* ========================================
+     Icon-only buttons
+     ======================================== */
+
+  .zt-color-picker-popover .zt-color-picker__icon-button {
+    display: grid;
+    place-items: center;
+
+    flex: none;
+
+    box-sizing: border-box;
+
+    width: var(--picker-button-size);
+    min-width: var(--picker-button-size);
+
+    height: var(--picker-button-size);
+    min-height: var(--picker-button-size);
+
+    margin: 0;
+    padding: 0;
+
+    border: 0;
+    border-radius: 4px;
+
+    background: transparent;
+    color: var(--muted);
+
+    cursor: pointer;
+
+    transition:
+      background-color 120ms ease,
+      color 120ms ease;
+  }
+
+  .zt-color-picker__icon-button > svg {
+    display: block;
+    flex: none;
+    pointer-events: none;
+  }
+
+  .zt-color-picker__icon-button:not(:disabled):hover {
+    background: color-mix(in srgb, var(--foreground) 8%, transparent);
+
+    color: var(--foreground);
+  }
+
+  .zt-color-picker__icon-button:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: -1px;
+  }
+
+  .zt-color-picker__icon-button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  /* ========================================
+     EyeDropper
+     ======================================== */
+
+  .zt-color-picker-popover .zt-color-picker__eyedropper {
+    width: 24px;
+    min-width: 24px;
+
+    height: 24px;
+    min-height: 24px;
+
+    border: 0.5px solid var(--border);
+
+    background: color-mix(in srgb, var(--foreground) 4%, transparent);
+  }
+
+  .zt-color-picker__eyedropper[data-picking='true'] {
+    color: var(--accent);
+
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+  }
+
+  /* ========================================
+     Saturation / Brightness area
+     ======================================== */
+
+  .zt-color-picker-popover .zt-color-picker__area {
+    position: relative;
+    display: block;
+
+    box-sizing: border-box;
+
+    width: 100% !important;
+    min-width: 0;
+    max-width: none !important;
+
+    height: var(--picker-area-height);
+    min-height: var(--picker-area-height);
+
+    align-self: stretch;
+    flex-shrink: 0;
+
+    border: 0.5px solid color-mix(in srgb, var(--foreground) 10%, transparent);
+
+    border-radius: var(--picker-radius);
+
+    cursor: crosshair;
+    touch-action: none;
+  }
+
+  /* Area thumb */
+
+  .zt-color-picker-popover .zt-color-picker__area-thumb {
+    box-sizing: border-box;
+
+    width: 12px;
+    height: 12px;
+
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+
+    box-shadow:
+      0 0 0 1px rgb(0 0 0 / 45%),
+      0 1px 3px rgb(0 0 0 / 25%);
+
+    cursor: crosshair;
+  }
+
+  /* ========================================
+     Hue slider
+     ======================================== */
+
+  .zt-color-picker-popover .zt-color-picker__hue {
+    display: flex;
+    align-items: center;
+
+    width: 100%;
+    min-width: 0;
+
+    height: 16px;
+
+    padding: 0;
+  }
+
+  .zt-color-picker-popover .zt-color-picker__hue-track {
+    box-sizing: border-box;
+
+    width: 100%;
+    min-width: 0;
+
+    height: 8px;
+    min-height: 8px;
+
+    border: 0;
+    border-radius: 999px;
+
+    cursor: pointer;
+    touch-action: none;
+  }
+
+  .zt-color-picker-popover .zt-color-picker__hue-thumb {
+    box-sizing: border-box;
+
+    width: 12px;
+    height: 12px;
+
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+
+    box-shadow:
+      0 0 0 1px rgb(0 0 0 / 35%),
+      0 1px 3px rgb(0 0 0 / 20%);
+
+    cursor: grab;
+  }
+
+  .zt-color-picker__hue-thumb:active {
+    cursor: grabbing;
+  }
+
+  /* ========================================
+     HEX row
+     ======================================== */
+
+  .zt-color-picker__hex-row {
+    display: flex;
+    align-items: center;
+
+    gap: 5px;
+
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* Current color preview */
+
+  .zt-color-picker-popover .zt-color-picker__preview-swatch {
+    flex: 0 0 28px;
+
+    box-sizing: border-box;
+
+    width: 28px;
+    height: 28px;
+
+    border: 0;
+    border-radius: 4px;
+
+    box-shadow: var(--color-picker-swatch-ring);
+  }
+
+  /* HEX field wrapper */
+
+  .zt-color-picker-popover .zt-color-picker__hex-field {
+    flex: 1 1 0;
+
+    width: auto;
+    min-width: 0;
+  }
+
+  .zt-color-picker-popover .zt-color-picker__hex-group {
+    display: flex;
+    align-items: center;
+
+    box-sizing: border-box;
+
+    width: 100%;
+    min-width: 0;
+
+    height: 28px;
+    min-height: 28px;
+
+    padding: 0;
+
+    border: 1px solid var(--border);
+    border-radius: var(--picker-radius);
+
+    background: color-mix(in srgb, var(--foreground) 3%, transparent);
+
+    box-shadow: none;
+  }
+
+  /* HEX input */
+
+  .zt-color-picker-popover .zt-color-picker__hex-input {
+    box-sizing: border-box;
+
+    width: 100%;
+    min-width: 0;
+
+    height: 26px;
+    min-height: 0;
+
+    margin: 0;
+    padding: 0 8px;
+
+    border: 0;
+    border-radius: inherit;
+
+    background: transparent;
+    color: var(--foreground);
+
+    font-family: inherit;
+    font-size: var(--picker-font-size) !important;
+    font-weight: 400;
+
+    font-variant-numeric: tabular-nums;
+
+    line-height: 1.4;
+    letter-spacing: 0.2px;
+
+    text-transform: uppercase;
+
+    outline: none;
+    box-shadow: none;
+  }
+
+  .zt-color-picker__hex-group:focus-within {
+    border-color: var(--accent);
+    outline: none;
+    box-shadow: none;
+  }
+
+  .zt-color-picker__hex-input::selection {
+    background: color-mix(in srgb, var(--accent) 30%, transparent);
+
+    color: var(--foreground);
+  }
+
+  /* ========================================
+     Separator
+     ======================================== */
+
+  .zt-color-picker__separator {
+    flex: none;
+
+    width: 100%;
+    height: 0.5px;
+
+    margin: 1px 0;
+
+    background: var(--border);
+
+    pointer-events: none;
+  }
+
+  /* ========================================
+     Color palette
+     ======================================== */
+
+  .zt-color-picker__palette {
+    display: grid;
+
+    grid-template-columns: repeat(var(--picker-color-columns), minmax(0, 1fr));
+
+    gap: var(--picker-color-gap);
+
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* ========================================
+     Color cells
+     ======================================== */
+
+  .zt-color-picker-popover .zt-color-picker__palette > .zt-color-picker__color-cell {
+    position: relative;
+
+    display: grid;
+    place-items: center;
+    align-self: start;
+
+    box-sizing: border-box;
+
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+
+    aspect-ratio: 1 / 1;
+
+    margin: 0;
+    padding: 0 !important;
+
+    border: 0;
+    border-radius: 3px;
+
+    box-shadow: var(--color-picker-swatch-ring);
+
+    cursor: pointer;
+
+    transition:
+      transform 100ms ease,
+      box-shadow 100ms ease;
+  }
+
+  /* Hover */
+
+  .zt-color-picker__color-cell:not(:disabled):hover {
+    z-index: 2;
+
+    transform: scale(1.12);
+
+    box-shadow:
+      0 0 0 1px var(--foreground),
+      0 1px 4px rgb(0 0 0 / 30%);
+  }
+
+  /* Selected color */
+
+  .zt-color-picker__color-cell[aria-pressed='true'] {
+    z-index: 1;
+
+    box-shadow:
+      0 0 0 1px var(--surface),
+      0 0 0 2px var(--foreground);
+  }
+
+  .zt-color-picker__color-cell > svg {
+    display: block;
+
+    width: 11px;
+    height: 11px;
+
+    pointer-events: none;
+  }
+
+  .zt-color-picker__color-cell:focus-visible {
+    z-index: 3;
+
+    outline: 1px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .zt-color-picker__color-cell:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  /* ========================================
+     Recent color section
+     ======================================== */
+
+  .zt-color-picker__section {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    min-width: 0;
+    min-height: 18px;
+
+    padding-left: 1px;
+
+    color: var(--muted);
+
+    font-size: var(--picker-meta-size) !important;
+    font-weight: 400;
+
+    line-height: 1.4;
+  }
+
+  .zt-color-picker-popover .zt-color-picker__clear-recent {
+    width: 20px;
+    min-width: 20px;
+
+    height: 20px;
+    min-height: 20px;
+  }
+
+  .zt-color-picker__clear-recent:hover {
+    color: var(--danger, #ef4444);
+
+    background: color-mix(in srgb, var(--danger, #ef4444) 8%, transparent);
+  }
+
+  /* ========================================
+     Error
+     ======================================== */
+
+  .zt-color-picker__error {
+    margin: 0;
+    padding: 5px 6px;
+
+    border-radius: 4px;
+
+    background: color-mix(in srgb, var(--danger, #ef4444) 8%, transparent);
+
+    color: var(--danger, #ef4444);
+
+    font-size: var(--picker-meta-size);
+    line-height: 1.5;
+
+    overflow-wrap: anywhere;
+  }
+
+  /* ========================================
+     Responsive
+     ======================================== */
+
+  @media (max-width: 600px) {
+    .zt-color-picker-popover {
+      --picker-width: 236px;
+      --picker-area-height: 116px;
+      --picker-padding: 7px;
+    }
+  }
+
+  /* ========================================
+     Reduced motion
+     ======================================== */
+
+  @media (prefers-reduced-motion: reduce) {
+    .zt-color-picker .color-picker__trigger,
+    .zt-color-picker__icon-button,
+    .zt-color-picker__color-cell {
+      transition: none;
+    }
+
+    .zt-color-picker__color-cell:not(:disabled):hover {
+      transform: none;
+    }
+  }
+}

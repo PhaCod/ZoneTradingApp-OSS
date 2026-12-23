@@ -1,0 +1,62 @@
+@layer components {
+  /* Compact track for dense trading panels. */
+  .notched-slider {
+    gap: 2px;
+    font-size: 11px;
+  }
+
+  .notched-slider [data-slot='label'],
+  .notched-slider .slider__output {
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  .notched-slider .slider__output {
+    color: var(--foreground);
+    font-family: var(--font-mono, ui-monospace, monospace);
+  }
+
+  /* HeroUI's geometry (12px transparent track ends, marks inset to match), slimmer. */
+  .notched-slider.slider[data-orientation='horizontal'] .notched-slider__track {
+    height: 6px;
+    margin-block: 7px;
+  }
+
+  .notched-slider.notched-slider--bare {
+    grid-template-areas:
+      'track track'
+      'marks marks';
+  }
+
+  .notched-slider.slider[data-orientation='horizontal'] .slider__thumb {
+    width: 22px;
+    height: 16px;
+  }
+
+  .notched-slider.slider[data-orientation='horizontal'] .slider__thumb::after {
+    width: 18px;
+    height: 12px;
+  }
+
+  .notched-slider__notch {
+    position: absolute;
+    z-index: 1;
+    top: 50%;
+    width: 2px;
+    height: 10px;
+    border-radius: 1px;
+    background: color-mix(in srgb, var(--foreground) 28%, transparent);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .notched-slider__notch[data-filled='true'] {
+    background: color-mix(in srgb, var(--accent) 80%, var(--foreground));
+  }
+
+  .notched-slider .slider__mark {
+    font-size: 10px;
+    font-weight: 400;
+    font-family: var(--font-mono, ui-monospace, monospace);
+  }
+}

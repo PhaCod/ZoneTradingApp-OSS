@@ -1,0 +1,120 @@
+@layer components {
+  .pine-table {
+    --pine-table-hitbox: 8px;
+
+    position: absolute;
+    z-index: 11;
+    display: flex;
+    flex-direction: column;
+    max-width: calc(100% - 24px);
+    max-height: calc(100% - 40px);
+    overflow: hidden;
+    border-radius: 2px;
+    color: var(--foreground);
+    font-family: Inter, sans-serif;
+    pointer-events: auto;
+    cursor: move;
+    touch-action: none;
+    user-select: none;
+  }
+
+  /* The script's position until the user moves it. */
+  .pine-table[data-vertical='top'] {
+    top: 6px;
+  }
+  .pine-table[data-vertical='middle'] {
+    top: 50%;
+    translate: 0 -50%;
+  }
+  .pine-table[data-vertical='bottom'] {
+    bottom: var(--pine-table-bottom);
+  }
+  .pine-table[data-horizontal='left'] {
+    left: 6px;
+  }
+  .pine-table[data-horizontal='center'] {
+    left: 50%;
+    translate: -50% 0;
+  }
+  .pine-table[data-horizontal='right'] {
+    right: var(--pine-table-right);
+  }
+  .pine-table[data-vertical='middle'][data-horizontal='center'] {
+    translate: -50% -50%;
+  }
+  .pine-table[data-floating] {
+    translate: none;
+  }
+
+  .pine-table:hover,
+  .pine-table:focus-visible,
+  .pine-table[data-dragging],
+  .pine-table[data-resizing] {
+    outline: 1px solid color-mix(in srgb, var(--accent, #2962ff) 70%, transparent);
+    outline-offset: 1px;
+  }
+
+  .pine-table[data-dragging] {
+    cursor: grabbing;
+  }
+
+  .pine-table__scroll {
+    min-height: 0;
+    flex: 1 1 auto;
+  }
+
+  .pine-table table {
+    border-collapse: collapse;
+    white-space: pre;
+  }
+
+  .pine-table[data-sized] table {
+    width: 100%;
+    height: 100%;
+  }
+
+  .pine-table td {
+    padding: 2px 4px;
+    font-size: 11px;
+  }
+
+  .pine-table__resize {
+    position: absolute;
+    z-index: 2;
+    display: block;
+    width: var(--pine-table-hitbox);
+    height: var(--pine-table-hitbox);
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    appearance: none;
+  }
+
+  .pine-table__resize:focus-visible {
+    outline: 2px solid var(--accent, #2962ff);
+  }
+
+  .pine-table__resize--nw {
+    top: 0;
+    left: 0;
+    cursor: nwse-resize;
+  }
+  .pine-table__resize--ne {
+    top: 0;
+    right: 0;
+    cursor: nesw-resize;
+  }
+  .pine-table__resize--sw {
+    bottom: 0;
+    left: 0;
+    cursor: nesw-resize;
+  }
+  .pine-table__resize--se {
+    right: 0;
+    bottom: 0;
+    cursor: nwse-resize;
+  }
+}

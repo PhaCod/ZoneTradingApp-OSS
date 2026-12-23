@@ -1,0 +1,28 @@
+{
+  "repository": "https://github.com/MobiusQuant/OpenMobius-skill",
+  "revision": "6b060a5658c024e5b79d529c1d05bc9bf97f072e",
+  "license": "Apache-2.0",
+  "retrieval": "upstream Retriever.from_source school/evidence BM25 lexical; no paid embeddings",
+  "school_records": 2144,
+  "evidence_records": 18645,
+  "files": {
+    "ATTRIBUTION.md": "8c7243e806039759bd2bf9dff4a19a41686d6b24fee7e7bf57d53c06fd75222e",
+    "LICENSE": "3ddf9be5c28fe27dad143a5dc76eea25222ad1dd68934a047064e56ed2fa40c5",
+    "PRIVACY.md": "95ceb8c8a3fa391ccdef0112cc68571516a919a2d653af04cdc59051c0cdc1fe",
+    "README.md": "0b14c74edd66ae1412dd55f09d74fe100d9df84aa74e9202a798304b6d981067",
+    "requirements.txt": "e2694aa701e241abcb30b22d2f2dbfe1167671c1daf040fe72e1bca6da1a71ae",
+    "SKILL.md": "b174839aaad68d9ca42628f96ac0c35aa5d036dace651f39d6c4d6bcf3d0fb09",
+    "knowledge_base/knowledge_v2.compact.json": "1a63fa82104deefca730b162e9ea2aee9f4f09a40d979661cfd4b20d76474b0b",
+    "knowledge_base/schools.json": "8f640e1b9ba4f0077a14d46efc9818f519147678904033340ce2f35a9266560a",
+    "scripts/kb_klines.py": "74c79f05803cc272be8c513e667a39e0ae590a15e0093e42e9287e18a8384f54",
+    "workflows/analysis_profiles.md": "c899debf5cf33443a25b8cdeea22c80cda3d5c53051eac3ae4e0b1f2373052ff",
+    "workflows/qna.md": "dd2444b7580124b2b687598cce17852dc29f1db8e3e8f87fe40b25043865b6f4",
+    "scripts/_lib/build_lock.py": "8ab6cc665cb6a7b626d4ba839a8a53df3e604142f983547ed03455bfb7122daf",
+    "scripts/_lib/compact_v2.py": "5187cecc89031e332b9463ee82f2c27501e5590cafeda73b7870229791289471",
+    "scripts/_lib/embedder.py": "ddfe28836841a9f2b5453ce705f9fc2c740cc861dc71d15a4fc72c1b5f0fd4aa",
+    "scripts/_lib/embedding_cache.py": "071b29a88fcd3273c5cf776a2819b384ee792d464562d85c40f51beb902e87a0",
+    "scripts/_lib/knowledge_v2.py": "f900ad870eee932e83f899fa47409b0b54615781181c2e83665be8e079f1c2cf",
+    "scripts/_lib/retriever.py": "3f3fc524688ecd6ecace2847051802ec08ab6698a660dae93fd13074bf52653b",
+    "scripts/_lib/__init__.py": "60791a431599e431b11a590851f943494db60bc4d8e9762196b335b45e7cd02a"
+  }
+}

@@ -1,0 +1,39 @@
+@layer components {
+  .direct-order-leg-results {
+    display: grid;
+    gap: 8px;
+    font-size: 11px;
+  }
+  .direct-order-leg-results__list {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .direct-order-leg-results__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 8px;
+    align-items: center;
+    padding: 6px 8px;
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .direct-order-leg-results__row[data-status='unknown'] {
+    border-color: color-mix(in oklch, var(--warning) 60%, var(--border));
+  }
+  .direct-order-leg-results__account {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    font-weight: 500;
+  }
+  .direct-order-leg-results__detail,
+  .direct-order-leg-results__message {
+    grid-column: 1 / -1;
+    color: var(--muted);
+    font-size: 10px;
+    overflow-wrap: anywhere;
+  }
+}

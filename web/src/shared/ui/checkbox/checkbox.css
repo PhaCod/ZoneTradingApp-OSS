@@ -1,0 +1,10 @@
+@layer components {
+  /* Touch: same enlarged hit area as the shared switch (see switch/switch.css). */
+  @media (pointer: coarse) {
+    .checkbox__content::after {
+      content: '';
+      position: absolute;
+      inset: -8px -6px;
+    }
+  }
+}

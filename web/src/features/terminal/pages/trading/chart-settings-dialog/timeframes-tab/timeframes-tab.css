@@ -1,0 +1,52 @@
+.chart-settings-dialog .timeframe-settings {
+  display: grid;
+  gap: 12px;
+}
+.chart-settings-dialog .timeframe-settings__hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+.chart-settings-dialog .timeframe-settings__group h3 {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 550;
+}
+.chart-settings-dialog .timeframe-settings__options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(48px, 1fr));
+  gap: 4px;
+}
+.chart-settings-dialog .timeframe-settings__option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  min-height: 28px;
+  padding: 0 6px;
+  border: var(--cs-line);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 400;
+  box-shadow: none;
+}
+.chart-settings-dialog .timeframe-settings__option:hover {
+  background: var(--cs-hover);
+  color: var(--foreground);
+}
+.chart-settings-dialog .timeframe-settings__option[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--border));
+  background: var(--cs-active);
+  color: var(--accent);
+  font-weight: 500;
+}
+.chart-settings-dialog .timeframe-settings__option:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}

@@ -1,0 +1,54 @@
+@layer components {
+  .pine-settings__group {
+    padding: 10px var(--popup-inset) 0;
+  }
+  .pine-settings__toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px var(--popup-inset);
+    border-bottom: var(--popup-line);
+    font-size: var(--popup-font-size);
+  }
+  .pine-settings__tabs {
+    display: flex;
+    gap: 3px;
+  }
+  .pine-settings__tabs .pine-settings__tab {
+    height: 26px;
+    min-height: 26px;
+    min-width: 0;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    box-shadow: none;
+    color: var(--muted);
+    font-size: var(--popup-font-size);
+    font-weight: 400;
+  }
+  .pine-settings__tabs .pine-settings__tab:hover {
+    background: var(--popup-hover);
+    color: var(--foreground);
+  }
+  .pine-settings__tabs .pine-settings__tab:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: -1px;
+  }
+  .pine-settings__tabs .pine-settings__tab[aria-selected='true'] {
+    background: var(--popup-active);
+    color: var(--accent);
+  }
+  .pine-settings__fields--visibility {
+    padding: 0;
+  }
+  .pine-settings__fields {
+    flex: 1;
+    min-height: 0;
+    padding: 6px var(--popup-inset) 14px;
+  }
+  .pine-settings__empty {
+    color: var(--muted);
+    font-size: var(--popup-font-size);
+  }
+}

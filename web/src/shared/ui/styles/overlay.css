@@ -1,0 +1,10 @@
+@layer components {
+  .zt-popover {
+    border: 1px solid var(--border);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zt-popover[data-exiting='true'] {
+    visibility: hidden;
+  }
+}

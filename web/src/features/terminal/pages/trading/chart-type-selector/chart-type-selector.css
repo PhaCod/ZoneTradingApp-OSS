@@ -1,0 +1,439 @@
+/* ========================================
+   Chart type selector - Trigger
+   ======================================== */
+
+.chart-type-selector-trigger {
+  --chart-type-trigger-size: 28px;
+  --chart-type-trigger-icon-size: 14px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: none;
+
+  box-sizing: border-box;
+
+  width: var(--chart-type-trigger-size);
+  min-width: var(--chart-type-trigger-size);
+
+  height: var(--chart-type-trigger-size);
+  min-height: var(--chart-type-trigger-size);
+
+  margin: 0;
+  padding: 0;
+
+  border: 0;
+  border-radius: 5px;
+
+  background: transparent;
+
+  color: var(--muted-foreground, var(--muted));
+
+  cursor: pointer;
+
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+/* Trigger icon */
+
+.chart-type-selector-trigger .chart-type-selector-trigger-icon {
+  display: block;
+
+  flex: none;
+
+  width: var(--chart-type-trigger-icon-size) !important;
+  height: var(--chart-type-trigger-icon-size) !important;
+
+  stroke-width: 1.7;
+
+  pointer-events: none;
+}
+
+/* ========================================
+   Trigger hover
+   ======================================== */
+
+.chart-type-selector-trigger:not(:disabled):hover {
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
+
+  color: var(--foreground);
+}
+
+/* ========================================
+   Open state
+   ======================================== */
+
+.chart-type-selector-trigger[data-state='open'],
+.chart-type-selector-trigger[aria-expanded='true'] {
+  background: color-mix(in srgb, var(--foreground) 9%, transparent);
+
+  color: var(--foreground);
+}
+
+/* ========================================
+   Focus
+   ======================================== */
+
+.chart-type-selector-trigger:focus-visible {
+  outline: 1px solid var(--primary, var(--accent));
+  outline-offset: -1px;
+}
+
+/* ========================================
+   Pane variant
+
+   Giữ vùng bấm nhỏ hơn toolbar.
+   ======================================== */
+
+.chart-type-selector-trigger[data-variant='pane'] {
+  --chart-type-trigger-size: 24px;
+  --chart-type-trigger-icon-size: 13px;
+}
+
+/* ========================================
+   Dropdown design tokens
+
+   Popover render qua Portal nên cần
+   khai báo variable tại đây.
+   ======================================== */
+
+.chart-type-selector-menu {
+  --chart-type-font-size: 11px;
+  --chart-type-shortcut-size: 10px;
+
+  --chart-type-item-height: 28px;
+  --chart-type-item-icon-size: 13px;
+  --chart-type-item-radius: 4px;
+
+  --chart-type-item-gap: 7px;
+  --chart-type-item-padding: 7px;
+
+  --chart-type-menu-width: 156px;
+  --chart-type-menu-padding: 4px;
+
+  --chart-type-hover-bg: color-mix(in srgb, var(--foreground) 5%, transparent);
+
+  --chart-type-selected-bg: color-mix(
+    in srgb,
+    var(--primary, var(--accent)) 10%,
+    transparent
+  );
+
+  box-sizing: border-box;
+
+  width: min(var(--chart-type-menu-width), calc(100dvw - 16px));
+
+  min-width: 0 !important;
+
+  max-width: calc(100dvw - 16px);
+
+  padding: var(--chart-type-menu-padding) !important;
+
+  border: 0.5px solid var(--border);
+  border-radius: 6px;
+
+  font-size: var(--chart-type-font-size);
+  line-height: 1.4;
+}
+
+/* ========================================
+   Radio group
+   ======================================== */
+
+.chart-type-selector-menu .chart-type-selector-list {
+  display: flex;
+  flex-direction: column;
+
+  gap: 2px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 0;
+  padding: 0;
+}
+
+/* ========================================
+   Chart type item
+   ======================================== */
+
+.chart-type-selector-menu .chart-type-selector-item {
+  position: relative;
+
+  display: grid;
+
+  grid-template-columns: var(--chart-type-item-icon-size) minmax(0, 1fr) auto auto;
+
+  align-items: center;
+
+  gap: var(--chart-type-item-gap);
+
+  box-sizing: border-box;
+
+  width: 100%;
+  min-width: 0;
+
+  height: var(--chart-type-item-height);
+  min-height: var(--chart-type-item-height);
+
+  margin: 0;
+
+  padding: 0 var(--chart-type-item-padding) !important;
+
+  border: 0;
+  border-radius: var(--chart-type-item-radius);
+
+  background: transparent;
+  color: var(--foreground);
+
+  font-size: var(--chart-type-font-size) !important;
+  font-weight: 400;
+
+  line-height: 1.4;
+  letter-spacing: 0;
+
+  text-align: left;
+
+  outline: none;
+  box-shadow: none;
+
+  user-select: none;
+  cursor: pointer;
+
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+/* ========================================
+   Item icon
+   ======================================== */
+
+.chart-type-selector-menu .chart-type-selector-item-icon {
+  display: block;
+
+  flex: none;
+
+  width: var(--chart-type-item-icon-size) !important;
+  height: var(--chart-type-item-icon-size) !important;
+
+  color: var(--muted-foreground, var(--muted));
+
+  stroke-width: 1.7;
+
+  pointer-events: none;
+}
+
+/* ========================================
+   Item label
+   ======================================== */
+
+.chart-type-selector-menu .chart-type-selector-label {
+  display: block;
+
+  min-width: 0;
+
+  margin: 0;
+  padding: 0;
+
+  color: inherit;
+
+  font-size: var(--chart-type-font-size) !important;
+  font-weight: 400;
+
+  line-height: 1.4;
+  letter-spacing: 0;
+
+  text-align: left;
+
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ========================================
+   Keyboard shortcut
+   ======================================== */
+
+.chart-type-selector-menu .chart-type-selector-shortcut {
+  display: block;
+
+  width: 12px;
+
+  margin: 0;
+  padding: 0;
+
+  border: 0;
+
+  background: transparent;
+
+  color: var(--muted-foreground, var(--muted));
+
+  font-family: inherit;
+  font-size: var(--chart-type-shortcut-size) !important;
+  font-weight: 400;
+
+  line-height: 1;
+
+  text-align: center;
+
+  opacity: 0.75;
+
+  pointer-events: none;
+}
+
+/* ========================================
+   Check indicator
+
+   Luôn giữ kích thước cột check,
+   tránh text bị xê dịch khi chọn.
+   ======================================== */
+
+.chart-type-selector-menu .chart-type-selector-check {
+  display: grid;
+  place-items: center;
+
+  flex: none;
+
+  width: 12px;
+  min-width: 12px;
+
+  height: 12px;
+
+  margin: 0;
+  padding: 0;
+
+  color: var(--primary, var(--accent));
+
+  pointer-events: none;
+}
+
+.chart-type-selector-menu .chart-type-selector-check > svg {
+  display: block;
+
+  width: 12px !important;
+  height: 12px !important;
+
+  color: inherit;
+
+  stroke-width: 1.8;
+}
+
+/* ========================================
+   Hover / Keyboard highlighted
+   ======================================== */
+
+.chart-type-selector-menu .chart-type-selector-item:hover,
+.chart-type-selector-menu .chart-type-selector-item[data-highlighted] {
+  background: var(--chart-type-hover-bg);
+
+  color: var(--foreground);
+
+  outline: none;
+}
+
+.chart-type-selector-menu .chart-type-selector-item:hover .chart-type-selector-item-icon,
+.chart-type-selector-menu
+  .chart-type-selector-item[data-highlighted]
+  .chart-type-selector-item-icon {
+  color: var(--foreground);
+}
+
+/* ========================================
+   Selected state
+   ======================================== */
+
+.chart-type-selector-menu .chart-type-selector-item[data-selected='true'] {
+  background: var(--chart-type-selected-bg);
+
+  color: var(--primary, var(--accent));
+}
+
+.chart-type-selector-menu
+  .chart-type-selector-item[data-selected='true']
+  .chart-type-selector-item-icon {
+  color: var(--primary, var(--accent));
+}
+
+.chart-type-selector-menu
+  .chart-type-selector-item[data-selected='true']
+  .chart-type-selector-shortcut {
+  color: var(--primary, var(--accent));
+
+  opacity: 0.65;
+}
+
+/* Selected + Hover */
+
+.chart-type-selector-menu .chart-type-selector-item[data-selected='true']:hover,
+.chart-type-selector-menu
+  .chart-type-selector-item[data-selected='true'][data-highlighted] {
+  background: color-mix(in srgb, var(--primary, var(--accent)) 15%, transparent);
+
+  color: var(--primary, var(--accent));
+}
+
+/* ========================================
+   Disabled
+   ======================================== */
+
+.chart-type-selector-trigger:disabled,
+.chart-type-selector-trigger[data-disabled],
+.chart-type-selector-item[data-disabled] {
+  opacity: 0.4;
+
+  cursor: not-allowed;
+}
+
+/* Không dành chỗ cho Check khi chưa được chọn */
+
+.chart-type-selector-menu .chart-type-selector-item[data-selected='false'] {
+  grid-template-columns: var(--chart-type-item-icon-size) minmax(0, 1fr) auto;
+}
+
+.chart-type-selector-menu
+  .chart-type-selector-item[data-selected='false']
+  .chart-type-selector-check {
+  display: none;
+}
+
+/* Căn phím tắt sát bên phải */
+
+.chart-type-selector-menu .chart-type-selector-shortcut {
+  width: auto;
+  min-width: 12px;
+
+  justify-self: end;
+  text-align: right;
+}
+
+/* ========================================
+   Responsive
+   ======================================== */
+
+@media (max-width: 600px) {
+  .chart-type-selector-trigger {
+    --chart-type-trigger-size: 26px;
+    --chart-type-trigger-icon-size: 13px;
+  }
+
+  .chart-type-selector-menu {
+    --chart-type-menu-width: 150px;
+    --chart-type-item-gap: 6px;
+    --chart-type-item-padding: 6px;
+  }
+}
+
+/* ========================================
+   Reduced motion
+   ======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .chart-type-selector-trigger,
+  .chart-type-selector-item {
+    transition: none;
+  }
+}

@@ -1,0 +1,171 @@
+@layer components {
+  /* Economic event markers above the time axis: compact flat pills (impact
+     dot + currency) that follow the popup/menu surface styling. */
+  .news-markers {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .news-marker {
+    position: absolute;
+    bottom: 30px;
+    display: inline-flex;
+    min-width: 0;
+    height: 16px;
+    min-height: 16px;
+    align-items: center;
+    gap: 3px;
+    padding: 0 4px;
+    border: 1px solid color-mix(in srgb, var(--news-impact) 55%, var(--border));
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--foreground);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 1;
+    pointer-events: auto;
+    transform: translateX(-50%);
+    box-shadow: none;
+  }
+
+  .news-marker:hover,
+  .news-marker:focus-visible {
+    border-color: var(--news-impact);
+    background: color-mix(in srgb, var(--news-impact) 14%, var(--surface));
+  }
+
+  .news-marker__dot {
+    width: 6px;
+    height: 6px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--news-impact);
+  }
+  /* Economic event details opened from a chart news marker. */
+  .news-event-popup {
+    position: absolute;
+    z-index: 30;
+    box-sizing: border-box;
+    width: min(280px, calc(100vw - 2rem));
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--foreground);
+    font-size: 11px;
+    line-height: 1.4;
+    box-shadow: none;
+  }
+
+  .news-event-popup__accent {
+    height: 3px;
+    background: var(--news-impact);
+  }
+
+  .news-event-popup__body {
+    padding: 10px 12px;
+  }
+
+  .news-event-popup__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .news-event-popup__title {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .news-event-popup .news-event-popup__close {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    min-width: 22px;
+    height: 22px;
+    min-height: 22px;
+    margin: -3px -4px 0 0;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--muted);
+  }
+
+  .news-event-popup .news-event-popup__close:hover {
+    background: color-mix(in srgb, var(--foreground) 5%, transparent);
+    color: var(--foreground);
+  }
+
+  .news-event-popup__close > svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .news-event-popup__time {
+    margin: 2px 0 8px;
+    color: var(--muted);
+    font-size: 10px;
+  }
+
+  .news-event-popup__values {
+    margin: 0;
+    border-top: 0.5px solid var(--border);
+  }
+
+  .news-event-popup__values > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 0;
+    border-bottom: 0.5px solid color-mix(in srgb, var(--border) 55%, transparent);
+  }
+
+  .news-event-popup__values dt {
+    color: var(--muted);
+  }
+
+  .news-event-popup__values dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .news-event-popup__actual {
+    font-weight: 600;
+  }
+
+  .news-event-popup__muted {
+    color: var(--muted);
+  }
+
+  .news-event-popup__meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 10px;
+  }
+
+  .news-event-popup__impact {
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--news-impact) 15%, transparent);
+    color: var(--news-impact);
+    font-size: 9px;
+    font-weight: 600;
+  }
+
+  .news-event-popup__separator {
+    opacity: 0.5;
+  }
+}

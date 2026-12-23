@@ -1,0 +1,5 @@
+//@version=6
+indicator(“Smart Quotes RSI”)
+plot(ta.rsi(close, 14), “RSI”)
+hline(70)
+hline(30)

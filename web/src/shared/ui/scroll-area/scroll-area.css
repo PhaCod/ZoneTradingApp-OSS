@@ -1,0 +1,103 @@
+.zt-scroll-area {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+.zt-scroll-area [data-overlayscrollbars-viewport],
+.zt-scroll-area[data-overlayscrollbars-viewport] {
+  overscroll-behavior: contain;
+  scroll-behavior: smooth;
+  outline-offset: -3px;
+}
+
+/* ========================================
+   Automatic scrollbar padding
+   ======================================== */
+
+[data-zt-auto-padding] {
+  padding-right: calc(
+    var(--zt-scroll-base-padding-right, 0px) + var(--zt-scroll-padding-right, 0px)
+  ) !important;
+
+  padding-left: calc(
+    var(--zt-scroll-base-padding-left, 0px) + var(--zt-scroll-padding-left, 0px)
+  ) !important;
+
+  padding-bottom: calc(
+    var(--zt-scroll-base-padding-bottom, 0px) + var(--zt-scroll-padding-bottom, 0px)
+  ) !important;
+}
+
+/* ========================================
+   Scrollbar theme
+   ======================================== */
+
+.zt-scrollbar {
+  --os-size: 10px;
+
+  --os-padding-perpendicular: 2px;
+  --os-padding-axis: 4px;
+
+  --os-track-bg: transparent;
+  --os-track-bg-hover: transparent;
+  --os-track-bg-active: transparent;
+  --os-track-border-color: transparent;
+
+  --os-handle-bg: color-mix(in srgb, var(--foreground) 26%, transparent);
+
+  --os-handle-bg-hover: color-mix(in srgb, var(--foreground) 45%, transparent);
+
+  --os-handle-bg-active: var(--accent);
+
+  --os-handle-border-radius: 999px;
+  --os-handle-min-size: 28px;
+
+  --os-handle-perpendicular-size: 100%;
+  --os-handle-perpendicular-size-hover: 100%;
+
+  --os-handle-interactive-area-offset: 0px;
+
+  background: transparent;
+  pointer-events: none;
+}
+
+/* ========================================
+   Scrollbar track
+   ======================================== */
+
+.zt-scrollbar .os-scrollbar-track,
+.zt-scrollbar .os-scrollbar-track::before {
+  background: transparent;
+  border: 0;
+
+  pointer-events: none !important;
+}
+
+/* ========================================
+   Scrollbar handle
+   ======================================== */
+
+.zt-scrollbar .os-scrollbar-handle {
+  pointer-events: auto;
+  cursor: grab;
+}
+
+.zt-scrollbar .os-scrollbar-handle::before {
+  inset: 0;
+}
+
+.zt-scrollbar .os-scrollbar-handle:active {
+  cursor: grabbing;
+}
+
+/* ========================================
+   Reduced motion
+   ======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .zt-scroll-area [data-overlayscrollbars-viewport],
+  .zt-scroll-area[data-overlayscrollbars-viewport] {
+    scroll-behavior: auto;
+  }
+}

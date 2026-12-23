@@ -1,0 +1,55 @@
+// All source detection and risk levels are returned by the native library.
+// This Pine layer owns visual objects. It does not submit or modify orders.
+f_timeframe(string value) =>
+    value == "Current" ? timeframe.period : value == "1M" ? "M" : str.endswith(value, "m") ? str.replace(value, "m", "") : str.endswith(value, "h") ? str.tostring(int(str.tonumber(str.replace(value, "h", "")) * 60)) : str.endswith(value, "d") ? "D" : str.endswith(value, "w") ? "W" : value
+
+var array<line> lines = array.new<line>()
+var array<label> labels = array.new<label>()
+var array<box> boxes = array.new<box>()
+var polyline vwapLine = na
+result = request.security(syminfo.tickerid, f_timeframe(sourceTF), f_engine(), lookahead=barmerge.lookahead_off)
+if barstate.islast and enabled and not na(result)
+    while array.size(lines) > 0
+        line.delete(array.pop(lines))
+    while array.size(labels) > 0
+        label.delete(array.pop(labels))
+    while array.size(boxes) > 0
+        box.delete(array.pop(boxes))
+    polyline.delete(vwapLine)
+    int buyCount = 0
+    int sellCount = 0
+    if array.size(result.zones) > 0
+        for index = array.size(result.zones) - 1 to 0
+            zone = array.get(result.zones, index)
+            int count = zone.buy ? buyCount : sellCount
+            if (not hideMitigated or not zone.mitigated) and count < maxZonesPerSide
+                color ink = zone.buy ? buyBorderColor : sellBorderColor
+                color fillInk = color.new(zone.buy ? buyZoneColor : sellZoneColor, 100 - zoneOpacity * 100)
+                int finish = int((zone.mitigated ? zone.finish : array.last(result.times) + result.seconds * (liveExtendBars + 1)) * 1000)
+                array.push(boxes, box.new(int(zone.start * 1000), zone.top, finish, zone.bottom, xloc=xloc.bar_time, border_color=ink, border_width=lineWidth, bgcolor=fillInk))
+                if showMidline
+                    float middle = (zone.top + zone.bottom) / 2
+                    array.push(lines, line.new(int(zone.start * 1000), middle, finish, middle, xloc=xloc.bar_time, color=ink, style=line.style_dotted, width=lineWidth))
+                if showLabels
+                    string title = (zone.buy ? "BUY" : "SELL") + (showScore ? " [" + str.tostring(zone.count) + " / " + str.tostring(zone.score, "#.0") + "] " : " ") + zone.names
+                    array.push(labels, label.new(int(zone.start * 1000), zone.buy ? zone.bottom : zone.top, title, xloc=xloc.bar_time, style=label.style_none, textcolor=ink, size=labelSize * 0.75))
+                if showTPSL
+                    array.push(lines, line.new(int(zone.end * 1000), zone.entry, finish, zone.entry, xloc=xloc.bar_time, color=ink, style=line.style_dotted))
+                    array.push(lines, line.new(int(zone.end * 1000), zone.sl, finish, zone.sl, xloc=xloc.bar_time, color=color.red))
+                    array.push(lines, line.new(int(zone.end * 1000), zone.tp1, finish, zone.tp1, xloc=xloc.bar_time, color=color.green))
+                    array.push(lines, line.new(int(zone.end * 1000), zone.tp2, finish, zone.tp2, xloc=xloc.bar_time, color=color.green))
+                if zone.buy
+                    buyCount += 1
+                else
+                    sellCount += 1
+    if bosMode != "Off" and array.size(result.breaks) > 0
+        for index = math.max(0, array.size(result.breaks) - 100) to array.size(result.breaks) - 1
+            event = array.get(result.breaks, index)
+            color ink = event.buy ? bosBullColor : bosBearColor
+            array.push(lines, line.new(int(event.start * 1000), event.price, int(event.end * 1000), event.price, xloc=xloc.bar_time, color=ink, width=bosLineWidth))
+            array.push(labels, label.new(int(event.end * 1000), event.price, event.change ? "CHoCH" : "BOS", xloc=xloc.bar_time, style=label.style_none, textcolor=ink, size=bosLabelSize * 0.75))
+    if showFilter and array.size(result.vwap) > 1
+        array<chart.point> points = array.new<chart.point>()
+        for index = 0 to array.size(result.vwap) - 1
+            array.push(points, chart.point.from_time(int(array.get(result.times, index) * 1000), array.get(result.vwap, index)))
+        vwapLine := polyline.new(points, xloc=xloc.bar_time, line_color=vwapColor, line_width=vwapWidth)

@@ -1,0 +1,11 @@
+//@version=5
+strategy("SMA Cross (when=)", overlay=true, initial_capital=10000)
+fast = ta.sma(close, 5)
+slow = ta.sma(close, 20)
+longCond = ta.crossover(fast, slow)
+exitCond = ta.crossunder(fast, slow)
+strategy.entry("Long", strategy.long, when=longCond)
+strategy.close("Long", when=exitCond)
+strategy.exit("Risk", "Long", profit=400, loss=200, when=strategy.position_size > 0)
+plot(fast, color=color.green)
+plot(slow, color=color.red)

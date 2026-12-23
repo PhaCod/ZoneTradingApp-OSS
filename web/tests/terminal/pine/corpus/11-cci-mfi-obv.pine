@@ -1,0 +1,13 @@
+//@version=5
+indicator("Oscillator Pack", overlay=false)
+which = input.string("CCI", "Oscillator", options=["CCI", "MFI", "OBV"], tooltip="Choose the oscillator to display")
+len = input.int(20, "Length")
+cciVal = ta.cci(hlc3, len)
+mfiVal = ta.mfi(hlc3, len)
+obvVal = ta.obv
+value = switch which
+    "CCI" => cciVal
+    "MFI" => mfiVal
+    => obvVal
+plot(value, "Oscillator", color=color.aqua)
+plot(ta.sma(value, 10), "Signal", color=color.orange)

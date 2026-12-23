@@ -1,0 +1,77 @@
+@layer components {
+  /* Ends the navbar; the window buttons run to the window's right edge. */
+  .desktop-window-controls {
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    gap: 2px;
+    flex: none;
+    margin-right: -8px;
+    padding-left: 6px;
+    border-left: 1px solid var(--border);
+  }
+
+  .desktop-window-update.zt-button {
+    height: 24px;
+    min-width: 0;
+    margin-right: 4px;
+    padding: 0 10px;
+    border-radius: 4px;
+    font-size: 11px;
+  }
+
+  .desktop-window-tool.zt-button {
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    color: var(--muted);
+  }
+
+  /* HeroUI caps button icons at 16px; these title-bar tools read larger. */
+  .desktop-window-controls .desktop-window-tool.zt-button svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .desktop-window-buttons {
+    display: flex;
+    align-self: stretch;
+    margin-left: 4px;
+  }
+
+  .desktop-window-button.zt-button {
+    width: 46px;
+    min-width: 46px;
+    height: 100%;
+    border-radius: 0;
+    color: var(--foreground);
+  }
+
+  .desktop-window-button.zt-button[data-kind='close']:hover,
+  .desktop-window-button.zt-button[data-kind='close'][data-pressed] {
+    background: #c42b1c;
+    color: #fff;
+  }
+
+  /* Native top-edge resize; the side and bottom borders stay native. */
+  .desktop-window-resize {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 80;
+    display: grid;
+    grid-template-columns: 8px 1fr 8px;
+    height: 4px;
+  }
+
+  .desktop-window-resize > [data-edge='top'] {
+    cursor: ns-resize;
+  }
+
+  .desktop-window-resize > [data-edge='top-left'] {
+    cursor: nwse-resize;
+  }
+
+  .desktop-window-resize > [data-edge='top-right'] {
+    cursor: nesw-resize;
+  }
+}

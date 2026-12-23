@@ -1,0 +1,30 @@
+@layer components {
+  .terminal-workspace {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    font-size: 12px;
+  }
+  .terminal-workspace .chart-pane {
+    border: 0;
+    border-radius: 0;
+  }
+  .zt-terminal-dialog {
+    position: relative;
+    top: auto;
+    left: auto;
+    transform: none;
+    max-height: min(88dvh, 900px);
+    overflow: auto;
+    background: var(--surface);
+    color: var(--foreground);
+  }
+  .terminal-workspace .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .terminal-workspace .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}

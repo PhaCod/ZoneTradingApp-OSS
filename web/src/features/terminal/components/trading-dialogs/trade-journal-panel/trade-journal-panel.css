@@ -1,0 +1,467 @@
+/* Journal owns its scroll area, not the BottomPanel or its fixed toolbar. */
+.terminal-bottom-panel .bottom-panel__content:has(> .terminal-journal) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.terminal-journal {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  color: var(--foreground);
+  background: var(--surface);
+  font-size: 11px;
+}
+
+.terminal-journal .journal-toolbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 32px;
+  padding: 3px 8px;
+  border-bottom: 0.5px solid var(--border);
+}
+
+.terminal-journal .journal-toolbar__title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  min-width: 0;
+}
+
+.terminal-journal .journal-toolbar__title h3 {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.terminal-journal .journal-count {
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.terminal-journal .journal-new {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: 4px;
+  height: 24px;
+  min-height: 24px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 500;
+  box-shadow: none;
+}
+
+.terminal-journal .journal-new:hover {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.terminal-journal .journal-empty {
+  display: flex;
+  flex: 1 1 0;
+  min-height: 0;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 6px;
+  overflow: hidden;
+  color: var(--muted);
+  text-align: center;
+  font-size: 11px;
+}
+
+.terminal-journal .journal-empty svg {
+  flex: none;
+}
+
+.terminal-journal .journal-list,
+.terminal-journal .journal-loading {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--muted) 45%, transparent) transparent;
+}
+
+.terminal-journal .journal-loading {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 10px;
+}
+
+.terminal-journal .journal-entry {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: 6px 10px 8px;
+  border-bottom: 0.5px solid var(--border);
+}
+
+.terminal-journal .journal-entry:hover {
+  background: color-mix(in srgb, var(--foreground) 2%, transparent);
+}
+
+.terminal-journal .journal-entry__header,
+.terminal-journal .journal-entry__identity,
+.terminal-journal .journal-entry__actions,
+.terminal-journal .journal-entry__meta {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 8px;
+}
+
+.terminal-journal .journal-entry__header {
+  justify-content: space-between;
+}
+
+.terminal-journal .journal-entry__identity {
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+  font-size: 11px;
+}
+
+.terminal-journal .journal-entry__identity strong {
+  font-weight: 600;
+}
+
+.terminal-journal .journal-entry__pnl {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.terminal-journal .journal-entry__emotion {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.terminal-journal .journal-entry__rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  color: var(--warning);
+}
+
+.terminal-journal .journal-entry__actions {
+  flex: none;
+  gap: 2px;
+}
+
+.terminal-journal .journal-entry__notes {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  color: var(--foreground);
+}
+
+.terminal-journal .journal-entry__meta {
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.terminal-journal .journal-entry__meta b {
+  color: var(--foreground);
+  font-weight: 400;
+}
+
+.terminal-journal .journal-entry__time {
+  margin-inline-start: auto;
+}
+
+.terminal-journal .journal-tag {
+  color: var(--muted);
+}
+
+/* Dialog portal is outside .terminal-journal; use its own scoped selectors. */
+.journal-edit-dialog {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: min(420px, calc(100dvw - 24px));
+  max-width: calc(100dvw - 24px);
+  max-height: calc(100dvh - 24px);
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--foreground);
+  font-size: 11px;
+}
+
+.journal-edit-dialog .journal-dialog__header,
+.journal-edit-dialog .journal-dialog__footer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+}
+
+.journal-edit-dialog .journal-dialog__header {
+  border-bottom: 0.5px solid var(--border);
+}
+
+.journal-edit-dialog .journal-dialog__title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.journal-edit-dialog .journal-dialog__footer {
+  border-top: 0.5px solid var(--border);
+}
+
+.journal-edit-dialog .journal-form {
+  display: grid;
+  flex: 1 1 auto;
+  align-content: start;
+  gap: 11px;
+  min-height: 0;
+  min-width: 0;
+  padding: 12px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--muted) 45%, transparent) transparent;
+}
+
+.journal-edit-dialog .journal-fields {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.journal-edit-dialog .journal-fields--identity {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+
+.journal-edit-dialog .journal-fields--prices {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.journal-edit-dialog .journal-field {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  margin: 0;
+}
+
+.journal-edit-dialog .journal-field > span,
+.journal-edit-dialog .journal-rating-field > span {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.journal-edit-dialog .journal-field small {
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.journal-edit-dialog .journal-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  min-height: 32px;
+  margin: 0;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--field-background, var(--surface));
+  color: var(--foreground);
+  font-size: 11px;
+  font-weight: 400;
+  box-shadow: none;
+  outline: none;
+}
+
+.journal-edit-dialog .journal-input:focus {
+  border-color: var(--accent);
+}
+
+.journal-edit-dialog .journal-input::placeholder {
+  color: var(--muted);
+  opacity: 0.8;
+}
+
+.journal-edit-dialog .journal-input[type='number'] {
+  appearance: textfield;
+  font-variant-numeric: tabular-nums;
+}
+
+.journal-edit-dialog .journal-input[type='number']::-webkit-inner-spin-button,
+.journal-edit-dialog .journal-input[type='number']::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.journal-edit-dialog .journal-notes {
+  height: 86px;
+  min-height: 70px;
+  padding: 7px 8px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.journal-edit-dialog .journal-form__separator {
+  height: 0.5px;
+  background: var(--border);
+}
+
+.journal-edit-dialog .journal-emotions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.journal-edit-dialog .journal-emotion {
+  min-height: 24px;
+  padding: 0 7px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 400;
+  box-shadow: none;
+}
+
+.journal-edit-dialog .journal-emotion:hover {
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--foreground) 4%, transparent);
+}
+
+.journal-edit-dialog .journal-emotion[aria-pressed='true'] {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+
+.journal-edit-dialog .journal-rating-field,
+.journal-edit-dialog .journal-stars {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.journal-edit-dialog .journal-stars {
+  gap: 1px;
+}
+
+.journal-edit-dialog .journal-star,
+.terminal-journal .journal-icon-button,
+.journal-edit-dialog .journal-icon-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  box-shadow: none;
+}
+
+.journal-edit-dialog .journal-star[data-filled='true'] {
+  color: var(--warning);
+}
+
+.journal-edit-dialog .journal-star:hover,
+.terminal-journal .journal-icon-button:hover,
+.journal-edit-dialog .journal-icon-button:hover {
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
+}
+
+.terminal-journal .journal-icon-button--danger:hover {
+  color: var(--danger, var(--sell));
+  background: color-mix(in srgb, var(--danger, var(--sell)) 9%, transparent);
+}
+
+.terminal-journal .journal-tooltip-trigger,
+.journal-edit-dialog .journal-tooltip-trigger {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  width: max-content;
+}
+
+.journal-edit-dialog .journal-footer-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--foreground);
+  font-size: 11px;
+  font-weight: 500;
+  box-shadow: none;
+}
+
+.journal-edit-dialog .journal-footer-button:hover {
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+}
+
+.journal-edit-dialog .journal-footer-button--primary {
+  background: var(--accent);
+  color: var(--accent-foreground, white);
+  border-color: var(--accent);
+}
+
+.journal-edit-dialog .journal-footer-button--primary:hover {
+  background: color-mix(in srgb, var(--accent) 90%, var(--foreground));
+}
+
+.journal-edit-dialog .journal-footer-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.journal-edit-dialog .journal-account-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.terminal-journal button:focus-visible,
+.journal-edit-dialog button:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 1px;
+}

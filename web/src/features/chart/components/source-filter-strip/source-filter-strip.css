@@ -1,0 +1,64 @@
+@layer components {
+  .source-filter-strip {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .source-filter-strip__track {
+    display: flex;
+    flex: 1;
+    flex-wrap: nowrap;
+    gap: 4px;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+  }
+
+  .source-filter-strip__track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .source-filter-strip .source-filter-strip__chip {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 5px;
+    min-height: 28px;
+    height: 28px;
+    padding: 2px 8px;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+
+  .source-filter-strip .source-filter-strip__arrow {
+    position: absolute;
+    z-index: 1;
+    top: 50%;
+    width: 24px;
+    min-width: 24px;
+    height: 28px;
+    min-height: 28px;
+    padding: 0;
+    transform: translateY(-50%);
+    background: var(--surface);
+    color: var(--muted);
+  }
+
+  .source-filter-strip .source-filter-strip__arrow:hover {
+    color: var(--foreground);
+  }
+
+  .source-filter-strip__arrow--start {
+    left: 0;
+    box-shadow: 8px 0 8px -4px var(--surface);
+  }
+
+  .source-filter-strip__arrow--end {
+    right: 0;
+    box-shadow: -8px 0 8px -4px var(--surface);
+  }
+}

@@ -1,0 +1,353 @@
+@layer components {
+  /* ========================================
+     Dialog
+     ======================================== */
+
+  .template-save-dialog {
+    --template-font-size: 11px;
+    --template-title-size: 13px;
+    --template-description-size: 10px;
+
+    --template-input-height: 32px;
+    --template-button-height: 28px;
+    --template-icon-size: 13px;
+
+    --template-radius: 5px;
+    --template-gap: 10px;
+
+    box-sizing: border-box;
+
+    width: min(340px, calc(100vw - 24px));
+    max-width: calc(100vw - 24px);
+
+    font-size: var(--template-font-size);
+    line-height: 1.4;
+  }
+
+  /* Tránh padding cộng dồn với shared Modal */
+
+  .template-save-dialog .template-save-dialog-body {
+    display: block;
+
+    min-width: 0;
+    min-height: 0;
+
+    padding: 8px !important;
+  }
+
+  /* ========================================
+     Modal title
+     ======================================== */
+
+  .template-save-dialog h2 {
+    font-size: var(--template-title-size) !important;
+    font-weight: 500;
+    line-height: 1.4;
+
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  /* ========================================
+     Form
+     ======================================== */
+
+  .template-save-dialog-form {
+    display: flex;
+    flex-direction: column;
+
+    gap: var(--template-gap);
+
+    width: 100%;
+    min-width: 0;
+
+    margin: 0;
+    padding: 0;
+  }
+
+  /* ========================================
+     Input field
+     ======================================== */
+
+  .template-save-dialog-field {
+    display: grid;
+    gap: 5px;
+
+    min-width: 0;
+  }
+
+  .template-save-dialog .template-save-dialog-field label {
+    margin: 0;
+
+    font-size: var(--template-font-size) !important;
+    font-weight: 400;
+    line-height: 1.4;
+
+    letter-spacing: 0;
+
+    color: var(--foreground);
+  }
+
+  .template-save-dialog .template-save-dialog-field .input {
+    box-sizing: border-box;
+
+    width: 100%;
+    min-width: 0;
+
+    height: var(--template-input-height);
+    min-height: var(--template-input-height);
+
+    padding: 0 9px;
+
+    border: 1px solid var(--border);
+    border-radius: var(--template-radius);
+
+    background: color-mix(in srgb, var(--foreground) 3%, transparent);
+
+    color: var(--foreground);
+
+    font-size: var(--template-font-size) !important;
+    font-weight: 400;
+    line-height: 1.4;
+
+    letter-spacing: 0;
+
+    transition:
+      border-color 120ms ease,
+      background-color 120ms ease;
+  }
+
+  .template-save-dialog .template-save-dialog-field .input::placeholder {
+    font-size: inherit;
+    font-weight: 400;
+
+    color: var(--muted);
+  }
+
+  .template-save-dialog .template-save-dialog-field .input:hover {
+    border-color: color-mix(in srgb, var(--foreground) 20%, var(--border));
+  }
+
+  .template-save-dialog .template-save-dialog-field .input:focus {
+    border-color: var(--accent);
+
+    outline: none;
+    box-shadow: none;
+  }
+
+  .template-save-dialog .template-save-dialog-field .input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* ========================================
+     Description
+     ======================================== */
+
+  .template-save-dialog .template-save-dialog-description {
+    margin: 0;
+    padding: 0 1px;
+
+    font-size: var(--template-description-size) !important;
+    font-weight: 400;
+    line-height: 1.6;
+
+    letter-spacing: 0;
+
+    color: var(--muted);
+
+    overflow-wrap: anywhere;
+  }
+
+  /* ========================================
+     Separator
+     ======================================== */
+
+  .template-save-dialog-separator {
+    flex: none;
+
+    height: 0.5px;
+
+    margin: 1px 0;
+
+    background: var(--border);
+
+    pointer-events: none;
+  }
+
+  /* ========================================
+     Actions
+     ======================================== */
+
+  .template-save-dialog-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    gap: 4px;
+
+    width: 100%;
+    min-width: 0;
+  }
+
+  .template-save-dialog .template-save-dialog-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex: none;
+
+    gap: 6px;
+
+    box-sizing: border-box;
+
+    width: auto;
+    min-width: 0;
+
+    height: var(--template-button-height);
+    min-height: var(--template-button-height);
+
+    margin: 0;
+    padding: 0 10px;
+
+    border-radius: var(--template-radius);
+
+    font-size: var(--template-font-size) !important;
+    font-weight: 400;
+    line-height: 1.4;
+
+    letter-spacing: 0;
+
+    transition:
+      background-color 120ms ease,
+      color 120ms ease,
+      opacity 120ms ease;
+  }
+
+  .template-save-dialog .template-save-dialog-button .template-save-dialog-button-label {
+    font-size: var(--template-font-size) !important;
+    line-height: 1.4;
+    letter-spacing: 0;
+
+    white-space: nowrap;
+  }
+
+  .template-save-dialog .template-save-dialog-button > svg {
+    flex: none;
+
+    width: var(--template-icon-size);
+    height: var(--template-icon-size);
+  }
+
+  /* ========================================
+     Cancel button
+     ======================================== */
+
+  .template-save-dialog .template-save-dialog-cancel {
+    border: 0;
+
+    background: transparent;
+    color: var(--muted);
+  }
+
+  .template-save-dialog
+    .template-save-dialog-cancel:not(:disabled):not([aria-disabled='true']):hover {
+    background: color-mix(in srgb, var(--foreground) 5%, transparent);
+
+    color: var(--foreground);
+  }
+
+  /* ========================================
+     Save button
+     Giữ màu mặc định của shared Button
+     ======================================== */
+
+  .template-save-dialog .template-save-dialog-submit {
+    padding-inline: 12px;
+
+    font-weight: 500;
+  }
+
+  .template-save-dialog .template-save-dialog-submit .template-save-dialog-button-label {
+    font-weight: 500;
+  }
+
+  /* ========================================
+     Focus & disabled
+     ======================================== */
+
+  .template-save-dialog .template-save-dialog-button:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .template-save-dialog .template-save-dialog-button:disabled,
+  .template-save-dialog .template-save-dialog-button[data-disabled],
+  .template-save-dialog .template-save-dialog-button[aria-disabled='true'] {
+    opacity: 0.4;
+
+    cursor: not-allowed;
+  }
+
+  /* ========================================
+     Loading spinner
+     ======================================== */
+
+  .template-save-dialog-spinner {
+    animation: template-save-spin 800ms linear infinite;
+  }
+
+  @keyframes template-save-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* ========================================
+     Error
+     ======================================== */
+
+  .template-save-dialog .template-save-dialog-error {
+    margin: 0;
+    padding: 6px 8px;
+
+    border-radius: 4px;
+
+    background: color-mix(in srgb, var(--danger, #ef4444) 8%, transparent);
+
+    color: var(--danger, #ef4444);
+
+    font-size: var(--template-description-size) !important;
+    font-weight: 400;
+    line-height: 1.5;
+
+    overflow-wrap: anywhere;
+  }
+
+  /* ========================================
+     Responsive
+     ======================================== */
+
+  @media (max-width: 600px) {
+    .template-save-dialog {
+      width: min(340px, calc(100vw - 16px));
+      max-width: calc(100vw - 16px);
+    }
+  }
+
+  /* ========================================
+     Reduced motion
+     ======================================== */
+
+  @media (prefers-reduced-motion: reduce) {
+    .template-save-dialog-field .input,
+    .template-save-dialog-button {
+      transition: none;
+    }
+
+    .template-save-dialog-spinner {
+      animation: none;
+    }
+  }
+}

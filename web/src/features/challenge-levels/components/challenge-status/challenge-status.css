@@ -1,0 +1,34 @@
+@layer components {
+  .challenge-status {
+    margin: 0;
+    min-width: 0;
+    font-size: var(--popup-font-size, 11px);
+  }
+  .challenge-status__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+  }
+  .challenge-status__values {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 4px;
+    margin: 0;
+  }
+  .challenge-status__values dt {
+    color: var(--muted);
+  }
+  .challenge-status__values dd {
+    margin: 0 8px 0 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .challenge-status__values dd[data-breached] {
+    color: var(--danger);
+  }
+  .challenge-status__muted {
+    color: var(--muted);
+    font-size: var(--popup-meta-size, 10px);
+  }
+}

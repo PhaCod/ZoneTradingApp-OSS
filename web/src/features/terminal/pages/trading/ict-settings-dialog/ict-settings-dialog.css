@@ -1,0 +1,50 @@
+@layer components {
+  .ict-settings-dialog {
+    --indicator-settings-width: 760px;
+    --indicator-settings-height: 640px;
+  }
+  .ict-settings-dialog--module {
+    --indicator-settings-width: 680px;
+    --indicator-settings-height: 560px;
+  }
+  .ict-settings-dialog__tabs {
+    display: flex;
+    flex-shrink: 0;
+    gap: 4px;
+    min-height: 38px;
+    padding: 5px var(--popup-inset);
+    border-bottom: var(--popup-line);
+  }
+  .ict-settings-dialog__field {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 40px;
+    padding-block: 6px;
+    border-bottom: 1px solid color-mix(in oklch, var(--border) 50%, transparent);
+    font-size: var(--popup-font-size);
+  }
+  .ict-settings-dialog__label {
+    min-width: 0;
+    color: var(--foreground);
+    font-size: var(--popup-font-size);
+    line-height: 1.5;
+  }
+  .ict-settings-dialog .zt-control-input:not([type='checkbox']) {
+    min-height: var(--popup-control-height);
+    font-size: var(--popup-font-size);
+  }
+  .ict-settings-dialog .select__trigger {
+    min-height: var(--popup-control-height);
+    font-size: var(--popup-font-size);
+  }
+  @media (max-width: 480px) {
+    .ict-settings-dialog__field {
+      gap: 10px;
+    }
+    .ict-settings-dialog__label {
+      max-width: 55%;
+    }
+  }
+}

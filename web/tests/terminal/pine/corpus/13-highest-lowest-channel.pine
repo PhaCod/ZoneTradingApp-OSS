@@ -1,0 +1,14 @@
+//@version=5
+indicator("Donchian Breakout", overlay=true)
+len = input.int(20, "Length", minval=1)
+upper = ta.highest(high, len)
+lower = ta.lowest(low, len)
+basis = math.avg(upper, lower)
+u = plot(upper, "Upper", color=color.teal)
+l = plot(lower, "Lower", color=color.teal)
+plot(basis, "Basis", color=color.orange)
+fill(u, l, color=color.rgb(0, 150, 136, 92))
+breakUp = high > upper[1]
+breakDn = low < lower[1]
+plotshape(breakUp, "Break Up", shape.arrowup, location.belowbar, color.green)
+plotshape(breakDn, "Break Down", shape.arrowdown, location.abovebar, color.red)

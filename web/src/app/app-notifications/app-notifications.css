@@ -1,0 +1,43 @@
+@layer components {
+  .app-notifications {
+    position: fixed;
+    z-index: 220;
+    inset: auto 12px 12px auto;
+    display: grid;
+    gap: 8px;
+    width: min(360px, calc(100dvw - 24px));
+    pointer-events: none;
+  }
+  .app-notifications .app-notice {
+    position: relative;
+    inset: auto;
+    display: block;
+    width: 100%;
+    pointer-events: auto;
+    animation: app-notice-enter 140ms ease-out;
+  }
+  .app-notifications .zt-alert {
+    border-inline-start: 2px solid var(--notice-tone);
+  }
+  @keyframes app-notice-enter {
+    from {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @media (max-width: 480px) {
+    .app-notifications {
+      inset-inline: 12px;
+      bottom: max(12px, env(safe-area-inset-bottom));
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .app-notifications .app-notice {
+      animation: none;
+    }
+  }
+}

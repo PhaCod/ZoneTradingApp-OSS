@@ -1,0 +1,6 @@
+@layer components {
+  .zt-button {
+    font-weight: 550;
+    letter-spacing: -0.01em;
+  }
+}

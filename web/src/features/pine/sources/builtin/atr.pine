@@ -1,0 +1,8 @@
+//@version=6
+indicator("ATR", overlay=false)
+period = input.int(14, "Period", minval=1, maxval=10000)
+ink = input.color(#f59e0b, "Color")
+width = input.int(1, "Line width", minval=1, maxval=4)
+// The existing ATR intentionally starts with the second candle.
+range = bar_index == 0 ? na : math.max(high - low, math.max(math.abs(high - close[1]), math.abs(low - close[1])))
+plot(ta.rma(range, period), "ATR", color=ink, linewidth=width)

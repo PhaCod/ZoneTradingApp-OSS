@@ -1,0 +1,22 @@
+//@version=5
+indicator("Bar State Info", overlay=true)
+isLast = barstate.islast
+isConfirmed = barstate.isconfirmed
+isNew = barstate.isnew
+isHist = barstate.ishistory
+isRt = barstate.isrealtime
+isLastConf = barstate.islastconfirmedhistory
+tick = syminfo.mintick
+pv = syminfo.pointvalue
+cur = syminfo.currency
+tzName = syminfo.timezone
+desc = syminfo.description
+typ = syminfo.type
+lbi = last_bar_index
+lbt = last_bar_time
+tc = time_close
+now = timenow
+if isLast
+    label.new(bar_index, high, "Tick: " + str.tostring(tick) + "\nCurrency: " + cur + "\nTZ: " + tzName + "\nBars: " + str.tostring(lbi) + "\nDate: " + str.format_time(time, "yyyy-MM-dd HH:mm", "UTC"), style=label.style_label_left)
+plot(math.round_to_mintick(close), "Rounded", display=display.data_window)
+plot(bar_index == lbi ? 1 : 0, "Is Last", display=display.data_window)

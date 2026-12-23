@@ -1,0 +1,429 @@
+/* Scoped to the Watchlist panel. Kept outside @layer to override local utilities. */
+.terminal-watchlist {
+  --watchlist-font: 11px;
+  --watchlist-meta: 10px;
+  --watchlist-title: 12px;
+  --watchlist-padding: 8px;
+  --watchlist-gap: 7px;
+  --watchlist-radius: 5px;
+  --watchlist-field-height: 32px;
+  --watchlist-icon-size: 13px;
+  --watchlist-favorite-width: 24px;
+  --watchlist-action-size: 24px;
+  --watchlist-scroll-gutter: 10px;
+  --watchlist-line: 0.5px;
+  --watchlist-hover: color-mix(in srgb, var(--foreground) 5%, transparent);
+  --watchlist-active: color-mix(in srgb, var(--accent) 8%, transparent);
+
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  font-size: var(--watchlist-font);
+  line-height: 1.4;
+}
+
+/* Header */
+.terminal-watchlist .watchlist-header {
+  display: grid;
+  flex: none;
+  gap: var(--watchlist-gap);
+  min-width: 0;
+  padding: var(--watchlist-padding);
+  border-bottom: var(--watchlist-line) solid var(--border);
+}
+
+.terminal-watchlist .watchlist-header__title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+  padding: 0 1px;
+  font-size: var(--watchlist-title);
+  font-weight: 500;
+}
+
+.terminal-watchlist .watchlist-header__title > h3 {
+  min-width: 0;
+  margin: 0;
+  font-size: var(--watchlist-title);
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--foreground);
+}
+
+.terminal-watchlist .watchlist-header__title > span {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--watchlist-meta);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Search + market group */
+.terminal-watchlist .watchlist-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  width: 100%;
+}
+
+.terminal-watchlist .watchlist-search > svg {
+  position: absolute;
+  inset-inline-start: 9px;
+  top: 50%;
+  z-index: 1;
+  width: var(--watchlist-icon-size);
+  height: var(--watchlist-icon-size);
+  stroke-width: 1.7;
+  color: var(--muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.terminal-watchlist .watchlist-search :is(.zt-control-input, .watchlist-search__input) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: var(--watchlist-field-height);
+  min-height: var(--watchlist-field-height);
+  margin: 0;
+  padding: 0 29px 0 28px;
+  border: 1px solid var(--border);
+  border-radius: var(--watchlist-radius);
+  background: var(--field-background, var(--surface));
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--watchlist-font);
+  box-shadow: none;
+  transition: border-color 120ms ease;
+}
+
+.terminal-watchlist .watchlist-search input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.terminal-watchlist .watchlist-search input:hover {
+  border-color: color-mix(in srgb, var(--foreground) 20%, var(--border));
+}
+
+.terminal-watchlist .watchlist-search input:focus {
+  border-color: var(--accent);
+  outline: none;
+  box-shadow: none;
+}
+
+.terminal-watchlist .watchlist-search :is(.watchlist-search__clear, .zt-button) {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: 4px;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
+  min-height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  box-shadow: none;
+  transform: translateY(-50%);
+}
+
+.terminal-watchlist .watchlist-search :is(.watchlist-search__clear, .zt-button):hover {
+  background: var(--watchlist-hover);
+  color: var(--foreground);
+}
+
+.terminal-watchlist .watchlist-category {
+  width: 100%;
+  min-width: 0;
+}
+
+.terminal-watchlist .watchlist-category .select__trigger {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: var(--watchlist-field-height);
+  min-height: var(--watchlist-field-height);
+  padding-inline: 9px;
+  border: 1px solid var(--border);
+  border-radius: var(--watchlist-radius);
+  background: var(--field-background, var(--surface));
+  font-size: var(--watchlist-font);
+  font-weight: 400;
+  box-shadow: none;
+}
+
+.terminal-watchlist .watchlist-category .select__trigger:hover {
+  border-color: color-mix(in srgb, var(--foreground) 20%, var(--border));
+}
+
+.terminal-watchlist .watchlist-category .select__trigger:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+
+/* Column labels stay outside the virtualized viewport. */
+.terminal-watchlist .watchlist-columns {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px calc(8px + var(--watchlist-scroll-gutter)) 6px
+    calc(5px + var(--watchlist-favorite-width) + 3px);
+  border-bottom: var(--watchlist-line) solid var(--border);
+  color: var(--muted);
+  font-size: var(--watchlist-meta);
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+/* Retain the original OverlayScrollbars viewport and onScroll handler.
+   Reserve a fixed horizontal gutter on its child, not the viewport.
+   No vertical spacing here: virtual row offsets depend on exact heights. */
+.terminal-watchlist .watchlist-scroll {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.terminal-watchlist .watchlist-scroll__content {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0 var(--watchlist-scroll-gutter) 0 0;
+}
+
+/* Row height must match WATCHLIST_ROW_HEIGHT in types.ts. */
+.terminal-watchlist .watchlist-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: var(--watchlist-row-height, 48px);
+  min-height: var(--watchlist-row-height, 48px);
+  max-height: var(--watchlist-row-height, 48px);
+  margin: 0;
+  padding: 0 8px 0 5px;
+  border: 0;
+  border-bottom: var(--watchlist-line) solid
+    color-mix(in srgb, var(--border) 45%, transparent);
+  background: transparent;
+}
+
+.terminal-watchlist .watchlist-row:hover,
+.terminal-watchlist .watchlist-row:focus-within {
+  background: var(--watchlist-hover);
+}
+
+.terminal-watchlist .watchlist-row[data-selected='true'] {
+  background: var(--watchlist-active);
+}
+
+.terminal-watchlist .watchlist-row[data-selected='true']::before {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 7px;
+  bottom: 7px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  pointer-events: none;
+  content: '';
+}
+
+/* Favorite */
+.terminal-watchlist .watchlist-row .watchlist-row__favorite {
+  display: grid;
+  place-items: center;
+  flex: 0 0 var(--watchlist-favorite-width);
+  box-sizing: border-box;
+  width: var(--watchlist-favorite-width);
+  min-width: var(--watchlist-favorite-width);
+  height: 26px;
+  min-height: 26px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: color-mix(in srgb, var(--muted) 65%, transparent);
+  box-shadow: none;
+}
+
+.terminal-watchlist .watchlist-row .watchlist-row__favorite:hover {
+  background: var(--watchlist-hover);
+  color: var(--foreground);
+}
+
+.terminal-watchlist .watchlist-row .watchlist-row__favorite[aria-pressed='true'],
+.terminal-watchlist .watchlist-row .watchlist-row__favorite[aria-pressed='true']:hover {
+  color: #e3af40;
+}
+
+.terminal-watchlist .watchlist-row__favorite > svg {
+  width: var(--watchlist-icon-size);
+  height: var(--watchlist-icon-size);
+  flex: none;
+  stroke-width: 1.7;
+}
+
+/* Symbol and quotes */
+.terminal-watchlist .watchlist-row .watchlist-row__select {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1 1 0;
+  gap: 6px;
+  box-sizing: border-box;
+  width: auto;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0 0 0 3px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+  box-shadow: none;
+}
+
+.terminal-watchlist .watchlist-row .watchlist-row__select:hover {
+  background: transparent;
+}
+
+.terminal-watchlist .watchlist-row__identity {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: 1 1 0;
+  min-width: 0;
+  gap: 3px;
+  overflow: hidden;
+}
+
+.terminal-watchlist .watchlist-row__symbol,
+.terminal-watchlist .watchlist-row__description {
+  display: block;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.terminal-watchlist .watchlist-row__symbol {
+  color: var(--foreground);
+  font-size: var(--watchlist-font);
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.terminal-watchlist .watchlist-row__description {
+  color: var(--muted);
+  font-size: var(--watchlist-meta);
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+.terminal-watchlist .watchlist-row__quote {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  font-family: var(--font-mono, monospace);
+  font-size: var(--watchlist-font);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.terminal-watchlist .watchlist-row__unavailable {
+  color: var(--muted);
+  font-family: var(--font-sans, inherit);
+  font-size: var(--watchlist-meta);
+}
+
+/* One-click actions. Keep existing Buy/Sell colors and disabled states. */
+.terminal-watchlist .watchlist-row__actions {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 3px;
+  margin-inline-start: 5px;
+}
+
+.terminal-watchlist .watchlist-row__actions > :is(.zt-button, button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  box-sizing: border-box;
+  width: var(--watchlist-action-size);
+  min-width: var(--watchlist-action-size);
+  height: 26px;
+  min-height: 26px;
+  padding: 0;
+  border-radius: 4px;
+  font-size: var(--watchlist-meta);
+  line-height: 1;
+}
+
+.terminal-watchlist .watchlist-row__actions svg {
+  width: var(--watchlist-icon-size);
+  height: var(--watchlist-icon-size);
+  flex: none;
+  stroke-width: 1.7;
+}
+
+/* Focus and disabled controls. */
+.terminal-watchlist
+  :is(
+    .watchlist-row__favorite,
+    .watchlist-row__select,
+    .watchlist-search__clear,
+    .watchlist-row__actions > button
+  ):focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.terminal-watchlist
+  .watchlist-row__actions
+  > :is(.zt-button, button):is(:disabled, [aria-disabled='true'], [data-disabled]) {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .terminal-watchlist .watchlist-search input {
+    transition: none;
+  }
+}

@@ -1,0 +1,36 @@
+/* Respect the configured table font size and chart position. */
+.overlay-profile-metrics {
+  box-sizing: border-box;
+  border: 0.5px solid var(--border);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--surface) 95%, transparent);
+  color: var(--foreground);
+  line-height: 1.35;
+}
+.overlay-profile-metrics__header {
+  padding: 4px 7px;
+  border-bottom: 0.5px solid var(--border);
+  font-weight: 500;
+}
+.overlay-profile-metrics__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.overlay-profile-metrics__row:not(:last-child) {
+  border-bottom: 0.5px solid color-mix(in srgb, var(--border) 50%, transparent);
+}
+.overlay-profile-metrics__label,
+.overlay-profile-metrics__value {
+  padding: 3px 7px;
+  overflow-wrap: anywhere;
+  font-weight: 400;
+}
+.overlay-profile-metrics__label {
+  color: var(--muted);
+  text-align: start;
+}
+.overlay-profile-metrics__value {
+  text-align: end;
+}

@@ -1,0 +1,601 @@
+/* Scoped outside @layer so existing control utilities cannot override sizing. */
+.terminal-order-ticket {
+  --ticket-font: 11px;
+  --ticket-meta: 10px;
+  --ticket-title: 12px;
+  --ticket-gap: 9px;
+  --ticket-padding: 8px;
+  --ticket-field-height: 32px;
+  --ticket-radius: 5px;
+  --ticket-buy: var(--buy, var(--color-buy, #26a69a));
+  --ticket-sell: var(--sell, var(--color-sell, #ef5350));
+  --ticket-side: var(--ticket-buy);
+  --ticket-muted: var(--muted-foreground, var(--muted));
+  --ticket-field-bg: var(
+    --field-background,
+    color-mix(in srgb, var(--foreground) 3%, transparent)
+  );
+  --ticket-hover: color-mix(in srgb, var(--foreground) 5%, transparent);
+  --ticket-line: 0.5px;
+
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  background: var(--surface);
+  color: var(--foreground);
+  font-size: var(--ticket-font);
+  line-height: 1.4;
+}
+
+.terminal-order-ticket[data-side='sell'] {
+  --ticket-side: var(--ticket-sell);
+}
+
+/* Header */
+.terminal-order-ticket .ticket-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px var(--ticket-padding);
+  border-bottom: var(--ticket-line) solid var(--border);
+}
+
+.terminal-order-ticket .ticket-symbol {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--ticket-title);
+  font-weight: 600;
+}
+
+.terminal-order-ticket .ticket-symbol-identity {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.terminal-order-ticket .ticket-source {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ticket-muted);
+  font-size: var(--ticket-meta);
+  white-space: nowrap;
+}
+.terminal-order-ticket .ticket-source > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.terminal-order-ticket .ticket-source > img {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.terminal-order-ticket .ticket-header-actions {
+  display: flex;
+  align-items: flex-end;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.terminal-order-ticket :is(.ticket-one-click, .ticket-mode) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: auto;
+  min-width: 0;
+  min-height: 22px;
+  padding: 2px 6px;
+  border: 0.5px solid var(--border);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ticket-muted);
+  font-size: var(--ticket-meta) !important;
+  font-weight: 400;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.terminal-order-ticket .ticket-one-click[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--ticket-buy) 35%, var(--border));
+  background: color-mix(in srgb, var(--ticket-buy) 9%, transparent);
+  color: var(--ticket-buy);
+}
+
+.terminal-order-ticket .ticket-one-click {
+  gap: 5px;
+  height: 26px;
+  min-height: 26px;
+  padding: 3px 7px;
+}
+.terminal-order-ticket .ticket-one-click svg {
+  flex: none;
+}
+.terminal-order-ticket .ticket-one-click-state {
+  padding-left: 5px;
+  border-left: 0.5px solid var(--border);
+  font-size: 9px;
+}
+.terminal-order-ticket .ticket-mode {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  font-size: 9px !important;
+}
+.terminal-order-ticket .ticket-targets {
+  min-width: 0;
+  padding: 7px var(--ticket-padding);
+  border-bottom: var(--ticket-line) solid var(--border);
+}
+.terminal-order-ticket .order-target-select__trigger {
+  scale: 1;
+  transform: none;
+  background: var(--ticket-field-bg);
+}
+
+/* Form spacing: one gap system, no space-y utilities. */
+.terminal-order-ticket .ticket-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ticket-gap);
+  min-width: 0;
+  padding: var(--ticket-padding);
+}
+
+.terminal-order-ticket .ticket-content > * {
+  min-width: 0;
+  margin: 0;
+}
+
+/* Quote side selectors */
+.terminal-order-ticket .ticket-quotes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.terminal-order-ticket .ticket-quote {
+  --quote-color: var(--ticket-buy);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  height: auto;
+  padding: 5px 3px;
+  border: 1px solid var(--border);
+  border-radius: var(--ticket-radius);
+  background: var(--ticket-field-bg);
+  color: var(--ticket-muted);
+  font-size: var(--ticket-font) !important;
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.terminal-order-ticket .ticket-quote[data-side='sell'] {
+  --quote-color: var(--ticket-sell);
+}
+
+.terminal-order-ticket .ticket-quote-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--ticket-meta);
+  color: inherit;
+  white-space: nowrap;
+}
+
+.terminal-order-ticket .ticket-quote-label svg {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  stroke-width: 1.7;
+}
+
+.terminal-order-ticket .ticket-quote-price {
+  display: block;
+  max-width: 100%;
+  font-size: 13px !important;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  color: var(--quote-color);
+  overflow-wrap: anywhere;
+}
+
+.terminal-order-ticket .ticket-quote[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--quote-color) 60%, var(--border));
+  background: color-mix(in srgb, var(--quote-color) 9%, transparent);
+  color: var(--quote-color);
+}
+
+.terminal-order-ticket .ticket-quote:not([aria-pressed='true']):hover {
+  background: var(--ticket-hover);
+}
+
+/* Spread */
+.terminal-order-ticket .ticket-spread {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  padding: 0 1px;
+  color: var(--ticket-muted);
+  font-size: var(--ticket-meta);
+}
+
+/* Market / Limit / Stop */
+.terminal-order-ticket .ticket-order-types {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 2px;
+  padding: 2px;
+  border: var(--ticket-line) solid var(--border);
+  border-radius: var(--ticket-radius);
+  background: var(--background);
+}
+
+.terminal-order-ticket .ticket-order-type {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  height: 26px;
+  min-height: 26px;
+  padding: 0 3px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ticket-muted);
+  font-size: var(--ticket-font) !important;
+  font-weight: 400;
+  text-transform: capitalize;
+}
+
+.terminal-order-ticket .ticket-order-type[aria-pressed='true'] {
+  background: var(--surface-secondary);
+  color: var(--foreground);
+  font-weight: 500;
+}
+
+.terminal-order-ticket .ticket-order-type:not([aria-pressed='true']):hover {
+  background: var(--ticket-hover);
+  color: var(--foreground);
+}
+
+/* Fields */
+.terminal-order-ticket .ticket-field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  color: var(--ticket-muted);
+  font-size: var(--ticket-font);
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.terminal-order-ticket .ticket-field-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+}
+
+.terminal-order-ticket :is(.ticket-input, .ticket-volume-input) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: var(--ticket-field-height);
+  min-height: var(--ticket-field-height);
+  margin: 0;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--ticket-radius);
+  background: var(--ticket-field-bg);
+  color: var(--foreground);
+  font-size: var(--ticket-font) !important;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  outline: none;
+  box-shadow: none;
+}
+
+.terminal-order-ticket .ticket-input::placeholder {
+  color: var(--ticket-muted);
+  opacity: 0.8;
+  font-family: inherit;
+}
+
+.terminal-order-ticket .ticket-input:focus {
+  border-color: var(--accent);
+  outline: none;
+  box-shadow: none;
+}
+
+/* Hide native number spinners without changing input type or validation. */
+.terminal-order-ticket input[type='number'] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.terminal-order-ticket input[type='number']::-webkit-inner-spin-button,
+.terminal-order-ticket input[type='number']::-webkit-outer-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+/* Volume stepper */
+.terminal-order-ticket .ticket-volume {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) 30px;
+  align-items: stretch;
+  box-sizing: border-box;
+  min-width: 0;
+  height: var(--ticket-field-height);
+  border: 1px solid var(--border);
+  border-radius: var(--ticket-radius);
+  background: var(--ticket-field-bg);
+}
+
+.terminal-order-ticket .ticket-volume:focus-within {
+  border-color: var(--accent);
+}
+
+.terminal-order-ticket .ticket-volume-input {
+  height: 100%;
+  min-height: 0;
+  padding: 0 3px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: center;
+  font-weight: 500;
+}
+
+.terminal-order-ticket .ticket-volume-input:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.terminal-order-ticket .ticket-volume-step {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ticket-muted);
+}
+
+.terminal-order-ticket .ticket-volume-step:first-child {
+  border-inline-end: var(--ticket-line) solid var(--border);
+}
+
+.terminal-order-ticket .ticket-volume-step:last-child {
+  border-inline-start: var(--ticket-line) solid var(--border);
+}
+
+.terminal-order-ticket .ticket-volume-step svg {
+  width: 13px;
+  height: 13px;
+  stroke-width: 1.7;
+}
+
+.terminal-order-ticket .ticket-quick-lots {
+  padding: 2px 2px 0;
+}
+
+.terminal-order-ticket .ticket-protection {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.terminal-order-ticket .ticket-resolved-price {
+  font-size: var(--ticket-meta);
+  overflow-wrap: anywhere;
+}
+
+/* Ticket sections: partial TPs, risk sizing, grid and clusters share one divider rhythm. */
+.terminal-order-ticket
+  :is(.ticket-partials, .ticket-summary, .ticket-risk, .ticket-grid, .ticket-clusters) {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  padding-top: 7px;
+  border-top: var(--ticket-line) solid var(--border);
+}
+
+.terminal-order-ticket .ticket-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  color: var(--ticket-muted);
+  font-size: var(--ticket-font);
+}
+
+.terminal-order-ticket .ticket-add-tp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex: none;
+  min-width: 0;
+  height: 24px;
+  min-height: 24px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--ticket-hover);
+  color: var(--foreground);
+  font-size: var(--ticket-meta) !important;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.terminal-order-ticket .ticket-partial-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.75fr) 26px;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.terminal-order-ticket .ticket-remove-tp {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  min-width: 26px;
+  height: 26px;
+  min-height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ticket-muted);
+}
+
+.terminal-order-ticket .ticket-remove-tp:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ticket-sell) 10%, transparent);
+  color: var(--ticket-sell);
+}
+
+.terminal-order-ticket
+  :is(.ticket-add-tp, .ticket-volume-step, .ticket-one-click):hover:not(:disabled):not(
+    [aria-pressed='true']
+  ) {
+  background: var(--ticket-hover);
+  color: var(--foreground);
+}
+
+/* P/L and account information */
+.terminal-order-ticket .ticket-summary {
+  color: var(--ticket-muted);
+  font-size: var(--ticket-meta);
+}
+
+.terminal-order-ticket .ticket-summary-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+.terminal-order-ticket .ticket-summary-row > span:last-child {
+  min-width: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* Submit: clearly separate execution action from side selectors. */
+.terminal-order-ticket .ticket-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 32px;
+  height: auto;
+  padding: 6px 8px;
+  border: 1px solid color-mix(in srgb, var(--ticket-side) 55%, var(--border));
+  border-radius: var(--ticket-radius);
+  background: color-mix(in srgb, var(--ticket-side) 14%, transparent);
+  color: var(--ticket-side);
+  font-size: var(--ticket-font) !important;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.terminal-order-ticket .ticket-submit:not(:disabled):hover {
+  background: color-mix(in srgb, var(--ticket-side) 22%, transparent);
+}
+
+/* Status / validation */
+.terminal-order-ticket .ticket-hint {
+  color: var(--ticket-muted);
+  font-size: var(--ticket-meta);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* Inline validation under a section (risk, grid, clusters). */
+.terminal-order-ticket .ticket-inline-error {
+  color: var(--ticket-sell);
+  font-size: var(--ticket-meta);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* The live region stays mounted but takes no space while idle. */
+.terminal-order-ticket .ticket-status-hint:empty {
+  display: none;
+}
+
+.terminal-order-ticket .ticket-error {
+  padding: 6px 7px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--ticket-sell) 8%, transparent);
+  color: var(--ticket-sell);
+  font-size: var(--ticket-font);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* Focus and disabled states, scoped to this form. */
+.terminal-order-ticket button:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+  box-shadow: none;
+}
+
+.terminal-order-ticket
+  :is(button, input):is(:disabled, [data-disabled], [aria-disabled='true']) {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.terminal-order-ticket button {
+  transition:
+    background-color 100ms ease,
+    border-color 100ms ease,
+    color 100ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .terminal-order-ticket button {
+    transition: none;
+  }
+}

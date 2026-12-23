@@ -1,0 +1,344 @@
+@layer components {
+  .chart-pane-controls {
+    flex-shrink: 0;
+    height: calc(2rem + 8px);
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .chart-pane-controls__row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    width: 100%;
+    min-width: max-content;
+    height: 100%;
+    padding: 4px 6px;
+  }
+
+  .chart-pane-controls .pane-control {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    gap: 6px;
+
+    height: 2rem;
+    min-height: 2rem;
+
+    padding: 0 8px;
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+
+    background: var(--surface);
+    color: var(--muted);
+
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  .chart-pane-controls .pane-control:hover {
+    background: var(--surface-secondary);
+    color: var(--foreground);
+  }
+
+  .chart-pane-controls .pane-control[aria-expanded='true'],
+  .chart-pane-controls .pane-control--active,
+  .chart-pane-controls .pane-control.indicator-trigger--active {
+    border-color: color-mix(in oklab, var(--accent) 35%, var(--border));
+
+    background: color-mix(in oklab, var(--accent) 8%, var(--surface));
+
+    color: var(--accent);
+  }
+
+  .chart-pane-controls .pane-control--icon {
+    width: 2rem;
+    min-width: 2rem;
+    padding: 0;
+  }
+
+  /* Giữ nguyên Symbol */
+
+  .chart-pane-controls .pane-control--symbol {
+    width: 100%;
+    min-width: 90px;
+
+    justify-content: space-between;
+
+    color: var(--foreground);
+    text-align: left;
+  }
+
+  .chart-pane-controls .pane-control--symbol > span {
+    text-align: left;
+  }
+
+  .chart-pane-controls .pane-control--timeframe {
+    min-width: 2.5rem;
+  }
+
+  .chart-pane-controls .pane-control svg {
+    flex-shrink: 0;
+  }
+}
+
+/* ========================================
+   Compact toolbar buttons
+
+   Chỉ tác động đến 5 nút cuối.
+   Đặt ngoài layer để tránh bị ghi đè.
+   ======================================== */
+
+.chart-pane-controls {
+  --pane-button-size: 26px;
+  --pane-button-icon-size: 13px;
+  --pane-button-font-size: 11px;
+  --pane-button-radius: 4px;
+
+  --pane-button-hover: color-mix(in srgb, var(--foreground) 6%, transparent);
+
+  --pane-button-active: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+/* ========================================
+   Shared button style
+   ======================================== */
+
+.chart-pane-controls
+  .chart-pane-controls__row
+  :is(.pane-control--icon, .pane-control--timeframe) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: none;
+  box-sizing: border-box;
+
+  height: var(--pane-button-size);
+  min-height: var(--pane-button-size);
+
+  margin: 0;
+  padding: 0 5px;
+
+  gap: 4px;
+
+  border: 0;
+  border-radius: var(--pane-button-radius);
+
+  background: transparent;
+  color: var(--muted);
+
+  font-size: var(--pane-button-font-size) !important;
+  font-weight: 400;
+  line-height: 1;
+
+  transition:
+    background-color 100ms ease,
+    color 100ms ease;
+}
+
+/* ========================================
+   Icon buttons
+   ======================================== */
+
+.chart-pane-controls .chart-pane-controls__row .pane-control--icon {
+  width: var(--pane-button-size);
+  min-width: var(--pane-button-size);
+
+  padding: 0;
+  gap: 0;
+
+  --indicator-trigger-height: var(--pane-button-size);
+  --indicator-trigger-icon-size: var(--pane-button-icon-size);
+
+  --chart-type-trigger-size: var(--pane-button-size);
+  --chart-type-trigger-icon-size: var(--pane-button-icon-size);
+
+  --preset-trigger-size: var(--pane-button-size);
+  --preset-trigger-icon-size: var(--pane-button-icon-size);
+}
+
+/* Icon size */
+
+.chart-pane-controls .chart-pane-controls__row .pane-control--icon svg {
+  display: block;
+
+  flex: none;
+
+  width: var(--pane-button-icon-size) !important;
+  height: var(--pane-button-icon-size) !important;
+
+  stroke-width: 1.7;
+  color: inherit;
+}
+
+/* ========================================
+   Timeframe
+   ======================================== */
+
+.chart-pane-controls .chart-pane-controls__row .pane-control--timeframe {
+  width: auto;
+  min-width: 32px;
+
+  padding-inline: 5px;
+
+  color: var(--foreground);
+
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-pane-controls .pane-control--timeframe svg {
+  width: 10px;
+  height: 10px;
+
+  color: var(--muted);
+}
+
+/* ========================================
+   Hover / Open
+   ======================================== */
+
+.chart-pane-controls
+  .chart-pane-controls__row
+  :is(.pane-control--icon, .pane-control--timeframe):is(
+    :hover,
+    [aria-expanded='true'],
+    [data-state='open']
+  ) {
+  background: var(--pane-button-hover);
+  color: var(--foreground);
+}
+
+/* ========================================
+   Active state
+
+   Indicators, Chart Preset, Replay.
+   ======================================== */
+
+.chart-pane-controls
+  .chart-pane-controls__row
+  .pane-control--icon:is(
+    .pane-control--active,
+    .indicator-trigger--active,
+    [data-active='true'],
+    [aria-pressed='true']
+  ) {
+  border: 0;
+
+  background: var(--pane-button-active);
+  color: var(--accent);
+}
+
+/* Active hover / open */
+
+.chart-pane-controls
+  .chart-pane-controls__row
+  .pane-control--icon:is(
+    .pane-control--active,
+    .indicator-trigger--active,
+    [data-active='true'],
+    [aria-pressed='true']
+  ):is(:hover, [aria-expanded='true'], [data-state='open']) {
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+
+  color: var(--accent);
+}
+
+/* ========================================
+   Focus
+   ======================================== */
+
+.chart-pane-controls
+  .chart-pane-controls__row
+  :is(.pane-control--icon, .pane-control--timeframe):focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+
+/* ========================================
+   Disabled
+   ======================================== */
+
+.chart-pane-controls
+  .chart-pane-controls__row
+  :is(.pane-control--icon, .pane-control--timeframe):is(
+    :disabled,
+    [data-disabled],
+    [aria-disabled='true']
+  ) {
+  opacity: 0.4;
+
+  background: transparent;
+  cursor: not-allowed;
+}
+
+/* ========================================
+   Reduced motion
+   ======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .chart-pane-controls :is(.pane-control--icon, .pane-control--timeframe) {
+    transition: none;
+  }
+}
+
+/* ========================================
+   Pane control tooltip trigger
+
+   Không làm thay đổi kích thước button
+   hoặc vị trí các control trong toolbar.
+   ======================================== */
+
+.chart-pane-controls .chart-pane-controls__tooltip-trigger {
+  display: inline-flex;
+
+  align-items: center;
+  justify-content: center;
+
+  flex: 0 0 auto;
+
+  box-sizing: border-box;
+
+  width: max-content;
+  min-width: 0;
+
+  height: var(--pane-button-size, 26px);
+
+  margin: 0;
+  padding: 0;
+
+  border: 0;
+
+  background: transparent;
+
+  cursor: inherit;
+}
+
+/* Giữ nguyên kích thước control bên trong */
+
+.chart-pane-controls .chart-pane-controls__tooltip-trigger > .pane-control {
+  flex: none;
+
+  margin: 0;
+}
+
+/* Wrapper không cần focus ring riêng */
+
+.chart-pane-controls .chart-pane-controls__tooltip-trigger:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+/* Keyboard focus vẫn hiển thị ở button thực tế */
+
+.chart-pane-controls .chart-pane-controls__tooltip-trigger .pane-control:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}

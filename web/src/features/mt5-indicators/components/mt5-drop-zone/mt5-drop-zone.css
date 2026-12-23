@@ -1,0 +1,27 @@
+@layer components {
+  .mt5-drop-zone {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    border: 1px dashed var(--accent);
+    border-radius: var(--radius-sm);
+    background: color-mix(in oklab, var(--accent) 8%, transparent);
+    font-size: 12px;
+    color: var(--foreground);
+  }
+
+  .mt5-drop-zone > span {
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+  }
+
+  .mt5-drop-zone[data-busy='true'] {
+    border-style: solid;
+  }
+}

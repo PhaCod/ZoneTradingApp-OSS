@@ -1,0 +1,7 @@
+//@version=6
+indicator("Two-space blocks", overlay=true)
+f(src, len) =>
+  ta.ema(src, len)
+if close > f(close, 50)
+  label.new(bar_index, high, "Above")
+plot(f(close, 50))

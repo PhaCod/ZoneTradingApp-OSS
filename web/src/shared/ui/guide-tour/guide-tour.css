@@ -1,0 +1,94 @@
+@layer components {
+  /* Dims the whole app window (above the app panel) during the guide. */
+  .guide-tour {
+    position: fixed;
+    z-index: 190;
+    inset: 0;
+  }
+
+  /* Kept inside its scope (for example a modal dialog). */
+  .guide-tour.guide-tour--contained {
+    position: absolute;
+    z-index: 50;
+    overflow: hidden;
+    border-radius: inherit;
+  }
+
+  .guide-tour:not([data-spotlight]) {
+    background: rgb(0 0 0 / 62%);
+  }
+
+  .guide-tour__hole {
+    position: absolute;
+    border: 2px solid var(--accent);
+    border-radius: calc(var(--radius) + 2px);
+    box-shadow: 0 0 0 200vmax rgb(0 0 0 / 62%);
+    pointer-events: none;
+    transition:
+      left 160ms ease,
+      top 160ms ease,
+      width 160ms ease,
+      height 160ms ease;
+  }
+
+  .guide-tour__card {
+    position: absolute;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 6px 14px;
+    padding: 14px 16px 12px;
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) + 2px);
+    background: var(--surface);
+    color: var(--foreground);
+    font-size: 12px;
+    line-height: 1.55;
+    outline: none;
+    box-shadow: 0 16px 36px -20px rgb(0 0 0 / 60%);
+  }
+
+  .guide-tour__content {
+    display: grid;
+    gap: 6px;
+  }
+
+  .guide-tour__card h3 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .guide-tour__step {
+    margin: 0;
+    color: var(--accent);
+    font-size: var(--popup-meta-size);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .guide-tour__body {
+    margin: 0;
+    color: var(--muted);
+    white-space: pre-line;
+  }
+
+  .guide-tour__actions {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .guide-tour__spacer {
+    flex: 1 1 auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .guide-tour__hole {
+      transition: none;
+    }
+  }
+}

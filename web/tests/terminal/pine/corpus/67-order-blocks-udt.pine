@@ -1,0 +1,43 @@
+//@version=6
+indicator("Order Blocks", overlay = true, max_boxes_count = 100, max_labels_count = 100)
+swingLen = input.int(10, "Swing length")
+obCount = input.int(5, "Max OBs")
+bullCol = input.color(color.new(color.teal, 80), "Bull OB")
+bearCol = input.color(color.new(color.maroon, 80), "Bear OB")
+type OB
+    box bx
+    label lb
+    bool bull
+var array<OB> obs = array.new<OB>(0)
+var float swingHigh = na
+var float swingLow = na
+upper = ta.highest(swingLen)
+lower = ta.lowest(swingLen)
+if high[swingLen] > upper
+    swingHigh := high[swingLen]
+if low[swingLen] < lower
+    swingLow := low[swingLen]
+if not na(swingHigh) and ta.crossover(close, swingHigh)
+    idx = 1
+    for i = 1 to swingLen
+        if close[i] < open[i]
+            idx := i
+            break
+    b = box.new(bar_index - idx, high[idx], bar_index, low[idx], bgcolor = bullCol, border_color = color.teal, extend = extend.right)
+    l = label.new(bar_index - idx, low[idx], "Bull OB", style = label.style_label_up, color = color.teal, textcolor = color.white, size = size.tiny)
+    obs.unshift(OB.new(b, l, true))
+    swingHigh := na
+if not na(swingLow) and ta.crossunder(close, swingLow)
+    idx = 1
+    for i = 1 to swingLen
+        if close[i] > open[i]
+            idx := i
+            break
+    b = box.new(bar_index - idx, high[idx], bar_index, low[idx], bgcolor = bearCol, border_color = color.maroon, extend = extend.right)
+    l = label.new(bar_index - idx, high[idx], "Bear OB", style = label.style_label_down, color = color.maroon, textcolor = color.white, size = size.tiny)
+    obs.unshift(OB.new(b, l, false))
+    swingLow := na
+while obs.size() > obCount
+    o = obs.pop()
+    o.bx.delete()
+    o.lb.delete()

@@ -1,0 +1,1324 @@
+/* ========================================
+   Indicator trigger
+   ======================================== */
+
+.zt-button.indicator-trigger {
+  --indicator-trigger-height: 28px;
+  --indicator-trigger-font-size: 11px;
+  --indicator-trigger-icon-size: 14px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: none;
+  gap: 5px;
+
+  box-sizing: border-box;
+
+  width: auto;
+  min-width: 0;
+
+  height: var(--indicator-trigger-height);
+  min-height: var(--indicator-trigger-height);
+
+  margin: 0;
+  padding: 0 7px;
+
+  border: 0;
+  border-radius: 5px;
+
+  background: transparent;
+  color: var(--muted);
+
+  font-size: var(--indicator-trigger-font-size) !important;
+  font-weight: 400;
+
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: nowrap;
+
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+/* Hover */
+
+.zt-button.indicator-trigger:hover {
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
+
+  color: var(--foreground);
+}
+
+/* Open state */
+
+.zt-button.indicator-trigger[aria-expanded='true'],
+.zt-button.indicator-trigger[data-state='open'] {
+  background: color-mix(in srgb, var(--foreground) 9%, transparent);
+
+  color: var(--foreground);
+}
+
+/* Active indicator state */
+
+.zt-button.indicator-trigger--active {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+
+  color: var(--accent);
+}
+
+.zt-button.indicator-trigger--active:hover,
+.zt-button.indicator-trigger--active[aria-expanded='true'],
+.zt-button.indicator-trigger--active[data-state='open'] {
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+
+  color: var(--accent);
+}
+
+/* Focus */
+
+.zt-button.indicator-trigger:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+
+/* ========================================
+   Trigger icon
+   ======================================== */
+
+.indicator-trigger__icon {
+  display: inline-grid;
+  place-items: center;
+
+  flex: none;
+
+  width: var(--indicator-trigger-icon-size);
+  height: var(--indicator-trigger-icon-size);
+
+  color: inherit;
+}
+
+.indicator-trigger__icon > svg {
+  display: block;
+
+  flex: none;
+
+  width: 100% !important;
+  height: 100% !important;
+
+  stroke-width: 1.7;
+
+  color: inherit;
+}
+
+/* ========================================
+   Trigger label
+   ======================================== */
+
+.indicator-trigger .indicator-trigger__label {
+  display: block;
+
+  min-width: 0;
+
+  margin: 0;
+  padding: 0;
+
+  color: inherit;
+
+  font-size: var(--indicator-trigger-font-size) !important;
+  font-weight: 400;
+
+  line-height: 1.4;
+}
+
+/* ========================================
+   Hide trigger chevron
+
+   Fallback nếu TSX vẫn còn ChevronDown.
+   ======================================== */
+
+.indicator-trigger .indicator-trigger__chevron {
+  display: none !important;
+}
+
+/* ========================================
+   Indicator count
+   ======================================== */
+
+.indicator-trigger .indicator-trigger__count {
+  display: inline-grid;
+  place-items: center;
+
+  flex: none;
+
+  box-sizing: border-box;
+
+  width: auto;
+  min-width: 14px;
+
+  height: 14px;
+  min-height: 14px;
+
+  margin: 0 0 0 1px;
+  padding: 0 3px;
+
+  border: 0;
+  border-radius: 999px;
+
+  background: var(--accent);
+  color: var(--accent-foreground, #ffffff);
+
+  font-size: 9px !important;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+
+  line-height: 1;
+}
+
+/* ========================================
+   Compact pane trigger
+   ======================================== */
+
+.zt-button.indicator-trigger--compact {
+  --indicator-trigger-height: 24px;
+  --indicator-trigger-icon-size: 13px;
+
+  width: var(--indicator-trigger-height);
+  min-width: var(--indicator-trigger-height);
+
+  height: var(--indicator-trigger-height);
+  min-height: var(--indicator-trigger-height);
+
+  gap: 0;
+  padding: 0;
+}
+
+.indicator-trigger--compact > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.indicator-trigger--compact svg {
+  display: block;
+
+  flex: none;
+
+  width: var(--indicator-trigger-icon-size) !important;
+  height: var(--indicator-trigger-icon-size) !important;
+
+  stroke-width: 1.7;
+}
+
+/* ========================================
+   Indicator manager popover
+   ======================================== */
+
+.popover.indicator-manager {
+  --indicator-menu-width: 320px;
+
+  --indicator-font-size: 11px;
+  --indicator-meta-size: 10px;
+  --indicator-title-size: 12px;
+
+  --indicator-menu-padding: 7px;
+  --indicator-menu-gap: 5px;
+
+  --indicator-input-height: 26px;
+
+  --indicator-row-height: 26px;
+  --indicator-instance-height: 28px;
+
+  --indicator-icon-size: 13px;
+  --indicator-action-size: 24px;
+
+  --indicator-switch-width: 36px;
+  --indicator-switch-gap: 8px;
+
+  --indicator-row-gap: 2px;
+  --indicator-radius: 4px;
+  --indicator-separator-size: 0.5px;
+
+  --indicator-hover-bg: color-mix(in srgb, var(--foreground) 5%, transparent);
+
+  box-sizing: border-box;
+
+  width: min(var(--indicator-menu-width), calc(100dvw - 24px));
+
+  max-width: calc(100dvw - 24px);
+  max-height: calc(100dvh - 24px);
+
+  min-width: 0;
+  min-height: 0;
+
+  border-radius: 7px;
+
+  font-size: var(--indicator-font-size);
+  line-height: 1.4;
+}
+
+/* ========================================
+   Popover content
+   ======================================== */
+
+.indicator-manager .indicator-manager__content {
+  display: flex;
+  flex-direction: column;
+
+  gap: 0;
+
+  min-width: 0;
+  min-height: 0;
+
+  padding: var(--indicator-menu-padding) !important;
+}
+
+/* ========================================
+   Manager body
+   ======================================== */
+
+.indicator-manager__body {
+  display: flex;
+  flex-direction: column;
+
+  gap: var(--indicator-menu-gap);
+
+  box-sizing: border-box;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+
+  margin: 0;
+  padding: 0;
+}
+
+/* ========================================
+   Header
+   ======================================== */
+
+.indicator-manager__header {
+  display: flex;
+  align-items: center;
+
+  flex: none;
+
+  min-width: 0;
+
+  padding: 2px 4px 3px;
+}
+
+.indicator-manager .indicator-manager__header > span {
+  color: var(--foreground);
+
+  font-size: var(--indicator-title-size) !important;
+  font-weight: 500;
+
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+
+/* ========================================
+   Search input
+   ======================================== */
+
+.indicator-manager__search {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+
+  flex: none;
+
+  width: 100%;
+  min-width: 0;
+}
+
+/* Search icon */
+
+.indicator-manager__search-icon {
+  position: absolute;
+
+  top: 50%;
+  left: 9px;
+  z-index: 1;
+
+  width: 13px;
+  height: 13px;
+
+  color: var(--muted);
+
+  stroke-width: 1.7;
+
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* Input wrapper */
+
+.indicator-manager__search-field {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Shared Input */
+
+.indicator-manager .indicator-manager__search-field .input {
+  box-sizing: border-box;
+
+  width: 100%;
+  min-width: 0;
+
+  height: var(--indicator-input-height);
+  min-height: var(--indicator-input-height);
+
+  margin: 0;
+  padding: 0 28px 0 26px;
+
+  border: 0.5px solid var(--border);
+  border-radius: var(--indicator-radius);
+
+  background: color-mix(in srgb, var(--foreground) 3%, transparent);
+
+  color: var(--foreground);
+
+  font-family: inherit;
+  font-size: var(--indicator-font-size) !important;
+  font-weight: 400;
+
+  line-height: 1.4;
+  letter-spacing: 0;
+
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease;
+}
+
+/* Placeholder */
+
+.indicator-manager .indicator-manager__search-field .input::placeholder {
+  color: var(--muted);
+
+  font-size: inherit;
+  font-weight: 400;
+
+  opacity: 1;
+}
+
+/* Input hover */
+
+.indicator-manager .indicator-manager__search-field .input:hover {
+  border-color: color-mix(in srgb, var(--foreground) 20%, var(--border));
+}
+
+/* Input focus */
+
+.indicator-manager .indicator-manager__search-field .input:focus {
+  border-color: var(--accent);
+
+  outline: none;
+  box-shadow: none;
+}
+
+/* ========================================
+   Clear search button
+   ======================================== */
+
+.indicator-manager .indicator-manager__clear {
+  position: absolute;
+
+  top: 50%;
+  right: 4px;
+  z-index: 1;
+
+  display: grid;
+  place-items: center;
+
+  box-sizing: border-box;
+
+  width: 24px;
+  min-width: 24px;
+
+  height: 24px;
+  min-height: 24px;
+
+  margin: 0;
+  padding: 0;
+
+  border: 0;
+  border-radius: 4px;
+
+  background: transparent;
+  color: var(--muted);
+
+  transform: translateY(-50%);
+
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.indicator-manager .indicator-manager__clear:hover {
+  background: var(--indicator-hover-bg);
+  color: var(--foreground);
+}
+
+.indicator-manager__clear > svg {
+  display: block;
+
+  width: 12px;
+  height: 12px;
+
+  stroke-width: 1.7;
+}
+
+/* ========================================
+   Section heading
+   ======================================== */
+
+.indicator-manager__section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  flex: none;
+  gap: 8px;
+
+  box-sizing: border-box;
+
+  width: 100%;
+  min-width: 0;
+
+  padding: 1px 5px;
+
+  color: var(--muted);
+
+  font-size: var(--indicator-meta-size);
+  font-weight: 400;
+
+  line-height: 1.4;
+  letter-spacing: 0;
+
+  text-transform: none;
+}
+
+.indicator-manager .indicator-manager__section-heading > span {
+  font-size: var(--indicator-meta-size) !important;
+  font-weight: 400;
+}
+
+/* Section count */
+
+.indicator-manager .indicator-manager__section-count {
+  flex: none;
+
+  width: auto;
+  min-width: 0;
+
+  margin: 0;
+  padding: 0;
+
+  border: 0;
+
+  background: transparent;
+
+  font-variant-numeric: tabular-nums;
+}
+
+/* ========================================
+   Shared ScrollArea
+
+   Auto padding được xử lý bởi
+   shared ScrollArea.
+   ======================================== */
+
+.indicator-manager__catalog-scroll,
+.indicator-manager__instances-scroll {
+  box-sizing: border-box;
+
+  flex: 0 1 auto;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+
+  margin: 0;
+  padding: 0;
+}
+
+.indicator-manager__catalog-scroll {
+  max-height: min(224px, 32dvh);
+}
+
+.indicator-manager__instances-scroll {
+  max-height: min(180px, 26dvh);
+}
+
+/* ========================================
+   Indicator lists
+   ======================================== */
+
+.indicator-manager__catalog,
+.indicator-manager__instances {
+  display: flex;
+  flex-direction: column;
+
+  gap: var(--indicator-row-gap);
+
+  box-sizing: border-box;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 0;
+  padding: 0;
+}
+
+/* ========================================
+   Catalog row
+   ======================================== */
+
+.indicator-manager__catalog-row {
+  display: flex;
+  align-items: center;
+
+  flex: none;
+  gap: 1px;
+
+  box-sizing: border-box;
+
+  width: 100%;
+  min-width: 0;
+
+  min-height: var(--indicator-row-height);
+
+  padding: 0 2px 0 0;
+
+  border: 0;
+  border-radius: var(--indicator-radius);
+
+  background: transparent;
+
+  transition: background-color 120ms ease;
+}
+
+.indicator-manager__catalog-row:hover,
+.indicator-manager__catalog-row:focus-within {
+  background: var(--indicator-hover-bg);
+}
+
+/* ========================================
+   Add indicator button
+   ======================================== */
+
+.indicator-manager .indicator-manager__add {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+
+  flex: 1 1 0;
+  gap: 7px;
+
+  box-sizing: border-box;
+
+  width: auto;
+  min-width: 0;
+
+  height: var(--indicator-row-height);
+  min-height: var(--indicator-row-height);
+
+  margin: 0;
+  padding: 0 6px;
+
+  border: 0;
+  border-radius: var(--indicator-radius);
+
+  background: transparent;
+  color: var(--foreground);
+
+  font-size: var(--indicator-font-size) !important;
+  font-weight: 400;
+
+  line-height: 1.4;
+  letter-spacing: 0;
+
+  text-align: left;
+}
+
+.indicator-manager .indicator-manager__add:hover {
+  background: transparent;
+}
+
+.indicator-manager .indicator-manager__add:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+
+/* ========================================
+   Plus icon
+   ======================================== */
+
+.indicator-manager .indicator-manager__add-icon {
+  display: block;
+
+  flex: none;
+
+  width: var(--indicator-icon-size);
+  height: var(--indicator-icon-size);
+
+  color: var(--muted);
+
+  stroke-width: 1.7;
+
+  transition: color 120ms ease;
+}
+
+.indicator-manager
+  .indicator-manager__add:not(:disabled):not([data-disabled]):not(
+    [aria-disabled='true']
+  ):hover
+  .indicator-manager__add-icon {
+  color: var(--accent);
+}
+
+/* ========================================
+   Catalog name
+   ======================================== */
+
+.indicator-manager .indicator-manager__catalog-name {
+  display: block;
+
+  flex: 1 1 0;
+
+  min-width: 0;
+
+  color: inherit;
+
+  font-size: var(--indicator-font-size) !important;
+  font-weight: 400;
+
+  line-height: 1.4;
+  letter-spacing: 0;
+
+  text-align: left;
+
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ========================================
+   Catalog instance count
+   ======================================== */
+
+.indicator-manager .indicator-manager__catalog-count {
+  flex: none;
+
+  margin-inline-start: auto;
+  padding-inline: 2px;
+
+  color: var(--muted);
+
+  font-size: var(--indicator-meta-size) !important;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+
+  line-height: 1.4;
+}
+
+/* ========================================
+   Item separator
+   ======================================== */
+
+.indicator-manager__item-separator {
+  display: block;
+
+  flex: 0 0 var(--indicator-separator-size);
+
+  width: var(--indicator-separator-size);
+  height: 14px;
+
+  margin-inline: 1px;
+
+  background: var(--border);
+
+  opacity: 0.7;
+
+  pointer-events: none;
+}
+
+/* ========================================
+   Icon action buttons
+   ======================================== */
+
+.indicator-manager .indicator-manager__action {
+  display: grid;
+  place-items: center;
+
+  flex: none;
+
+  box-sizing: border-box;
+
+  width: var(--indicator-action-size);
+  min-width: var(--indicator-action-size);
+
+  height: var(--indicator-action-size);
+  min-height: var(--indicator-action-size);
+
+  margin: 0;
+  padding: 0;
+
+  border: 0;
+  border-radius: 4px;
+
+  background: transparent;
+  color: var(--muted);
+
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.indicator-manager .indicator-manager__action > svg {
+  display: block;
+
+  flex: none;
+
+  width: var(--indicator-icon-size);
+  height: var(--indicator-icon-size);
+
+  color: inherit;
+
+  stroke-width: 1.7;
+
+  pointer-events: none;
+}
+
+/* Settings hover */
+
+.indicator-manager
+  .indicator-manager__action:not(:disabled):not([data-disabled]):not(
+    [aria-disabled='true']
+  ):hover {
+  background: color-mix(in srgb, var(--foreground) 7%, transparent);
+
+  color: var(--foreground);
+}
+
+/* ========================================
+   Remove indicator
+   ======================================== */
+
+.indicator-manager
+  .indicator-manager__action.indicator-manager__remove:not(:disabled):not(
+    [data-disabled]
+  ):not([aria-disabled='true']):hover {
+  background: color-mix(in srgb, var(--danger, #ef4444) 10%, transparent);
+
+  color: var(--danger, #ef4444);
+}
+
+/* ========================================
+   Main section separator
+   ======================================== */
+
+.indicator-manager__separator {
+  flex: none;
+
+  width: auto;
+  height: var(--indicator-separator-size);
+
+  margin: 2px 3px;
+
+  overflow: hidden;
+
+  background: var(--border);
+
+  pointer-events: none;
+}
+
+.indicator-manager__separator > * {
+  display: block;
+
+  width: 100%;
+  height: var(--indicator-separator-size);
+  min-height: 0;
+
+  margin: 0;
+  padding: 0;
+
+  border: 0;
+
+  background: transparent;
+}
+
+/* ========================================
+   Active indicator instance
+
+   Hai cột cố định:
+   - Switch + tên indicator
+   - Settings + Delete
+   ======================================== */
+
+.indicator-manager .indicator-manager__instance {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1fr)
+    auto;
+
+  align-items: center;
+  justify-items: stretch;
+
+  flex: none;
+  gap: 6px;
+
+  box-sizing: border-box;
+
+  width: 100%;
+  min-width: 0;
+  min-height: var(--indicator-instance-height);
+
+  margin: 0;
+  padding: 1px 3px 1px 6px;
+
+  border: 0;
+  border-radius: var(--indicator-radius);
+
+  background: transparent;
+
+  transition: background-color 120ms ease;
+}
+
+.indicator-manager .indicator-manager__instance:hover,
+.indicator-manager .indicator-manager__instance:focus-within {
+  background: var(--indicator-hover-bg);
+}
+
+/* ========================================
+   Instance information
+
+   Switch luôn có một cột riêng.
+   Tên indicator chiếm phần còn lại.
+   ======================================== */
+
+.indicator-manager .indicator-manager__instance-info {
+  display: grid;
+
+  grid-template-columns:
+    var(--indicator-switch-width)
+    minmax(0, 1fr);
+
+  align-items: center;
+  justify-items: stretch;
+
+  gap: var(--indicator-switch-gap);
+
+  box-sizing: border-box;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 0;
+  padding: 0;
+}
+
+/* ========================================
+   Switch container
+   ======================================== */
+
+.indicator-manager .indicator-manager__visibility-control {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+
+  justify-self: start;
+
+  flex: none;
+
+  width: var(--indicator-switch-width);
+  min-width: var(--indicator-switch-width);
+
+  margin: 0;
+  padding: 0;
+}
+
+.indicator-manager .indicator-manager__visibility-control > * {
+  flex: none;
+
+  width: auto;
+  min-width: 0;
+
+  margin: 0;
+  padding: 0;
+}
+
+/* ========================================
+   Shared Switch
+
+   Reset căn giữa mặc định.
+   Không thay đổi track/thumb.
+   ======================================== */
+
+.indicator-manager .indicator-manager__visibility {
+  position: relative;
+
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+
+  flex: none;
+
+  gap: 0 !important;
+
+  width: auto !important;
+  min-width: 0 !important;
+
+  margin: 0 !important;
+  padding: 0 !important;
+
+  text-align: left;
+}
+
+/* Switch track */
+
+.indicator-manager .indicator-manager__visibility .switch__control {
+  flex: none;
+
+  margin: 0 !important;
+}
+
+/* ========================================
+   Hide original Switch label
+
+   Ẩn label cũ vì đã render tên
+   indicator ở một span riêng.
+   Vẫn giữ accessible name.
+   ======================================== */
+
+/* Giữ nguyên container của Switch */
+
+.indicator-manager .indicator-manager__visibility .switch__content {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+
+  flex: none;
+  gap: 0 !important;
+
+  width: auto !important;
+  height: auto !important;
+  min-width: 0;
+  min-height: 0;
+
+  margin: 0 !important;
+  padding: 0 !important;
+
+  position: relative !important;
+
+  overflow: visible !important;
+
+  clip: auto !important;
+  clip-path: none !important;
+}
+
+/* Chỉ ẩn label chữ, không ẩn container */
+
+.indicator-manager .indicator-manager__visibility .switch__label,
+.indicator-manager .indicator-manager__visibility .label {
+  position: absolute !important;
+
+  width: 1px !important;
+  height: 1px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+
+  margin: -1px !important;
+  padding: 0 !important;
+
+  overflow: hidden !important;
+
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ========================================
+   Indicator name
+
+   Tất cả tên bắt đầu tại cùng một vị trí.
+   ======================================== */
+
+.indicator-manager .indicator-manager__instance-name {
+  display: block;
+
+  justify-self: stretch;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 0;
+  padding: 0;
+
+  color: var(--foreground);
+
+  font-size: var(--indicator-font-size) !important;
+  font-weight: 400;
+
+  line-height: 1.4;
+  letter-spacing: 0;
+
+  text-align: left;
+
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+
+  transition: color 120ms ease;
+}
+
+/* Indicator đang tắt */
+
+.indicator-manager
+  .indicator-manager__instance[data-enabled='false']
+  .indicator-manager__instance-name {
+  color: var(--muted);
+}
+
+/* Indicator đang bật */
+
+.indicator-manager
+  .indicator-manager__instance[data-enabled='true']
+  .indicator-manager__instance-name {
+  color: var(--foreground);
+}
+
+/* ========================================
+   Instance actions
+
+   Settings và Delete luôn thẳng hàng.
+   ======================================== */
+
+.indicator-manager .indicator-manager__instance-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+
+  justify-self: end;
+
+  flex: none;
+  gap: 1px;
+
+  width: auto;
+  min-width: 0;
+
+  margin: 0;
+  padding: 0;
+}
+
+.indicator-manager .indicator-manager__instance-actions .indicator-manager__action {
+  flex: none;
+}
+
+/* ========================================
+   Unavailable indicator
+   ======================================== */
+
+.indicator-manager .indicator-manager__unavailable {
+  grid-column: 1 / -1;
+
+  min-width: 0;
+
+  margin: 0;
+
+  padding: 2px 4px 3px calc(var(--indicator-switch-width) + var(--indicator-switch-gap));
+
+  color: var(--muted);
+
+  font-size: var(--indicator-meta-size) !important;
+  font-weight: 400;
+
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+}
+
+/* ========================================
+   Empty state
+   ======================================== */
+
+.indicator-manager__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 6px;
+
+  box-sizing: border-box;
+
+  min-height: 88px;
+
+  padding: 8px;
+
+  color: var(--muted);
+
+  text-align: center;
+}
+
+.indicator-manager__empty > svg {
+  opacity: 0.6;
+}
+
+.indicator-manager .indicator-manager__empty > span {
+  font-size: var(--indicator-font-size) !important;
+  font-weight: 400;
+
+  line-height: 1.4;
+}
+
+/* ========================================
+   Focus states
+   ======================================== */
+
+.indicator-manager .indicator-manager__action:focus-visible,
+.indicator-manager .indicator-manager__clear:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+
+/* ========================================
+   Disabled states
+   ======================================== */
+
+.indicator-manager .indicator-manager__add:disabled,
+.indicator-manager .indicator-manager__add[data-disabled],
+.indicator-manager .indicator-manager__add[aria-disabled='true'],
+.indicator-manager .indicator-manager__action:disabled,
+.indicator-manager .indicator-manager__action[data-disabled],
+.indicator-manager .indicator-manager__action[aria-disabled='true'] {
+  opacity: 0.4;
+
+  cursor: not-allowed;
+
+  background: transparent;
+}
+
+/* ========================================
+   Responsive
+   ======================================== */
+
+@media (max-width: 768px) {
+  .zt-button.indicator-trigger {
+    --indicator-trigger-height: 26px;
+    --indicator-trigger-font-size: 10px;
+    --indicator-trigger-icon-size: 13px;
+
+    gap: 5px;
+
+    padding-inline: 5px;
+  }
+
+  .zt-button.indicator-trigger--compact {
+    --indicator-trigger-height: 24px;
+
+    gap: 0;
+    padding: 0;
+  }
+
+  .popover.indicator-manager {
+    --indicator-menu-width: 300px;
+    --indicator-menu-padding: 6px;
+    --indicator-menu-gap: 6px;
+
+    --indicator-switch-gap: 6px;
+
+    width: min(var(--indicator-menu-width), calc(100dvw - 16px));
+
+    max-width: calc(100dvw - 16px);
+  }
+}
+
+@media (max-width: 420px) {
+  .popover.indicator-manager {
+    --indicator-menu-width: 284px;
+
+    --indicator-action-size: 23px;
+    --indicator-switch-gap: 6px;
+  }
+
+  .indicator-manager__catalog-scroll {
+    max-height: min(210px, 28dvh);
+  }
+
+  .indicator-manager__instances-scroll {
+    max-height: min(180px, 22dvh);
+  }
+}
+
+/* ========================================
+   Reduced motion
+   ======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .zt-button.indicator-trigger,
+  .indicator-manager__search-field .input,
+  .indicator-manager__clear,
+  .indicator-manager__catalog-row,
+  .indicator-manager__add-icon,
+  .indicator-manager__instance,
+  .indicator-manager__instance-name,
+  .indicator-manager__action {
+    transition: none;
+  }
+}
+
+/* Header action: do not inherit the shared button size. */
+.indicator-manager .indicator-manager__header {
+  justify-content: space-between;
+  gap: 6px;
+}
+/* Header actions (MT5 import, Pine) group on the right. */
+.indicator-manager .indicator-manager__header > span:first-child {
+  margin-right: auto;
+}
+.indicator-manager .indicator-manager__pine {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 24px;
+  min-height: 24px;
+  min-width: 0;
+  padding: 0 6px;
+  border: 0.5px solid var(--border);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 400;
+  box-shadow: none;
+}
+.indicator-manager .indicator-manager__pine svg {
+  width: 13px;
+  height: 13px;
+  stroke-width: 1.7;
+}
+.indicator-manager .indicator-manager__pine:hover {
+  color: var(--foreground);
+  background: var(--indicator-hover-bg);
+}
+.indicator-manager .indicator-manager__pine:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+.indicator-manager .indicator-manager__clear {
+  width: 22px;
+  min-width: 22px;
+  height: 22px;
+  min-height: 22px;
+  right: 2px;
+}

@@ -1,0 +1,24 @@
+@layer components {
+  /* Inline trigger for text and labels: keeps the flow and lets children truncate. */
+  .zt-tooltip-inline {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    max-width: 100%;
+    vertical-align: middle;
+    cursor: inherit;
+    outline: none;
+  }
+
+  .zt-tooltip-inline > * {
+    min-width: 0;
+  }
+
+  /* Block trigger for whole rows (setting fields); the row keeps its own layout. */
+  .zt-tooltip-block {
+    display: block;
+    min-width: 0;
+    cursor: inherit;
+    outline: none;
+  }
+}

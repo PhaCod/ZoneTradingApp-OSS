@@ -1,0 +1,19 @@
+//@version=6
+indicator("MTF RSI Dashboard", overlay=true)
+tfs = array.from("15", "60", "240", "D")
+rsiLen = input.int(14, "RSI Length")
+var table dash = table.new(position.top_right, 2, 5, bgcolor=color.new(color.black, 80), border_width=1)
+// Pine v6 allows request.security calls inside loops (dynamic requests).
+for [i, tf] in tfs
+    r = request.security(syminfo.tickerid, tf, ta.rsi(close, rsiLen))
+    if barstate.islast
+        table.cell(dash, 0, i + 1, tf, text_color=color.white)
+        table.cell(dash, 1, i + 1, na(r) ? "-" : str.tostring(r, "#.0"), text_color=r > 50 ? color.lime : color.red)
+h1 = request.security(syminfo.tickerid, "60", close)
+h1Loop = request.security(syminfo.tickerid, tfs.get(1), close)
+if bar_index > 100 and h1Loop != h1
+    runtime.error("dynamic request differs from the literal one")
+if barstate.islast
+    table.cell(dash, 0, 0, "TF", text_color=color.gray)
+    table.cell(dash, 1, 0, "RSI", text_color=color.gray)
+plot(h1, "H1 close", color.aqua)

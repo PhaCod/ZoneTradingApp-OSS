@@ -1,0 +1,662 @@
+@layer components {
+  /* ========================================
+     Workspace menu & design tokens
+     ======================================== */
+
+  .workspace-menu {
+    --workspace-font-size: 11px;
+    --workspace-search-font-size: 11px;
+    --workspace-section-font-size: 10px;
+    --workspace-tab-name-size: 10px;
+    --workspace-tab-meta-size: 9px;
+    --workspace-action-font-size: var(--workspace-font-size);
+
+    --workspace-icon-size: 15px;
+    --workspace-tab-height: 40px;
+    --workspace-action-height: 36px;
+
+    width: min(312px, calc(100vw - 24px));
+
+    font-size: var(--workspace-font-size);
+    line-height: 1.4;
+  }
+
+  .workspace-menu-content {
+    padding: 8px 8px 6px;
+  }
+
+  /* ========================================
+     Search
+     ======================================== */
+
+  .workspace-menu-search {
+    position: relative;
+    margin-bottom: 10px;
+  }
+
+  .workspace-menu-search > svg {
+    position: absolute;
+    top: 50%;
+    left: 10px;
+    z-index: 1;
+
+    color: var(--muted);
+    pointer-events: none;
+
+    transform: translateY(-50%);
+  }
+
+  .workspace-menu .workspace-menu-search .input {
+    height: 32px;
+    min-height: 32px;
+
+    padding-left: 30px;
+    border-radius: 6px;
+
+    background: color-mix(in srgb, var(--foreground) 3%, transparent);
+
+    font-size: var(--workspace-search-font-size) !important;
+    font-weight: 400;
+  }
+
+  .workspace-menu .workspace-menu-search .input::placeholder {
+    font-size: inherit;
+    font-weight: 400;
+  }
+
+  /* ========================================
+     Section label - Open tabs
+     ======================================== */
+
+  .workspace-menu .workspace-menu-section-label {
+    margin: 0 6px 5px;
+
+    font-size: var(--workspace-section-font-size) !important;
+    font-weight: 500;
+
+    letter-spacing: 0;
+    line-height: 1.4;
+
+    text-transform: none !important;
+
+    color: var(--muted);
+  }
+
+  /* ========================================
+     Open tabs
+     ======================================== */
+
+  .workspace-menu-tabs {
+    display: grid;
+    gap: 4px;
+
+    max-height: 220px;
+    margin-bottom: 8px;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    scrollbar-width: thin;
+  }
+
+  .workspace-menu .workspace-menu-tab {
+    --tab-indicator-width: 2px;
+    --tab-indicator-height: 16px;
+    --tab-indicator-offset: 8px;
+
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+
+    gap: 8px;
+
+    box-sizing: border-box;
+
+    width: 100%;
+    min-width: 0;
+
+    height: auto;
+    min-height: var(--workspace-tab-height);
+
+    padding: 6px 18px 6px 9px;
+
+    border: 0;
+    border-radius: 5px;
+
+    background: transparent;
+    color: var(--foreground);
+
+    font-size: var(--workspace-tab-name-size) !important;
+    font-weight: 400;
+
+    text-align: left;
+
+    transition: background-color 120ms ease;
+  }
+
+  /* Hover */
+
+  .workspace-menu .workspace-menu-tab:hover {
+    background: color-mix(in srgb, var(--foreground) 4%, transparent);
+  }
+
+  /* Active workspace */
+
+  .workspace-menu .workspace-menu-tab[aria-pressed='true'] {
+    background: color-mix(in srgb, var(--foreground) 6%, transparent);
+  }
+
+  .workspace-menu .workspace-menu-tab[aria-pressed='true']:hover {
+    background: color-mix(in srgb, var(--foreground) 8%, transparent);
+  }
+
+  /* ========================================
+     Active indicator - Right side
+     ======================================== */
+
+  .workspace-menu .workspace-menu-tab::before {
+    content: '';
+
+    position: absolute;
+
+    top: 50%;
+    right: var(--tab-indicator-offset);
+
+    width: var(--tab-indicator-width);
+    height: var(--tab-indicator-height);
+
+    border-radius: 999px;
+    background: var(--accent);
+
+    opacity: 0;
+
+    transform: translateY(-50%);
+    pointer-events: none;
+
+    transition: opacity 120ms ease;
+  }
+
+  .workspace-menu .workspace-menu-tab[aria-pressed='true']::before {
+    opacity: 1;
+  }
+
+  /* Keyboard focus */
+
+  .workspace-menu .workspace-menu-tab:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: -1px;
+  }
+
+  /* ========================================
+     Tab icon
+     ======================================== */
+
+  .workspace-menu .workspace-menu-tab-icon {
+    display: grid;
+    place-items: center;
+
+    flex: 0 0 18px;
+
+    width: 18px;
+    height: 18px;
+
+    border: 0;
+
+    background: transparent;
+    color: var(--muted);
+  }
+
+  .workspace-menu .workspace-menu-tab-icon > svg {
+    flex: none;
+
+    width: 13px;
+    height: 13px;
+
+    color: var(--muted);
+  }
+
+  /* Không đổi màu icon khi active */
+
+  .workspace-menu .workspace-menu-tab[aria-pressed='true'] .workspace-menu-tab-icon,
+  .workspace-menu
+    .workspace-menu-tab[aria-pressed='true']
+    .workspace-menu-tab-icon
+    > svg {
+    color: var(--muted);
+  }
+
+  /* ========================================
+     Tab information
+     ======================================== */
+
+  .workspace-menu .workspace-menu-tab .workspace-menu-tab-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+
+    flex: 1;
+    min-width: 0;
+
+    gap: 3px;
+
+    font-size: var(--workspace-tab-name-size) !important;
+    line-height: 1;
+  }
+
+  .workspace-menu .workspace-menu-tab .workspace-menu-tab-text > * {
+    display: block;
+
+    width: 100%;
+    min-width: 0;
+
+    margin: 0;
+    padding: 0;
+
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  /* Workspace name */
+
+  .workspace-menu .workspace-menu-tab .workspace-menu-tab-text > strong {
+    font-size: var(--workspace-tab-name-size) !important;
+    font-weight: 500;
+    line-height: 12px;
+
+    letter-spacing: 0;
+
+    color: var(--foreground);
+  }
+
+  /* Symbol and timeframe */
+
+  .workspace-menu .workspace-menu-tab .workspace-menu-tab-text > span {
+    font-size: var(--workspace-tab-meta-size) !important;
+    font-weight: 400;
+    line-height: 11px;
+
+    letter-spacing: 0;
+
+    color: var(--muted);
+  }
+
+  /* Dot giữa symbol và timeframe */
+
+  .workspace-menu .workspace-menu-tab-text .workspace-menu-tab-dot {
+    display: inline-block;
+
+    margin-inline: 3px;
+
+    font-size: inherit !important;
+    line-height: inherit;
+
+    opacity: 0.7;
+  }
+
+  /* ========================================
+     Main actions
+     ======================================== */
+
+  .workspace-menu-actions {
+    display: grid;
+    gap: 4px;
+  }
+
+  .workspace-menu .workspace-menu-action {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+
+    gap: 10px;
+
+    box-sizing: border-box;
+
+    width: 100%;
+    min-width: 0;
+
+    height: var(--workspace-action-height);
+    min-height: var(--workspace-action-height);
+
+    padding: 0 12px;
+
+    border-radius: 0;
+
+    background: transparent;
+    color: var(--foreground);
+
+    font-size: var(--workspace-action-font-size) !important;
+    font-weight: 400;
+    line-height: 1.4;
+
+    letter-spacing: 0;
+
+    transition: background-color 120ms ease;
+  }
+
+  /* Đồng bộ font chữ của tất cả action */
+
+  .workspace-menu .workspace-menu-action .workspace-menu-action-label,
+  .workspace-menu .workspace-menu-action > span {
+    min-width: 0;
+
+    font-size: var(--workspace-action-font-size) !important;
+    font-weight: 400;
+    line-height: 1.4;
+
+    letter-spacing: 0;
+
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  /* Đồng bộ kích thước icon */
+
+  .workspace-menu .workspace-menu-action > svg {
+    flex: none;
+
+    width: var(--workspace-icon-size);
+    height: var(--workspace-icon-size);
+
+    color: var(--muted);
+
+    stroke-width: 1.7;
+  }
+
+  /* Hover */
+
+  .workspace-menu .workspace-menu-action:hover {
+    background: color-mix(in srgb, var(--foreground) 5%, transparent);
+  }
+
+  .workspace-menu .workspace-menu-action:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: -1px;
+  }
+
+  /* ========================================
+     Bottom actions - Grid 2x2
+     ======================================== */
+
+  .workspace-menu-action-grid {
+    --separator-center-gap: 2px;
+    --separator-edge-gap: 2px;
+    --separator-size: 0.5px;
+    --separator-color: var(--border);
+    --button-separator-gap: 1px;
+
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(var(--workspace-action-height), auto));
+
+    gap: calc(var(--separator-size) + var(--button-separator-gap) * 2);
+
+    padding-top: 6px;
+    padding-bottom: 2px;
+  }
+
+  .workspace-menu-action-cell {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+
+    min-width: 0;
+  }
+
+  .workspace-menu .workspace-menu-action-grid .workspace-menu-action {
+    width: 100%;
+    min-width: 0;
+
+    height: var(--workspace-action-height);
+    min-height: var(--workspace-action-height);
+
+    gap: 8px;
+    padding-inline: 10px;
+
+    font-size: var(--workspace-action-font-size) !important;
+
+    border-radius: 4px;
+  }
+
+  .workspace-menu .workspace-menu-action-grid .workspace-menu-action > span {
+    min-width: 0;
+
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  /* ========================================
+     Separator base
+     ======================================== */
+
+  .workspace-menu-action-cell::before,
+  .workspace-menu-action-cell::after {
+    position: absolute;
+    z-index: 1;
+
+    background: var(--separator-color);
+    pointer-events: none;
+  }
+
+  /* Vertical separator - Top */
+
+  .workspace-menu-action-cell:nth-child(1)::before {
+    content: '';
+
+    top: var(--separator-edge-gap);
+    bottom: var(--separator-center-gap);
+
+    left: calc(100% + var(--button-separator-gap));
+
+    width: var(--separator-size);
+  }
+
+  /* Vertical separator - Bottom */
+
+  .workspace-menu-action-cell:nth-child(3)::before {
+    content: '';
+
+    top: var(--separator-center-gap);
+    bottom: var(--separator-edge-gap);
+
+    left: calc(100% + var(--button-separator-gap));
+
+    width: var(--separator-size);
+  }
+
+  /* Horizontal separator - Left */
+
+  .workspace-menu-action-cell:nth-child(1)::after {
+    content: '';
+
+    left: var(--separator-edge-gap);
+    right: var(--separator-center-gap);
+
+    top: calc(100% + var(--button-separator-gap));
+
+    height: var(--separator-size);
+  }
+
+  /* Horizontal separator - Right */
+
+  .workspace-menu-action-cell:nth-child(2)::after {
+    content: '';
+
+    left: var(--separator-center-gap);
+    right: var(--separator-edge-gap);
+
+    top: calc(100% + var(--button-separator-gap));
+
+    height: var(--separator-size);
+  }
+
+  /* ========================================
+     Bottom action border radius
+     ======================================== */
+
+  .workspace-menu .workspace-menu-action-cell:nth-child(1) .workspace-menu-action {
+    border-radius: 4px 0 0 0;
+  }
+
+  .workspace-menu .workspace-menu-action-cell:nth-child(2) .workspace-menu-action {
+    border-radius: 0 4px 0 0;
+  }
+
+  .workspace-menu .workspace-menu-action-cell:nth-child(3) .workspace-menu-action {
+    border-radius: 0 0 0 4px;
+  }
+
+  .workspace-menu .workspace-menu-action-cell:nth-child(4) .workspace-menu-action {
+    border-radius: 0 0 4px 0;
+  }
+
+  /* ========================================
+     Notice and empty state
+     ======================================== */
+
+  .workspace-menu-notice,
+  .workspace-menu-empty {
+    margin: 8px;
+
+    font-size: var(--workspace-font-size, 11px);
+    line-height: 1.5;
+
+    color: var(--muted);
+  }
+
+  .workspace-menu-empty {
+    margin: 4px 7px;
+  }
+
+  .workspace-menu .workspace-menu-notice p {
+    margin: 0 0 6px;
+  }
+
+  /* Sync recovery: same compact 26px/6px control as the navbar menu triggers. */
+
+  .workspace-menu .workspace-menu-sync {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    box-sizing: border-box;
+
+    max-width: 100%;
+    height: 26px;
+    min-height: 26px;
+
+    padding: 0 10px;
+
+    border: var(--popup-line, 0.5px solid var(--border));
+    border-radius: 6px;
+
+    background: color-mix(in srgb, var(--foreground) 5%, transparent);
+    color: var(--foreground);
+
+    font-size: var(--workspace-font-size) !important;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  /* Beats HeroUI's .button svg sizing so the icon matches the 13px menu icons. */
+
+  .workspace-menu .button.workspace-menu-sync > svg {
+    flex: none;
+
+    margin: 0;
+
+    width: 13px;
+    height: 13px;
+
+    color: var(--muted);
+  }
+
+  .workspace-menu .workspace-menu-sync > span {
+    min-width: 0;
+
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .workspace-menu .workspace-menu-sync:hover {
+    background: color-mix(in srgb, var(--foreground) 9%, transparent);
+  }
+
+  .workspace-menu .workspace-menu-sync[data-pressed='true'] {
+    background: color-mix(in srgb, var(--foreground) 12%, transparent);
+  }
+
+  .workspace-menu .workspace-menu-sync:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: -1px;
+  }
+
+  /* ========================================
+     Trigger
+     ======================================== */
+
+  .workspace-menu-trigger {
+    display: flex;
+    align-items: center;
+    /* Never shrink under the scrolling tab strip on narrow screens. */
+    flex: none;
+
+    gap: 6px;
+
+    padding: 0 8px;
+    margin-right: -2px;
+
+    height: 26px;
+    min-height: 26px;
+    min-width: 0;
+
+    border-radius: 6px;
+
+    font-size: 10px;
+  }
+
+  /* ========================================
+     Workspace list
+     ======================================== */
+
+  .workspace-list {
+    display: grid;
+    gap: 3px;
+
+    max-height: 220px;
+    margin-block: 8px;
+
+    overflow: auto;
+  }
+
+  /* ========================================
+     Responsive
+     ======================================== */
+
+  @media (max-width: 600px) {
+    .workspace-menu-trigger {
+      gap: 2px;
+      padding-inline: 3px;
+    }
+  }
+
+  /* ========================================
+     Reduced motion
+     ======================================== */
+
+  @media (prefers-reduced-motion: reduce) {
+    .workspace-menu-tab,
+    .workspace-menu-tab::before,
+    .workspace-menu-action {
+      transition: none;
+    }
+  }
+}

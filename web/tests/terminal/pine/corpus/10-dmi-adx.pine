@@ -1,0 +1,9 @@
+//@version=5
+indicator("ADX and DI", overlay=false)
+len = input.int(14, "DI Length")
+lensig = input.int(14, "ADX Smoothing", minval=1, maxval=50)
+[diplus, diminus, adx] = ta.dmi(len, lensig)
+plot(adx, color=color.red, title="ADX")
+plot(diplus, color=color.blue, title="+DI")
+plot(diminus, color=color.orange, title="-DI")
+hline(25, "Trend Threshold", color=color.gray)

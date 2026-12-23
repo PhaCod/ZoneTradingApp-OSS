@@ -1,0 +1,121 @@
+@layer components {
+  /* Flat Chart settings rows: same title, divider, label and control sizes as
+     the other tabs. The --cs-* variables come from the settings dialog. */
+  .global-design-settings {
+    display: grid;
+    min-width: 0;
+    color: var(--foreground);
+    font-size: 11px;
+  }
+
+  .global-design-settings__title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 0 0 6px;
+    border-bottom: var(--cs-line, 0.5px solid var(--border));
+    font-size: 11px;
+    font-weight: 550;
+    line-height: 1.4;
+  }
+
+  .global-design-settings__title > svg {
+    flex: none;
+    color: var(--muted);
+  }
+
+  .global-design-settings__hint {
+    margin: 0;
+    padding: 6px 0;
+    border-bottom: var(--cs-divider, 0.5px solid var(--border));
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.5;
+  }
+
+  /* Label | track | value on one row instead of the stacked HeroUI layout. */
+  .global-design-settings .global-design-settings__slider {
+    display: grid;
+    grid-template-areas: none;
+    grid-template-columns: minmax(0, 1fr) minmax(96px, 200px) 26px;
+    align-items: center;
+    gap: 10px;
+    min-height: 34px;
+    padding-block: 4px;
+    box-sizing: border-box;
+    border-bottom: var(--cs-divider, 0.5px solid var(--border));
+  }
+
+  /* The shared Slider header carries a Tailwind flex utility (utilities layer). */
+  .global-design-settings__slider > div:has(> .slider__output) {
+    display: contents !important;
+  }
+
+  .global-design-settings .global-design-settings__slider [data-slot='label'] {
+    grid-area: 1 / 1;
+    color: var(--foreground);
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.4;
+  }
+
+  .global-design-settings .global-design-settings__slider .slider__output {
+    grid-area: 1 / 3;
+    justify-self: end;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 400;
+  }
+
+  .global-design-settings .global-design-settings__slider .slider__track {
+    grid-area: 1 / 2;
+    height: 12px;
+    border-inline-width: 8px;
+  }
+
+  .global-design-settings .global-design-settings__slider .slider__thumb {
+    width: calc(1rem + 2px);
+  }
+
+  .global-design-settings .global-design-settings__slider .slider__thumb::after {
+    width: 1rem;
+    height: 8px;
+    box-shadow: none;
+  }
+
+  .global-design-settings__error {
+    margin: 6px 0 0;
+    color: var(--danger);
+    font-size: 10px;
+    line-height: 1.5;
+  }
+
+  .global-design-settings__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 5px;
+    padding-top: 8px;
+  }
+
+  .global-design-settings .global-design-settings__action {
+    height: var(--cs-control-height, 24px);
+    min-height: var(--cs-control-height, 24px);
+    padding: 0 9px;
+    border-radius: var(--cs-control-radius, 4px);
+    font-size: 11px;
+    font-weight: 500;
+    box-shadow: none;
+  }
+
+  .global-design-settings
+    .global-design-settings__action:not(.global-design-settings__action--primary) {
+    color: var(--muted);
+  }
+
+  .global-design-settings
+    .global-design-settings__action:not(.global-design-settings__action--primary):hover {
+    color: var(--foreground);
+  }
+}

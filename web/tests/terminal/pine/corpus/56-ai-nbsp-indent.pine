@@ -1,0 +1,5 @@
+//@version=6
+indicator("NBSP Indent", overlay=true)
+if ta.crossover(ta.ema(close, 9), ta.ema(close, 21))
+    label.new(bar_index, low, "Buy", style=label.style_label_up)
+plot(ta.ema(close, 9))

@@ -1,0 +1,12 @@
+//@version=5
+indicator("Alert Engine", overlay=true)
+r = ta.rsi(close, 14)
+crossOB = ta.crossover(r, 70)
+crossOS = ta.crossunder(r, 30)
+if crossOB
+    alert("RSI crossed above 70 on " + syminfo.ticker + " at " + str.tostring(close), alert.freq_once_per_bar_close)
+if crossOS
+    alert("RSI crossed below 30", alert.freq_once_per_bar)
+alertcondition(crossOB or crossOS, "RSI Extreme", "RSI extreme on {{ticker}} at {{close}}")
+plotshape(crossOB, style=shape.xcross, location=location.abovebar, color=color.red)
+plotshape(crossOS, style=shape.circle, location=location.belowbar, color=color.green)

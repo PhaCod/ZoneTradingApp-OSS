@@ -1,0 +1,21 @@
+//@version=5
+indicator("String Ops", overlay=true)
+sym = syminfo.ticker
+isGold = str.contains(sym, "XAU")
+parts = str.split("A,B,C", ",")
+upperSym = str.upper(sym)
+lowerSym = str.lower(sym)
+len = str.length(sym)
+sub = str.substring(sym, 0, 3)
+rep = str.replace_all("a-b-c", "-", "/")
+rep1 = str.replace("a-b-c", "-", "+", 0)
+pos = str.pos(sym, "USD")
+num = str.tonumber("42.5")
+starts = str.startswith(sym, "XAU")
+ends = str.endswith(sym, "USD")
+pct = str.tostring((close - open) / open * 100, format.percent)
+vol = str.tostring(volume, format.volume)
+msg = str.format("{0} | {1} | len={2} | parts={3}", upperSym, pct, len, array.size(parts))
+if barstate.islast
+    label.new(bar_index, high, msg + "\n" + sub + " " + rep + " " + rep1 + "\n" + str.tostring(num) + " " + (isGold ? "gold" : "other") + " " + str.tostring(starts and ends), style=label.style_label_lower_left, size=size.normal)
+plot(close, display=display.none)

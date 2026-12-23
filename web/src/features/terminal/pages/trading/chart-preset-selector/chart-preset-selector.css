@@ -1,0 +1,924 @@
+/* ========================================
+   Chart preset trigger
+   ======================================== */
+
+.chart-preset-trigger {
+  --preset-trigger-size: 28px;
+  --preset-trigger-icon-size: 14px;
+
+  position: relative;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: none;
+
+  box-sizing: border-box;
+
+  width: var(--preset-trigger-size);
+  min-width: var(--preset-trigger-size);
+
+  height: var(--preset-trigger-size);
+  min-height: var(--preset-trigger-size);
+
+  margin: 0;
+  padding: 0;
+
+  border: 0;
+  border-radius: 5px;
+
+  background: transparent;
+
+  color: var(--muted-foreground, var(--muted));
+
+  cursor: pointer;
+
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.chart-preset-trigger .chart-preset-trigger-icon {
+  display: block;
+
+  flex: none;
+
+  width: var(--preset-trigger-icon-size) !important;
+  height: var(--preset-trigger-icon-size) !important;
+
+  stroke-width: 1.7;
+
+  pointer-events: none;
+}
+
+/* Hover */
+
+.chart-preset-trigger:not(:disabled):hover {
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
+
+  color: var(--foreground);
+}
+
+/* Open state */
+
+.chart-preset-trigger[data-state='open'],
+.chart-preset-trigger[aria-expanded='true'] {
+  background: color-mix(in srgb, var(--foreground) 9%, transparent);
+
+  color: var(--foreground);
+}
+
+/* Active preset */
+
+.chart-preset-trigger[data-active='true'] {
+  background: color-mix(in srgb, var(--primary, var(--accent)) 10%, transparent);
+
+  color: var(--primary, var(--accent));
+}
+
+.chart-preset-trigger[data-active='true']:hover,
+.chart-preset-trigger[data-active='true'][data-state='open'] {
+  background: color-mix(in srgb, var(--primary, var(--accent)) 15%, transparent);
+
+  color: var(--primary, var(--accent));
+}
+
+/* Focus */
+
+.chart-preset-trigger:focus-visible {
+  outline: 1px solid var(--primary, var(--accent));
+  outline-offset: -1px;
+}
+
+/* Pane variant */
+
+.chart-preset-trigger[data-variant='pane'] {
+  --preset-trigger-size: 24px;
+  --preset-trigger-icon-size: 13px;
+}
+
+/* ========================================
+   Dropdown menu
+   ======================================== */
+
+.chart-preset-menu {
+  --preset-menu-font-size: 11px;
+  --preset-menu-meta-size: 10px;
+
+  --preset-menu-width: 232px;
+  --preset-menu-padding: 4px;
+
+  --preset-item-height: 28px;
+  --preset-item-radius: 4px;
+  --preset-item-gap: 7px;
+  --preset-item-padding: 7px;
+  --preset-item-icon-size: 13px;
+
+  --preset-menu-hover: color-mix(in srgb, var(--foreground) 5%, transparent);
+
+  --preset-menu-active: color-mix(
+    in srgb,
+    var(--primary, var(--accent)) 10%,
+    transparent
+  );
+
+  z-index: 170;
+
+  box-sizing: border-box;
+
+  width: min(var(--preset-menu-width), calc(100dvw - 16px));
+
+  min-width: 0 !important;
+  max-width: calc(100dvw - 16px);
+
+  padding: var(--preset-menu-padding) !important;
+
+  border: 0.5px solid var(--border);
+  border-radius: 6px;
+
+  font-size: var(--preset-menu-font-size);
+  line-height: 1.4;
+}
+
+/* ========================================
+   Menu heading
+   ======================================== */
+
+.chart-preset-menu-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 8px;
+
+  min-width: 0;
+
+  padding: 4px 7px 6px;
+
+  color: var(--muted-foreground, var(--muted));
+
+  font-size: var(--preset-menu-meta-size);
+  font-weight: 500;
+
+  line-height: 1.4;
+  letter-spacing: 0;
+
+  text-transform: none;
+}
+
+.chart-preset-menu-count {
+  flex: none;
+
+  font-variant-numeric: tabular-nums;
+
+  opacity: 0.8;
+}
+
+/* ========================================
+   Preset list
+   ======================================== */
+
+.chart-preset-menu-list {
+  display: flex;
+  flex-direction: column;
+
+  gap: 2px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 0;
+  padding: 0;
+}
+
+/* ========================================
+   Menu item
+
+   Flex thay vì grid để metadata
+   tự căn phải khi không có Check.
+   ======================================== */
+
+.chart-preset-menu .chart-preset-menu-item {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+
+  gap: var(--preset-item-gap);
+
+  box-sizing: border-box;
+
+  width: 100%;
+  min-width: 0;
+
+  height: var(--preset-item-height);
+  min-height: var(--preset-item-height);
+
+  margin: 0;
+
+  padding: 0 var(--preset-item-padding) !important;
+
+  border: 0;
+  border-radius: var(--preset-item-radius);
+
+  background: transparent;
+  color: var(--foreground);
+
+  font-size: var(--preset-menu-font-size) !important;
+  font-weight: 400;
+
+  line-height: 1.4;
+  letter-spacing: 0;
+
+  text-align: left;
+
+  outline: none;
+  box-shadow: none;
+
+  user-select: none;
+  cursor: pointer;
+
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+/* ========================================
+   Item icon
+   ======================================== */
+
+.chart-preset-menu .chart-preset-item-icon {
+  display: block;
+
+  flex: 0 0 var(--preset-item-icon-size);
+
+  width: var(--preset-item-icon-size) !important;
+  height: var(--preset-item-icon-size) !important;
+
+  color: var(--muted-foreground, var(--muted));
+
+  stroke-width: 1.7;
+
+  pointer-events: none;
+}
+
+/* Default preset icon */
+
+.chart-preset-menu .chart-preset-default-icon {
+  color: var(--primary, var(--accent));
+}
+
+/* ========================================
+   Preset name
+   ======================================== */
+
+.chart-preset-menu .chart-preset-item-label {
+  display: block;
+
+  flex: 1 1 0;
+
+  min-width: 0;
+
+  margin: 0;
+  padding: 0;
+
+  color: inherit;
+
+  font-size: var(--preset-menu-font-size) !important;
+  font-weight: 400;
+
+  line-height: 1.4;
+  letter-spacing: 0;
+
+  text-align: left;
+
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ========================================
+   Chart type metadata
+   ======================================== */
+
+.chart-preset-menu .chart-preset-item-meta {
+  display: block;
+
+  flex: none;
+
+  max-width: 72px;
+  min-width: 0;
+
+  margin-inline-start: auto;
+
+  color: var(--muted-foreground, var(--muted));
+
+  font-size: var(--preset-menu-meta-size) !important;
+  font-weight: 400;
+
+  line-height: 1.4;
+
+  text-align: right;
+
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ========================================
+   Selected Check
+
+   Không tạo placeholder khi inactive.
+   ======================================== */
+
+.chart-preset-menu .chart-preset-item-check {
+  display: block;
+
+  flex: 0 0 12px;
+
+  width: 12px !important;
+  height: 12px !important;
+
+  color: var(--primary, var(--accent));
+
+  stroke-width: 1.8;
+
+  pointer-events: none;
+}
+
+/* ========================================
+   Hover / Keyboard highlight
+   ======================================== */
+
+.chart-preset-menu .chart-preset-menu-item:hover,
+.chart-preset-menu .chart-preset-menu-item[data-highlighted] {
+  background: var(--preset-menu-hover);
+
+  color: var(--foreground);
+}
+
+.chart-preset-menu .chart-preset-menu-item:hover .chart-preset-item-icon,
+.chart-preset-menu .chart-preset-menu-item[data-highlighted] .chart-preset-item-icon {
+  color: var(--foreground);
+}
+
+/* ========================================
+   Selected item
+   ======================================== */
+
+.chart-preset-menu .chart-preset-menu-item[data-selected='true'] {
+  background: var(--preset-menu-active);
+
+  color: var(--primary, var(--accent));
+}
+
+.chart-preset-menu .chart-preset-menu-item[data-selected='true'] .chart-preset-item-icon {
+  color: var(--primary, var(--accent));
+}
+
+.chart-preset-menu .chart-preset-menu-item[data-selected='true']:hover,
+.chart-preset-menu .chart-preset-menu-item[data-selected='true'][data-highlighted] {
+  background: color-mix(in srgb, var(--primary, var(--accent)) 15%, transparent);
+
+  color: var(--primary, var(--accent));
+}
+
+/* ========================================
+   Separator
+   ======================================== */
+
+.chart-preset-menu .chart-preset-separator {
+  display: block;
+
+  flex: none;
+
+  width: auto;
+
+  height: 0.5px;
+  min-height: 0;
+
+  margin: 4px 3px;
+  padding: 0;
+
+  border: 0;
+
+  background: var(--border);
+
+  pointer-events: none;
+}
+
+/* ========================================
+   Default preset action
+   ======================================== */
+
+.chart-preset-default-description {
+  margin: 0 7px 3px 27px;
+  padding: 0;
+
+  color: var(--muted-foreground, var(--muted));
+
+  font-size: var(--preset-menu-meta-size);
+  font-weight: 400;
+
+  line-height: 1.4;
+
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ========================================
+   Empty state
+   ======================================== */
+
+.chart-preset-menu-empty {
+  margin: 0;
+
+  padding: 8px 7px;
+
+  color: var(--muted-foreground, var(--muted));
+
+  font-size: var(--preset-menu-meta-size);
+  font-weight: 400;
+
+  line-height: 1.5;
+}
+
+/* ========================================
+   Save preset dialog overlay
+   ======================================== */
+
+.chart-preset-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 175;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  box-sizing: border-box;
+
+  padding: 12px;
+
+  overflow: auto;
+
+  background: rgb(0 0 0 / 35%);
+
+  backdrop-filter: blur(3px);
+}
+
+/* ========================================
+   Save preset dialog
+   ======================================== */
+
+.chart-preset-dialog {
+  --preset-dialog-width: 340px;
+
+  --preset-dialog-font-size: 11px;
+  --preset-dialog-meta-size: 10px;
+  --preset-dialog-title-size: 13px;
+
+  --preset-dialog-input-height: 32px;
+  --preset-dialog-button-height: 28px;
+
+  --preset-dialog-radius: 5px;
+
+  position: relative;
+
+  box-sizing: border-box;
+
+  width: min(var(--preset-dialog-width), calc(100dvw - 24px));
+
+  max-width: 100%;
+  max-height: calc(100dvh - 24px);
+
+  min-width: 0;
+
+  margin: auto;
+  padding: 12px;
+
+  overflow-y: auto;
+
+  border: 1px solid var(--border);
+  border-radius: 8px;
+
+  background: var(--card, var(--surface));
+  color: var(--foreground);
+
+  font-size: var(--preset-dialog-font-size);
+  line-height: 1.4;
+
+  box-shadow: 0 8px 28px rgb(0 0 0 / 20%);
+
+  outline: none;
+}
+
+/* ========================================
+   Dialog header
+   ======================================== */
+
+.chart-preset-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 8px;
+
+  min-width: 0;
+
+  margin-bottom: 10px;
+}
+
+.chart-preset-dialog .chart-preset-dialog-title {
+  flex: 1;
+
+  min-width: 0;
+
+  margin: 0;
+  padding: 0;
+
+  color: var(--foreground);
+
+  font-size: var(--preset-dialog-title-size) !important;
+  font-weight: 500;
+
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+
+/* ========================================
+   Dialog close button
+   ======================================== */
+
+.chart-preset-dialog .chart-preset-dialog-close {
+  display: grid;
+  place-items: center;
+
+  flex: none;
+
+  box-sizing: border-box;
+
+  width: 24px;
+  min-width: 24px;
+
+  height: 24px;
+  min-height: 24px;
+
+  margin: 0;
+  padding: 0;
+
+  border: 0;
+  border-radius: 4px;
+
+  background: transparent;
+
+  color: var(--muted-foreground, var(--muted));
+
+  cursor: pointer;
+
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.chart-preset-dialog .chart-preset-dialog-close:hover {
+  background: color-mix(in srgb, var(--foreground) 7%, transparent);
+
+  color: var(--foreground);
+}
+
+.chart-preset-dialog-close > svg {
+  display: block;
+
+  width: 13px;
+  height: 13px;
+
+  stroke-width: 1.7;
+}
+
+/* ========================================
+   Dialog form
+   ======================================== */
+
+.chart-preset-dialog-form {
+  display: flex;
+  flex-direction: column;
+
+  gap: 10px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 0;
+  padding: 0;
+}
+
+/* ========================================
+   Preset name input
+   ======================================== */
+
+.chart-preset-dialog .chart-preset-dialog-input {
+  box-sizing: border-box;
+
+  width: 100%;
+  min-width: 0;
+
+  height: var(--preset-dialog-input-height);
+  min-height: var(--preset-dialog-input-height);
+
+  margin: 0;
+  padding: 0 9px;
+
+  border: 1px solid var(--border);
+  border-radius: var(--preset-dialog-radius);
+
+  background: color-mix(in srgb, var(--foreground) 3%, transparent);
+
+  color: var(--foreground);
+
+  font-family: inherit;
+  font-size: var(--preset-dialog-font-size) !important;
+  font-weight: 400;
+
+  line-height: 1.4;
+  letter-spacing: 0;
+
+  outline: none;
+  box-shadow: none;
+
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.chart-preset-dialog-input::placeholder {
+  color: var(--muted-foreground, var(--muted));
+
+  font-size: inherit;
+  font-weight: 400;
+}
+
+.chart-preset-dialog .chart-preset-dialog-input:hover {
+  border-color: color-mix(in srgb, var(--foreground) 20%, var(--border));
+}
+
+.chart-preset-dialog .chart-preset-dialog-input:focus {
+  border-color: var(--primary, var(--accent));
+
+  outline: none;
+  box-shadow: none;
+}
+
+.chart-preset-dialog .chart-preset-dialog-input[aria-invalid='true'] {
+  border-color: var(--destructive, var(--danger, #ef4444));
+}
+
+.chart-preset-dialog-input::selection {
+  background: color-mix(in srgb, var(--primary, var(--accent)) 30%, transparent);
+
+  color: var(--foreground);
+}
+
+/* ========================================
+   Dialog description
+   ======================================== */
+
+.chart-preset-dialog .chart-preset-dialog-description {
+  margin: 0;
+  padding: 0 1px;
+
+  color: var(--muted-foreground, var(--muted));
+
+  font-size: var(--preset-dialog-meta-size) !important;
+  font-weight: 400;
+
+  line-height: 1.6;
+  letter-spacing: 0;
+
+  overflow-wrap: anywhere;
+}
+
+/* ========================================
+   Validation error
+   ======================================== */
+
+.chart-preset-dialog .chart-preset-dialog-error {
+  margin: 0;
+  padding: 6px 8px;
+
+  border-radius: 4px;
+
+  background: color-mix(
+    in srgb,
+    var(--destructive, var(--danger, #ef4444)) 8%,
+    transparent
+  );
+
+  color: var(--destructive, var(--danger, #ef4444));
+
+  font-size: var(--preset-dialog-meta-size) !important;
+  font-weight: 400;
+
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+}
+
+/* ========================================
+   Dialog separator
+   ======================================== */
+
+.chart-preset-dialog-separator {
+  flex: none;
+
+  width: 100%;
+  height: 0.5px;
+
+  margin: 1px 0;
+
+  background: var(--border);
+
+  pointer-events: none;
+}
+
+/* ========================================
+   Dialog actions
+   ======================================== */
+
+.chart-preset-dialog-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  flex-wrap: wrap;
+
+  gap: 4px;
+
+  width: 100%;
+  min-width: 0;
+
+  padding-top: 2px;
+}
+
+/* ========================================
+   Dialog button
+   ======================================== */
+
+.chart-preset-dialog .chart-preset-dialog-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: none;
+
+  gap: 6px;
+
+  box-sizing: border-box;
+
+  width: auto;
+  min-width: 0;
+
+  height: var(--preset-dialog-button-height);
+  min-height: var(--preset-dialog-button-height);
+
+  margin: 0;
+  padding: 0 10px;
+
+  border: 0;
+  border-radius: var(--preset-dialog-radius);
+
+  font-size: var(--preset-dialog-font-size) !important;
+  font-weight: 400;
+
+  line-height: 1.4;
+  letter-spacing: 0;
+
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  transition:
+    background-color 120ms ease,
+    color 120ms ease,
+    opacity 120ms ease;
+}
+
+.chart-preset-dialog .chart-preset-dialog-button > svg {
+  display: block;
+
+  flex: none;
+
+  width: 13px;
+  height: 13px;
+
+  stroke-width: 1.7;
+}
+
+.chart-preset-dialog .chart-preset-dialog-button > span {
+  font-size: inherit !important;
+  font-weight: inherit;
+}
+
+/* ========================================
+   Cancel
+   ======================================== */
+
+.chart-preset-dialog .chart-preset-dialog-cancel {
+  padding-inline: 4px;
+
+  background: transparent;
+
+  color: var(--muted-foreground, var(--muted));
+}
+
+.chart-preset-dialog .chart-preset-dialog-cancel:hover {
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+
+  color: var(--foreground);
+}
+
+/* ========================================
+   Save preset
+   ======================================== */
+
+.chart-preset-dialog .chart-preset-dialog-submit {
+  padding-inline: 12px;
+
+  background: var(--primary, var(--accent));
+
+  color: var(--primary-foreground, #ffffff);
+
+  font-weight: 500;
+}
+
+.chart-preset-dialog .chart-preset-dialog-submit:not(:disabled):hover {
+  background: color-mix(in srgb, var(--primary, var(--accent)) 88%, var(--foreground));
+}
+
+/* ========================================
+   Focus and disabled
+   ======================================== */
+
+.chart-preset-dialog .chart-preset-dialog-button:focus-visible,
+.chart-preset-dialog .chart-preset-dialog-close:focus-visible {
+  outline: 1px solid var(--primary, var(--accent));
+  outline-offset: 2px;
+}
+
+.chart-preset-dialog .chart-preset-dialog-button:disabled,
+.chart-preset-dialog .chart-preset-dialog-button[data-disabled],
+.chart-preset-dialog .chart-preset-dialog-button[aria-disabled='true'] {
+  opacity: 0.4;
+
+  cursor: not-allowed;
+}
+
+.chart-preset-trigger:disabled,
+.chart-preset-trigger[data-disabled],
+.chart-preset-menu-item[data-disabled] {
+  opacity: 0.4;
+
+  cursor: not-allowed;
+}
+
+/* ========================================
+   Responsive
+   ======================================== */
+
+@media (max-width: 600px) {
+  .chart-preset-trigger {
+    --preset-trigger-size: 26px;
+    --preset-trigger-icon-size: 13px;
+  }
+
+  .chart-preset-trigger[data-variant='pane'] {
+    --preset-trigger-size: 24px;
+  }
+
+  .chart-preset-menu {
+    --preset-menu-width: 220px;
+    --preset-item-padding: 6px;
+    --preset-item-gap: 6px;
+  }
+
+  .chart-preset-dialog {
+    padding: 10px;
+  }
+}
+
+/* ========================================
+   Reduced motion
+   ======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .chart-preset-trigger,
+  .chart-preset-menu-item,
+  .chart-preset-dialog-close,
+  .chart-preset-dialog-input,
+  .chart-preset-dialog-button {
+    transition: none;
+  }
+}

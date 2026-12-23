@@ -1,0 +1,19 @@
+//@version=5
+indicator("Tuple Functions", overlay=true)
+channel(src, len, mult = 2.0) =>
+    basis = ta.sma(src, len)
+    dev = mult * ta.stdev(src, len)
+    [basis, basis + dev, basis - dev]
+f_trend(float src, simple int len = 50) =>
+    ma = ta.ema(src, len)
+    dir = src > ma ? 1 : src < ma ? -1 : 0
+    [ma, dir]
+[mid, up, dn] = channel(close, 20)
+[mid2, up2, dn2] = channel(close, 20, mult = 3.0)
+[trendMa, trendDir] = f_trend(close)
+plot(mid, "Mid", color=color.gray)
+plot(up, "Up", color=color.green)
+plot(dn, "Dn", color=color.red)
+plot(up2, "Up3", color=color.new(color.green, 60))
+plot(dn2, "Dn3", color=color.new(color.red, 60))
+plot(trendMa, "Trend MA", color=trendDir > 0 ? color.lime : trendDir < 0 ? color.red : color.gray, linewidth=2)

@@ -1,0 +1,454 @@
+/* ========================================
+   Depth of Market
+   ======================================== */
+
+.terminal-depth {
+  --depth-font: 11px;
+  --depth-meta: 10px;
+  --depth-title: 12px;
+
+  --depth-padding: 8px;
+  --depth-radius: 4px;
+
+  --depth-header-height: 34px;
+  --depth-column-height: 26px;
+  --depth-row-height: 26px;
+
+  --depth-scroll-gutter: 10px;
+  --depth-line: 0.5px;
+
+  --depth-buy: var(--buy, #26a69a);
+  --depth-sell: var(--sell, #ef5350);
+
+  --depth-row-hover: color-mix(in srgb, var(--foreground) 4%, transparent);
+
+  --depth-row-border: color-mix(in srgb, var(--border) 45%, transparent);
+
+  --depth-price-background: color-mix(in srgb, var(--foreground) 2%, transparent);
+
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+
+  box-sizing: border-box;
+
+  width: 100%;
+  height: 100%;
+
+  min-width: 0;
+  min-height: 0;
+
+  overflow: hidden;
+
+  background: var(--surface);
+  color: var(--foreground);
+
+  font-size: var(--depth-font);
+}
+
+/* ========================================
+   Header
+   ======================================== */
+
+.terminal-depth .depth-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  flex: none;
+
+  box-sizing: border-box;
+
+  min-width: 0;
+  min-height: var(--depth-header-height);
+
+  gap: 6px;
+
+  margin: 0;
+  padding: 4px var(--depth-padding);
+
+  border-bottom: var(--depth-line) solid var(--border);
+
+  background: var(--surface);
+}
+
+.terminal-depth .depth-header__title {
+  flex: 1;
+
+  min-width: 0;
+
+  margin: 0;
+  padding: 0;
+
+  color: var(--foreground);
+
+  font-size: var(--depth-title);
+  font-weight: 500;
+  line-height: 1.4;
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.terminal-depth .depth-symbol {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: 0 1 auto;
+
+  min-width: 0;
+  max-width: 45%;
+
+  min-height: 20px;
+
+  padding: 2px 6px;
+
+  border: 0;
+  border-radius: var(--depth-radius);
+
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+
+  color: var(--muted);
+
+  font-size: var(--depth-meta);
+  font-weight: 500;
+  line-height: 1.4;
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ========================================
+   Panel state
+   ======================================== */
+
+.terminal-depth .depth-state {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+
+  min-width: 0;
+  min-height: 0;
+
+  padding: var(--depth-padding);
+
+  overflow: auto;
+}
+
+/* ========================================
+   Scroll area
+   ======================================== */
+
+.terminal-depth .depth-scroll {
+  position: relative;
+
+  flex: 1;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+
+  margin: 0;
+  padding: 0;
+
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  overscroll-behavior: contain;
+}
+
+.terminal-depth .depth-scroll__content {
+  box-sizing: border-box;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 0;
+  padding-inline-end: var(--depth-scroll-gutter);
+}
+
+/* ========================================
+   Table
+   ======================================== */
+
+.terminal-depth .depth-table {
+  width: 100%;
+  min-width: 0;
+
+  margin: 0;
+
+  table-layout: fixed;
+
+  border-collapse: separate;
+  border-spacing: 0;
+
+  font-family: var(--font-mono, monospace);
+  font-size: var(--depth-font);
+
+  font-variant-numeric: tabular-nums;
+}
+
+/* ========================================
+   Sticky column headers
+   ======================================== */
+
+.terminal-depth .depth-table th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+
+  box-sizing: border-box;
+
+  height: var(--depth-column-height);
+
+  padding: 4px 6px;
+
+  border-bottom: var(--depth-line) solid var(--border);
+
+  background: var(--surface-secondary);
+  color: var(--muted);
+
+  font-family: var(--font-sans, inherit);
+  font-size: var(--depth-meta);
+  font-weight: 500;
+
+  line-height: 1.3;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.terminal-depth .depth-column--bid {
+  width: 33%;
+}
+
+.terminal-depth .depth-column--price {
+  width: 34%;
+
+  border-inline-start: var(--depth-line) solid var(--border);
+  border-inline-end: var(--depth-line) solid var(--border);
+}
+
+.terminal-depth .depth-column--ask {
+  width: 33%;
+}
+
+/* ========================================
+   Table rows
+   ======================================== */
+
+.terminal-depth .depth-row {
+  height: var(--depth-row-height);
+
+  transition: background-color 100ms ease;
+}
+
+.terminal-depth .depth-row:hover {
+  background: var(--depth-row-hover);
+}
+
+.terminal-depth .depth-table td {
+  box-sizing: border-box;
+
+  height: var(--depth-row-height);
+
+  margin: 0;
+  padding: 0 7px;
+
+  border-bottom: var(--depth-line) solid var(--depth-row-border);
+
+  font-size: var(--depth-font);
+  font-weight: 400;
+
+  line-height: 1.3;
+  vertical-align: middle;
+
+  white-space: nowrap;
+}
+
+/* ========================================
+   Center price column
+   ======================================== */
+
+.terminal-depth .depth-price {
+  border-inline-start: var(--depth-line) solid var(--depth-row-border);
+
+  border-inline-end: var(--depth-line) solid var(--depth-row-border);
+
+  background: var(--depth-price-background);
+  color: var(--foreground);
+
+  font-weight: 500 !important;
+  text-align: center;
+}
+
+.terminal-depth .depth-price > span {
+  display: block;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ========================================
+   Volume columns
+   ======================================== */
+
+.terminal-depth .depth-volume {
+  position: relative;
+
+  isolation: isolate;
+}
+
+.terminal-depth .depth-volume--bid {
+  color: var(--depth-buy);
+  text-align: right;
+}
+
+.terminal-depth .depth-volume--ask {
+  color: var(--depth-sell);
+  text-align: left;
+}
+
+.terminal-depth .depth-volume-value {
+  position: relative;
+  z-index: 1;
+
+  display: block;
+
+  min-width: 0;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  color: inherit;
+
+  font-variant-numeric: tabular-nums;
+}
+
+/* ========================================
+   Volume bars
+   ======================================== */
+
+.terminal-depth .depth-volume-bar {
+  position: absolute;
+  z-index: 0;
+
+  top: 2px;
+  bottom: 2px;
+
+  max-width: 100%;
+
+  background: color-mix(in srgb, currentColor 15%, transparent);
+
+  pointer-events: none;
+
+  transition: width 160ms ease-out;
+}
+
+/* Bid mở rộng từ cột Price sang trái */
+
+.terminal-depth .depth-volume--bid .depth-volume-bar {
+  right: 0;
+
+  border-radius: 3px 0 0 3px;
+}
+
+/* Ask mở rộng từ cột Price sang phải */
+
+.terminal-depth .depth-volume--ask .depth-volume-bar {
+  left: 0;
+
+  border-radius: 0 3px 3px 0;
+}
+
+/* ========================================
+   Current Bid / Ask footer
+   ======================================== */
+
+.terminal-depth .depth-footer {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  flex: none;
+
+  min-width: 0;
+
+  margin: 0;
+  padding: 0;
+
+  border-top: var(--depth-line) solid var(--border);
+}
+
+.terminal-depth .depth-footer__quote {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  min-width: 0;
+  min-height: 42px;
+
+  gap: 3px;
+
+  padding: 6px var(--depth-padding);
+}
+
+.terminal-depth .depth-footer__quote--bid {
+  align-items: flex-start;
+
+  border-inline-end: var(--depth-line) solid var(--border);
+
+  background: color-mix(in srgb, var(--depth-buy) 4%, transparent);
+
+  color: var(--depth-buy);
+}
+
+.terminal-depth .depth-footer__quote--ask {
+  align-items: flex-end;
+
+  background: color-mix(in srgb, var(--depth-sell) 4%, transparent);
+
+  color: var(--depth-sell);
+}
+
+.terminal-depth .depth-footer__quote > small {
+  color: var(--muted);
+
+  font-size: var(--depth-meta);
+  font-weight: 400;
+
+  line-height: 1.3;
+}
+
+.terminal-depth .depth-footer__quote > strong {
+  display: block;
+
+  max-width: 100%;
+
+  color: inherit;
+
+  font-family: var(--font-mono, monospace);
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+
+  line-height: 1.3;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ========================================
+   Reduced motion
+   ======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .terminal-depth .depth-volume-bar,
+  .terminal-depth .depth-row {
+    transition: none;
+  }
+}

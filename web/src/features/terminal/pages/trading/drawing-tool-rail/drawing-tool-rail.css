@@ -1,0 +1,410 @@
+/* Scoped to the dockable rail. The separate DrawingToolbar keeps its own CSS. */
+.drawing-toolbar.drawing-tool-rail {
+  --rail-size: 36px;
+  --rail-button: 28px;
+  --rail-icon: 15px;
+  --rail-gap: 2px;
+  --rail-radius: 4px;
+  --rail-line: 0.5px;
+  --rail-hover: color-mix(in srgb, var(--foreground) 6%, transparent);
+  --rail-active: color-mix(in srgb, var(--accent) 10%, transparent);
+  position: absolute;
+  z-index: 20;
+  display: flex;
+  flex: none;
+  align-items: center;
+  box-sizing: border-box;
+  width: var(--rail-size);
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  max-height: 100%;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  border: 0 solid var(--border);
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--muted);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.drawing-toolbar.drawing-tool-rail[aria-orientation='vertical'] {
+  flex-direction: column;
+}
+
+.drawing-toolbar.drawing-tool-rail[aria-orientation='horizontal'] {
+  flex-direction: row;
+  width: auto;
+  height: var(--rail-size);
+  overflow: auto hidden;
+}
+
+/* Docked position is still supplied by the existing Tailwind position classes. */
+.drawing-toolbar.drawing-tool-rail[data-docked='true'][data-dock='left'] {
+  border-right-width: var(--rail-line);
+}
+
+.drawing-toolbar.drawing-tool-rail[data-docked='true'][data-dock='right'] {
+  border-left-width: var(--rail-line);
+}
+
+.drawing-toolbar.drawing-tool-rail[data-docked='true'][data-dock='bottom'],
+.drawing-toolbar.drawing-tool-rail[data-docked='true'][data-dock='top'][data-multiple-charts='true'] {
+  border-top-width: var(--rail-line);
+}
+
+.drawing-toolbar.drawing-tool-rail[data-docked='true'][data-dock='top'][data-multiple-charts='false'] {
+  border-bottom-width: var(--rail-line);
+}
+
+/* Floating rails must remain shrink-wrapped, not fill the chart. */
+.drawing-toolbar.drawing-tool-rail[data-docked='false'] {
+  z-index: 40;
+  max-width: calc(100% - 8px);
+  max-height: max(0px, calc(100% - var(--floating-axis-height, 28px) - 8px));
+  border: var(--rail-line) solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 2px 8px color-mix(in srgb, #000 12%, transparent);
+}
+
+.drawing-toolbar.drawing-tool-rail[data-docked='false'][aria-orientation='horizontal'] {
+  width: max-content;
+}
+
+/* Wrapping is reserved for the existing accessory + horizontal + grouped mode. */
+.drawing-toolbar.drawing-tool-rail[aria-orientation='horizontal'][data-wrap='true'] {
+  height: auto;
+  min-height: min(var(--rail-size), 100%);
+}
+
+.drawing-tool-rail .drawing-tool-rail__content,
+.drawing-tool-rail .drawing-tool-rail__group {
+  display: flex;
+  flex: none;
+  align-items: center;
+  box-sizing: border-box;
+  gap: var(--rail-gap);
+  min-width: 0;
+  min-height: 0;
+}
+
+.drawing-tool-rail .drawing-tool-rail__content {
+  padding: 3px;
+}
+
+.drawing-tool-rail[aria-orientation='vertical']
+  :is(.drawing-tool-rail__content, .drawing-tool-rail__group) {
+  flex-direction: column;
+}
+
+.drawing-tool-rail[aria-orientation='vertical'] .drawing-tool-rail__content {
+  margin-block: auto;
+  max-width: 100%;
+}
+
+.drawing-tool-rail[aria-orientation='horizontal']
+  :is(.drawing-tool-rail__content, .drawing-tool-rail__group) {
+  flex-direction: row;
+}
+
+.drawing-tool-rail[aria-orientation='horizontal'] .drawing-tool-rail__content {
+  margin-inline: auto;
+}
+
+.drawing-tool-rail .drawing-tool-rail__content--wrap {
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 100%;
+}
+
+/* Only rail buttons, not arbitrary accessory or portaled menu buttons. */
+.drawing-tool-rail .drawing-tool-rail__button,
+.drawing-tool-rail .drawing-tool-rail__grip,
+.drawing-tool-rail__restore {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--rail-button, 28px);
+  min-width: var(--rail-button, 28px);
+  max-width: var(--rail-button, 28px);
+  height: var(--rail-button, 28px);
+  min-height: var(--rail-button, 28px);
+  max-height: var(--rail-button, 28px);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--rail-radius, 4px);
+  background: transparent;
+  color: var(--muted);
+  line-height: 1;
+  box-shadow: none;
+  cursor: pointer;
+  transition:
+    color 100ms ease,
+    background-color 100ms ease;
+}
+
+.drawing-tool-rail .drawing-tool-rail__button {
+  position: relative;
+}
+
+.drawing-tool-rail .drawing-tool-rail__icon {
+  display: block;
+  flex: none;
+  width: var(--rail-icon);
+  height: var(--rail-icon);
+  stroke-width: 1.7;
+  pointer-events: none;
+}
+
+/* A tiny corner marker: centered main icon, no rotated SVG bounding box. */
+.drawing-tool-rail .drawing-tool-rail__button--group::after {
+  content: '';
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 4px;
+  height: 4px;
+  background: currentColor;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+/* Match the original trigger's intrinsic size without adding padding. */
+.drawing-tool-rail__tooltip-trigger {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: max-content;
+  height: max-content;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  line-height: 1;
+  cursor: inherit;
+}
+
+.drawing-tool-rail__tooltip-trigger:focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+
+/* The restore anchor stays a direct child of the chart for position clamping. */
+.drawing-tool-rail__restore-anchor {
+  display: inline-flex;
+  position: absolute;
+  z-index: 40;
+  width: max-content;
+  height: max-content;
+  padding: 0;
+  margin: 0;
+}
+
+.drawing-tool-rail :is(.drawing-tool-rail__button, .drawing-tool-rail__grip):hover {
+  background: var(--rail-hover);
+  color: var(--foreground);
+}
+
+.drawing-tool-rail
+  .drawing-tool-rail__button:is(
+    [aria-pressed='true'],
+    [data-active='true'],
+    [aria-expanded='true']
+  ) {
+  background: var(--rail-active);
+  color: var(--accent);
+}
+
+.drawing-tool-rail
+  .drawing-tool-rail__button:is(
+    [aria-pressed='true'],
+    [data-active='true'],
+    [aria-expanded='true']
+  ):hover {
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  color: var(--accent);
+}
+
+.drawing-tool-rail
+  :is(.drawing-tool-rail__button, .drawing-tool-rail__grip):focus-visible,
+.drawing-tool-rail__restore:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.drawing-tool-rail .drawing-tool-rail__separator {
+  flex: none;
+  margin: 2px 0;
+  width: 20px;
+  height: var(--rail-line);
+  background: var(--border);
+  pointer-events: none;
+}
+
+.drawing-tool-rail[aria-orientation='horizontal'] .drawing-tool-rail__separator {
+  margin: 0 2px;
+  width: var(--rail-line);
+  height: 20px;
+}
+
+/* Keep the grip as its own button so native pointer capture remains intact. */
+.drawing-tool-rail .drawing-tool-rail__grip {
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  color: var(--muted);
+}
+
+.drawing-tool-rail .drawing-tool-rail__grip:active {
+  cursor: grabbing;
+}
+
+.drawing-tool-rail[aria-orientation='vertical'] .drawing-tool-rail__grip {
+  height: 16px;
+  min-height: 16px;
+  max-height: 16px;
+  margin-bottom: 1px;
+}
+
+.drawing-tool-rail[aria-orientation='horizontal'] .drawing-tool-rail__grip {
+  width: 16px;
+  min-width: 16px;
+  max-width: 16px;
+  margin-right: 1px;
+}
+
+.drawing-tool-rail[aria-orientation='horizontal'] .drawing-tool-rail__grip svg {
+  transform: rotate(90deg);
+}
+
+.drawing-tool-rail__restore {
+  border: 0.5px solid var(--border);
+  background: var(--surface);
+  border-radius: 5px;
+}
+
+.drawing-tool-rail__restore:hover {
+  color: var(--accent);
+}
+
+/* Menu.Content can be portaled: scope through its own class. */
+.drawing-tool-rail-menu {
+  box-sizing: border-box;
+  max-height: min(72vh, 560px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  width: min(236px, calc(100vw - 24px));
+  min-width: min(200px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+  padding: 3px;
+  border: 0.5px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--foreground);
+}
+
+.drawing-tool-rail-menu
+  .drawing-tool-rail-menu__section
+  + .drawing-tool-rail-menu__section {
+  margin-top: 3px;
+  padding-top: 3px;
+  border-top: 1px solid var(--border);
+}
+
+.drawing-tool-rail-menu .drawing-tool-rail-menu__heading {
+  padding: 4px 6px 2px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.drawing-tool-rail-menu .drawing-tool-rail-menu__item {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 28px;
+  height: auto;
+  margin: 0;
+  padding: 4px 6px;
+  gap: 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--foreground);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: left;
+  white-space: normal;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.drawing-tool-rail-menu .drawing-tool-rail-menu__item:hover {
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
+}
+
+.drawing-tool-rail-menu .drawing-tool-rail-menu__item[aria-checked='true'] {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent);
+}
+
+.drawing-tool-rail-menu .drawing-tool-rail-menu__item:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.drawing-tool-rail-menu .drawing-tool-rail-menu__icon {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  stroke-width: 1.7;
+  color: inherit;
+}
+
+.drawing-tool-rail-menu .drawing-tool-rail-menu__label {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.drawing-tool-rail-menu .drawing-tool-rail-menu__shortcut {
+  flex: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  font-size: 10px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawing-tool-rail :is(.drawing-tool-rail__button, .drawing-tool-rail__grip),
+  .drawing-tool-rail__restore {
+    transition: none;
+  }
+}
+
+.drawing-tool-rail-menu .drawing-favorite-row .drawing-tool-rail-menu__item {
+  flex: 1;
+  width: auto;
+}

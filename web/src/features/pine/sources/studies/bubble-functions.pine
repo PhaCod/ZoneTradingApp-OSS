@@ -1,0 +1,83 @@
+// ZoneTrading: exact source-block raid lifecycle from calculations/bubbles.ts.
+// Detection sources remain internal; this code draws no OB/BRK boxes.
+type BubbleSource
+    int id
+    float top
+    float bottom
+    int direction
+type BubbleMark
+    int sourceId
+    int direction
+    float volume
+    int stamp
+    int index
+    float price
+    float normalized
+
+f_strictPivot(int length, int side) =>
+    float price = side == 1 ? high[length] : low[length]
+    bool valid = bar_index >= length * 2
+    if valid
+        for offset = 1 to length
+            float older = side == 1 ? high[length + offset] : low[length + offset]
+            float newer = side == 1 ? high[length - offset] : low[length - offset]
+            if (price - older) * side <= 0 or (price - newer) * side <= 0
+                valid := false
+    valid ? price : na
+
+f_bubbles(int length, int limit, bool keepHistory, bool dedupe, bool confirmedOnly = false) =>
+    var float swingHigh = na
+    var float swingLow = na
+    var int highIndex = na
+    var int lowIndex = na
+    var int nextId = 0
+    var array<BubbleSource> sources = array.new<BubbleSource>()
+    var array<BubbleMark> marks = array.new<BubbleMark>()
+    if not confirmedOnly or barstate.isconfirmed
+        float nextHigh = f_strictPivot(length, 1)
+        float nextLow = f_strictPivot(length, -1)
+        if not na(nextHigh)
+            swingHigh := nextHigh
+            highIndex := bar_index - length
+        if not na(nextLow)
+            swingLow := nextLow
+            lowIndex := bar_index - length
+        float normalized = math.max(0, volume) / math.max(1, ta.highest(volume, 200))
+        bool markedBull = false
+        bool markedBear = false
+        if array.size(sources) > 0
+            for index = array.size(sources) - 1 to 0
+                BubbleSource source = array.get(sources, index)
+                bool mitigated = source.direction == 1 ? close < source.bottom : close > source.top
+                if mitigated
+                    array.remove(sources, index)
+                    if not keepHistory and array.size(marks) > 0
+                        for markIndex = array.size(marks) - 1 to 0
+                            if array.get(marks, markIndex).sourceId == source.id
+                                array.remove(marks, markIndex)
+                else
+                    bool raid = source.direction == 1 ? low < source.bottom and close >= source.bottom : high > source.top and close <= source.top
+                    bool marked = source.direction == 1 ? markedBull : markedBear
+                    if raid and (not dedupe or not marked)
+                        array.push(marks, BubbleMark.new(source.id, source.direction, math.max(0, volume), time, bar_index, source.direction == 1 ? low : high, normalized))
+                        if source.direction == 1
+                            markedBull := true
+                        else
+                            markedBear := true
+        bool up = not na(swingHigh) and close[1] <= swingHigh and close > swingHigh
+        bool down = not na(swingLow) and close[1] >= swingLow and close < swingLow
+        if up or down
+            int anchor = up ? highIndex : lowIndex
+            nextId += 1
+            array.push(sources, BubbleSource.new(nextId, high[bar_index - anchor], low[bar_index - anchor], up ? 1 : -1))
+            if array.size(sources) > limit
+                BubbleSource removed = array.shift(sources)
+                if not keepHistory and array.size(marks) > 0
+                    for markIndex = array.size(marks) - 1 to 0
+                        if array.get(marks, markIndex).sourceId == removed.id
+                            array.remove(marks, markIndex)
+            if up
+                swingHigh := na
+            else
+                swingLow := na
+    marks

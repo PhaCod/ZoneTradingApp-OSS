@@ -1,0 +1,18 @@
+//@version=6
+indicator("Moving Average Ribbon", overlay=true)
+maType = input.string("EMA", "MA Type", options=["SMA", "EMA", "WMA", "VWMA", "RMA", "HMA"])
+src = input.source(close, "Source")
+ma(source, length, kind) =>
+    switch kind
+        "SMA" => ta.sma(source, length)
+        "EMA" => ta.ema(source, length)
+        "WMA" => ta.wma(source, length)
+        "VWMA" => ta.vwma(source, length)
+        "RMA" => ta.rma(source, length)
+        "HMA" => ta.hma(source, length)
+        => na
+lengths = array.from(10, 20, 30, 40, 50)
+plot(ma(src, 10, maType), "MA 10", color=color.from_gradient(10, 10, 50, color.lime, color.red))
+plot(ma(src, 20, maType), "MA 20", color=color.from_gradient(20, 10, 50, color.lime, color.red))
+plot(ma(src, 30, maType), "MA 30", color=color.from_gradient(30, 10, 50, color.lime, color.red))
+plot(ma(src, 50, maType), "MA 50", color=color.from_gradient(50, 10, 50, color.lime, color.red))

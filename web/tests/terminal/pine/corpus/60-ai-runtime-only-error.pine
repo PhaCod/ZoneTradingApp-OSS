@@ -1,0 +1,9 @@
+//@version=6
+indicator("Recent Swing Average", overlay=true)
+var float[] swings = array.new_float()
+ph = ta.pivothigh(high, 5, 5)
+if not na(ph)
+    swings.push(ph)
+// Compiles, but fails on the first bars: the array is still empty there.
+lastSwing = array.get(swings, array.size(swings) - 1)
+plot(lastSwing, "Last swing", color=color.red)

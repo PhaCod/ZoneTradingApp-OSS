@@ -1,0 +1,13 @@
+//@version=6
+indicator("Gradient RSI Background", overlay=false)
+r = ta.rsi(close, 14)
+grad = color.from_gradient(r, 30, 70, color.rgb(0, 200, 0), color.rgb(220, 0, 0))
+plot(r, "RSI", color=grad, linewidth=3)
+bgcolor(color.new(grad, 85))
+c1 = color.r(grad)
+c2 = color.g(grad)
+c3 = color.b(grad)
+c4 = color.t(grad)
+plot(c1, "Red channel", display=display.data_window)
+hline(70)
+hline(30)

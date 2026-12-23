@@ -1,0 +1,87 @@
+@layer components {
+  .accounts-panel {
+    width: min(940px, calc(100vw - 24px));
+    max-width: calc(100vw - 24px);
+    max-height: calc(100dvh - 32px);
+  }
+  .accounts-panel__body {
+    display: grid;
+    min-width: 0;
+    overflow-x: hidden;
+    gap: var(--popup-gap);
+  }
+  .accounts-panel [role='tablist'] {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+    height: 34px;
+    min-height: 34px;
+    padding: 0;
+    border: 0;
+    border-bottom: var(--popup-line);
+    border-radius: 0;
+    background: var(--surface);
+  }
+  .accounts-panel [role='tab'] {
+    display: flex;
+    flex: 0 0 auto;
+    width: auto;
+    max-width: 100%;
+    align-items: center;
+    box-sizing: border-box;
+    min-width: 0;
+    height: 34px;
+    min-height: 34px;
+    padding: 0 2px;
+    border: 0;
+    justify-content: center;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--muted);
+    font-size: var(--popup-font-size);
+    font-weight: 500;
+  }
+  .accounts-panel [role='tab'][aria-selected='true'] {
+    border-bottom: 1.5px solid var(--accent);
+    background: transparent;
+    color: var(--accent);
+    box-shadow: none;
+  }
+  .accounts-panel [role='tab']:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: -1px;
+  }
+  .accounts-panel
+    [role='tablist']
+    :is(.tabs__indicator, [data-slot='tabs-indicator'], [data-slot='indicator']) {
+    display: none;
+  }
+  .accounts-panel [role='tabpanel'] {
+    min-width: 0;
+    padding-top: var(--popup-gap);
+  }
+  .accounts-panel__mode {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 6px 8px;
+    border: var(--popup-line);
+    border-radius: var(--radius);
+  }
+  .accounts-panel__mode .accounts-panel__muted {
+    flex: 1 1 180px;
+  }
+  .accounts-panel__mode .chip {
+    border-radius: 4px;
+  }
+  .accounts-panel__muted {
+    margin: 0;
+    color: var(--muted);
+    font-size: 10px;
+  }
+}

@@ -1,0 +1,10 @@
+//@version=6
+indicator("AI JS and Python habits", overlay = true);
+showLevels = input.bool(True, "Show levels");
+float lastHigh = null;
+ph = ta.pivothigh(high, 5, 5);
+if not na(ph)
+    lastHigh := ph;
+elif close > open
+    lastHigh := lastHigh;
+plot(showLevels ? ta.valuewhen(not na(ph), ph, 0) : null, "Swing high", color.red, style = plot.style_stepline);

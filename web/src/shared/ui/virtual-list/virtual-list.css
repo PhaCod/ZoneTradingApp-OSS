@@ -1,0 +1,7 @@
+@layer components {
+  .zt-scroll-area [data-overlayscrollbars-viewport][data-virtual-scroll],
+  [data-virtual-scroll] {
+    scroll-behavior: auto;
+    overflow-anchor: none;
+  }
+}

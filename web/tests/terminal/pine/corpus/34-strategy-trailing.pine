@@ -1,0 +1,15 @@
+//@version=5
+strategy("Breakout Trailing Stop", overlay=true, default_qty_type=strategy.percent_of_equity, default_qty_value=100, commission_value=0.1)
+len = input.int(20)
+trailPts = input.int(50, "Trail points")
+trailOff = input.int(20, "Trail offset")
+hh = ta.highest(high, len)[1]
+ll = ta.lowest(low, len)[1]
+if close > hh
+    strategy.entry("BO Long", strategy.long)
+if close < ll
+    strategy.close("BO Long", comment="Breakdown")
+strategy.exit("Trail", "BO Long", trail_points=trailPts, trail_offset=trailOff, loss=100)
+strategy.order("Scale", strategy.long, qty=1, when=false)
+plot(hh, "HH", color=color.green)
+plot(ll, "LL", color=color.red)

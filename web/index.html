@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link
+      rel="icon"
+      type="image/png"
+      href="/branding/zonet-logo.png"
+    />
+    <script>
+      (() => {
+        let preference;
+        let owner;
+        try {
+          const session = JSON.parse(
+            localStorage.getItem('zonetrading.session') || 'null',
+          );
+          owner = typeof session?.user?.id === 'string' ? session.user.id : undefined;
+          preference = localStorage.getItem(
+            owner ? `zonetrading.theme.${owner}` : 'zonetrading.theme',
+          );
+        } catch {
+          /* Storage can be unavailable. */
+        }
+        const theme =
+          preference === 'light' || preference === 'dark'
+            ? preference
+            : matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light';
+        document.documentElement.dataset.theme = theme;
+        try {
+          const settings = JSON.parse(
+            localStorage.getItem(
+              owner ? `zonetrading.appearance.${owner}` : 'zonetrading.appearance',
+            ) || 'null',
+          );
+          if (settings && /^#[\da-f]{6}$/i.test(settings.accent))
+            document.documentElement.style.setProperty('--accent', settings.accent);
+          const locale = JSON.parse(localStorage.getItem('zonetrading.locale') || 'null');
+          document.documentElement.lang =
+            locale === 'vi' || (!locale && navigator.language.startsWith('vi'))
+              ? 'vi'
+              : 'en';
+        } catch {
+          /* Invalid or unavailable preferences use the defaults. */
+        }
+        document.querySelector('link[rel="icon"]').href =
+          theme === 'dark'
+            ? '/branding/zonet-logo-white.svg'
+            : '/branding/zonet-logo.png';
+        document.querySelector('link[rel="icon"]').type =
+          theme === 'dark' ? 'image/svg+xml' : 'image/png';
+      })();
+    </script>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    />
+    <meta
+      name="description"
+      content="ZoneTrading platform foundation and isolated component playground"
+    />
+    <meta
+      name="color-scheme"
+      content="light dark"
+    />
+    <title>ZoneTrading</title>
+    <style>
+      html {
+        background: #f7f7f8;
+      }
+      html[data-theme='dark'] {
+        background: #080808;
+      }
+      body {
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script
+      type="module"
+      src="/src/main.tsx"
+    ></script>
+  </body>
+</html>

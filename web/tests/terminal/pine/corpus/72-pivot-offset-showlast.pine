@@ -1,0 +1,15 @@
+//@version=6
+indicator("Pivot Highlights", overlay=true)
+leftBars = input.int(5, "Left Bars", minval=1)
+rightBars = input.int(5, "Right Bars", minval=1)
+ph = ta.pivothigh(high, leftBars, rightBars)
+pl = ta.pivotlow(low, leftBars, rightBars)
+// Shift the highlight back onto the pivot bar itself.
+bgcolor(not na(ph) ? color.new(color.red, 80) : na, offset=-rightBars, title="Pivot High BG")
+bgcolor(not na(pl) ? color.new(color.green, 80) : na, offset=-rightBars, title="Pivot Low BG")
+barcolor(not na(ph) ? color.orange : na, offset=-rightBars)
+plotshape(not na(ph), "PH", shape.triangledown, location.abovebar, color.red, offset=-rightBars, show_last=200)
+plotshape(not na(pl), "PL", shape.triangleup, location.belowbar, color.green, offset=-rightBars, show_last=200)
+ema = ta.ema(close, 50)
+plot(ema, "EMA 50", color.yellow, 2, trackprice=true, show_last=300, linestyle=plot.linestyle_dashed)
+plotarrow(ta.change(ema) > 0 ? 1 : -1, "Slope", show_last=50, display=display.pane)

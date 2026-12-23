@@ -1,0 +1,4 @@
+# Keep hash-verified corpora and pinned JSON guides strictly LF across Windows/macOS/Linux
+*.compact.json text eol=lf
+core/BE/vendor/openmobius/knowledge_base/** text eol=lf
+core/BE/chart_assistant_pine_guide.json text eol=lf

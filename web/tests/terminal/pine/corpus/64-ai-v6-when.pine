@@ -1,0 +1,8 @@
+//@version=6
+strategy("AI v6 with when=", overlay = true)
+fast = ta.sma(close, 10)
+slow = ta.sma(close, 30)
+strategy.entry("Long", strategy.long, when = ta.crossover(fast, slow))
+strategy.close("Long", when = ta.crossunder(fast, slow))
+plot(fast, color = color.green)
+plot(slow, color = color.red)

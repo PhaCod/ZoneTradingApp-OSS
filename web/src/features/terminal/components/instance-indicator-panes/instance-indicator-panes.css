@@ -1,0 +1,13 @@
+@layer components {
+  .terminal-indicator-panes {
+    display: flex;
+    min-height: 80px;
+    min-width: 0;
+    flex: none;
+    flex-direction: column;
+    overflow: auto;
+  }
+  .terminal-indicator-panes .oscillator-pane {
+    flex: 1 0 96px;
+  }
+}

@@ -1,0 +1,103 @@
+@layer components {
+  /* Rows reuse the Chart settings row/group classes; only the toolbar, key
+     chips and icon actions are specific to this tab. */
+  .chart-settings-dialog .shortcut-settings {
+    display: grid;
+    gap: 12px;
+  }
+
+  .chart-settings-dialog .shortcut-settings__toolbar {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .chart-settings-dialog .shortcut-settings__search {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .chart-settings-dialog .shortcut-settings__search-field {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .chart-settings-dialog .shortcut-settings__reset-all,
+  .chart-settings-dialog .shortcut-settings__icon {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--muted);
+  }
+
+  .chart-settings-dialog .shortcut-settings__reset-all {
+    flex-shrink: 0;
+    height: var(--cs-control-height, 24px);
+    min-height: var(--cs-control-height, 24px);
+    gap: 5px;
+    padding: 0 7px;
+    border-radius: var(--cs-control-radius, 4px);
+    font-size: 11px;
+    font-weight: 400;
+  }
+
+  .chart-settings-dialog .shortcut-settings__icon {
+    width: 24px;
+    min-width: 24px;
+    height: 24px;
+    min-height: 24px;
+    border-radius: var(--cs-control-radius, 4px);
+  }
+
+  .chart-settings-dialog
+    :is(.shortcut-settings__reset-all, .shortcut-settings__icon):not(:disabled):hover {
+    background: var(--cs-hover);
+    color: var(--foreground);
+  }
+
+  .chart-settings-dialog .shortcut-settings__hint,
+  .chart-settings-dialog .shortcut-settings__empty {
+    margin: 0;
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.5;
+  }
+
+  .chart-settings-dialog .shortcut-settings__alert {
+    font-size: 11px;
+  }
+
+  .chart-settings-dialog .shortcut-settings__group {
+    display: grid;
+  }
+
+  .chart-settings-dialog .shortcut-settings__controls {
+    gap: 2px;
+  }
+
+  .chart-settings-dialog .shortcut-settings__fixed {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+    font-size: 10px;
+  }
+
+  /* Fixed keys use the same chip as the recorder (chord-recorder.css). */
+  .chart-settings-dialog .shortcut-settings__fixed kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 32px;
+    height: var(--cs-control-height, 24px);
+    padding: 0 7px;
+    border: var(--cs-line, 1px solid var(--border));
+    border-radius: var(--cs-control-radius, 4px);
+    background: var(--field-background, var(--surface));
+    color: var(--foreground);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 500;
+  }
+}

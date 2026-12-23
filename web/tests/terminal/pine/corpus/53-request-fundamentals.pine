@@ -1,0 +1,10 @@
+//@version=5
+indicator("Fundamentals Overlay", overlay=false)
+eps = request.earnings(syminfo.tickerid, earnings.actual, ignore_invalid_symbol=true)
+div = request.dividends(syminfo.tickerid, dividends.gross, ignore_invalid_symbol=true)
+rev = request.financial(syminfo.tickerid, "TOTAL_REVENUE", "FQ", ignore_invalid_symbol=true)
+gdp = request.economic("US", "GDP", ignore_invalid_symbol=true)
+plot(eps, "EPS")
+plot(div, "Dividend")
+plot(rev, "Revenue")
+plot(gdp, "GDP")

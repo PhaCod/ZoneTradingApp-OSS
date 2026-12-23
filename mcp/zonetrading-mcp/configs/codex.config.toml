@@ -1,0 +1,7 @@
+[mcp_servers.zonetrading]
+command = "node"
+args = ["mcp/zonetrading-mcp/src/index.mjs"]
+
+[mcp_servers.zonetrading.env]
+ZONETRADING_API_URL = "http://127.0.0.1:3000"
+ZONETRADING_AGENT_TOKEN = "zt_pat_REPLACE_WITH_YOUR_TOKEN"

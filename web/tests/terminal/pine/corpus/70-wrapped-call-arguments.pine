@@ -1,0 +1,10 @@
+//@version=6
+indicator("Calls wrapped", overlay = true)
+if barstate.islast
+    label.new(
+        bar_index,
+        high,
+        "Hi",
+        style = label.style_label_down
+    )
+plot(close)

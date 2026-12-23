@@ -1,0 +1,165 @@
+{
+  "_note": "Best-effort list of well-known brokers and common MT5 server names, compiled by hand. Brokers rename, add and retire servers; this list can be outdated or incomplete. It is not from MetaQuotes. Servers the terminals on this machine have used are always listed first. Custom entries belong in user-brokers.json in the app data folder.",
+  "updated": "2026-12-05",
+  "brokers": [
+    {
+      "name": "IC Markets",
+      "aliases": ["ICMarketsSC", "ICMarketsEU", "ICMarkets"],
+      "servers": [
+        "ICMarketsSC-Demo",
+        "ICMarketsSC-Live",
+        "ICMarketsSC-MT5",
+        "ICMarketsSC-MT5-2",
+        "ICMarketsSC-MT5-4",
+        "ICMarketsEU-Demo",
+        "ICMarketsEU-Live"
+      ]
+    },
+    {
+      "name": "Exness",
+      "aliases": ["Exness"],
+      "servers": [
+        "Exness-MT5Trial",
+        "Exness-MT5Trial2",
+        "Exness-MT5Trial3",
+        "Exness-MT5Trial4",
+        "Exness-MT5Trial5",
+        "Exness-MT5Trial6",
+        "Exness-MT5Trial7",
+        "Exness-MT5Trial8",
+        "Exness-MT5Trial9",
+        "Exness-MT5Trial10",
+        "Exness-MT5Real",
+        "Exness-MT5Real2",
+        "Exness-MT5Real3",
+        "Exness-MT5Real4",
+        "Exness-MT5Real5",
+        "Exness-MT5Real6",
+        "Exness-MT5Real7",
+        "Exness-MT5Real8"
+      ]
+    },
+    {
+      "name": "Pepperstone",
+      "aliases": ["Pepperstone", "PepperstoneUK"],
+      "servers": [
+        "Pepperstone-Demo",
+        "Pepperstone-MT5-Live01",
+        "Pepperstone-MT5-Live02"
+      ]
+    },
+    {
+      "name": "FTMO",
+      "aliases": ["FTMO"],
+      "servers": [
+        "FTMO-Demo",
+        "FTMO-Demo2",
+        "FTMO-Server",
+        "FTMO-Server2",
+        "FTMO-Server3",
+        "FTMO-Server4"
+      ]
+    },
+    {
+      "name": "FundedNext",
+      "aliases": ["FundedNext"],
+      "servers": ["FundedNext-Server", "FundedNext-Server 2", "FundedNext-Server 3"]
+    },
+    {
+      "name": "XM",
+      "aliases": ["XMGlobal", "XM"],
+      "servers": [
+        "XMGlobal-MT5",
+        "XMGlobal-MT5 2",
+        "XMGlobal-MT5 3",
+        "XMGlobal-MT5 5",
+        "XMGlobal-MT5 6",
+        "XMGlobal-MT5 7"
+      ]
+    },
+    {
+      "name": "RoboForex",
+      "aliases": ["RoboForex"],
+      "servers": ["RoboForex-ECN", "RoboForex-Pro", "RoboForex-Demo"]
+    },
+    {
+      "name": "Tickmill",
+      "aliases": ["Tickmill", "TickmillUK", "TickmillEU"],
+      "servers": ["Tickmill-Demo", "Tickmill-Live"]
+    },
+    {
+      "name": "FXTM",
+      "aliases": ["ForexTimeFXTM", "FXTM"],
+      "servers": ["ForexTimeFXTM-Demo", "ForexTimeFXTM-Live"]
+    },
+    {
+      "name": "Vantage",
+      "aliases": ["VantageInternational", "Vantage"],
+      "servers": [
+        "VantageInternational-Demo",
+        "VantageInternational-Live",
+        "VantageInternational-Live 2"
+      ]
+    },
+    {
+      "name": "Admirals",
+      "aliases": ["AdmiralsGroup", "AdmiralMarkets", "Admirals"],
+      "servers": [
+        "AdmiralsGroup-Demo",
+        "AdmiralsGroup-Live",
+        "AdmiralMarkets-Demo",
+        "AdmiralMarkets-Live"
+      ]
+    },
+    {
+      "name": "OANDA",
+      "aliases": ["OANDA"],
+      "servers": ["OANDA-Demo-1", "OANDA-Live-1"]
+    },
+    {
+      "name": "IG",
+      "aliases": ["IG"],
+      "servers": ["IG-DEMO", "IG-LIVE"]
+    },
+    {
+      "name": "Fusion Markets",
+      "aliases": ["FusionMarkets", "Fusion"],
+      "servers": ["FusionMarkets-Demo", "FusionMarkets-Live"]
+    },
+    {
+      "name": "Eightcap",
+      "aliases": ["Eightcap"],
+      "servers": ["Eightcap-Demo", "Eightcap-Live"]
+    },
+    {
+      "name": "ThinkMarkets",
+      "aliases": ["ThinkMarkets"],
+      "servers": ["ThinkMarkets-Demo", "ThinkMarkets-Live"]
+    },
+    {
+      "name": "Axi",
+      "aliases": ["AxiTrader", "Axi"],
+      "servers": ["AxiTrader-Demo", "AxiTrader-Live"]
+    },
+    {
+      "name": "HFM",
+      "aliases": ["HFMarketsGlobal", "HFMarketsSV", "HFM"],
+      "servers": ["HFMarketsGlobal-Demo", "HFMarketsGlobal-Live"]
+    },
+    {
+      "name": "FBS",
+      "aliases": ["FBS"],
+      "servers": ["FBS-Demo", "FBS-Real"]
+    },
+    {
+      "name": "Alpari",
+      "aliases": ["Alpari"],
+      "servers": ["Alpari-MT5-Demo", "Alpari-MT5"]
+    },
+    {
+      "name": "Deriv",
+      "aliases": ["Deriv"],
+      "servers": ["Deriv-Demo", "Deriv-Server", "Deriv-Server-02"]
+    }
+  ]
+}

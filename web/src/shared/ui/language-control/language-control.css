@@ -1,0 +1,8 @@
+@layer components {
+  .language-control {
+    width: 122px;
+  }
+  .language-control--compact {
+    width: 36px;
+  }
+}

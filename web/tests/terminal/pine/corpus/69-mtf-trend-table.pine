@@ -1,0 +1,17 @@
+//@version=6
+indicator("MTF trend table", overlay = true)
+trend(tf) =>
+    request.security(syminfo.tickerid, tf, close > ta.ema(close, 50) ? 1 : -1)
+t15 = trend("15")
+t60 = trend("60")
+t240 = trend("240")
+tD = trend("D")
+var table tb = table.new(position.top_right, 4, 2, bgcolor = color.new(color.black, 30), border_width = 1, border_color = color.gray)
+cellFor(col, label, v) =>
+    table.cell(tb, col, 0, label, text_color = color.white, text_size = size.small)
+    table.cell(tb, col, 1, v > 0 ? "▲" : "▼", text_color = v > 0 ? color.lime : color.red, text_size = size.small)
+if barstate.islast
+    cellFor(0, "15m", t15)
+    cellFor(1, "1H", t60)
+    cellFor(2, "4H", t240)
+    cellFor(3, "D", tD)

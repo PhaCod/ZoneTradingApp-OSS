@@ -1,0 +1,16 @@
+@theme inline {
+  --color-card: var(--surface);
+  --color-card-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted);
+  --color-primary: var(--accent);
+  --color-primary-foreground: var(--accent-foreground);
+  --color-secondary: var(--surface-secondary);
+  --color-secondary-foreground: var(--foreground);
+  --color-destructive: var(--danger);
+  --color-destructive-foreground: var(--danger-foreground);
+  --color-input: var(--field-background);
+  --color-ring: var(--focus);
+  --color-buy: #17b890;
+  --color-sell: #f0697c;
+  --color-panel-header: var(--surface-secondary);
+}

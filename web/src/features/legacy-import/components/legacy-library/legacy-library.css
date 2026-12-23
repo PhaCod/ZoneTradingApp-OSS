@@ -1,0 +1,73 @@
+@layer components {
+  .modal__dialog.legacy-library {
+    width: min(640px, calc(100vw - 24px));
+    max-width: min(640px, calc(100vw - 24px));
+    border-radius: 16px;
+  }
+  .legacy-library-body {
+    display: grid;
+    gap: 16px;
+    padding-bottom: 20px;
+  }
+  .legacy-library-hint {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+  }
+  .legacy-library-list {
+    height: min(300px, 40dvh);
+  }
+  .legacy-library .legacy-library-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+    height: 62px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--foreground);
+    text-align: left;
+    font-size: 12px;
+  }
+  .legacy-library-item > span {
+    display: grid;
+    gap: 5px;
+    flex: 1;
+    min-width: 0;
+  }
+  .legacy-library-item strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 500;
+  }
+  .legacy-library-item > span > span {
+    color: var(--muted);
+    font-weight: 400;
+    font-size: 11px;
+  }
+  .legacy-library-item > svg {
+    flex: none;
+    color: var(--muted);
+  }
+  .legacy-library-empty {
+    display: grid;
+    justify-items: center;
+    place-content: center;
+    min-height: 180px;
+    margin: 0;
+    padding: 20px;
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+    line-height: 1.7;
+  }
+  .legacy-import-error {
+    margin: 0;
+    font-size: 12px;
+    color: var(--danger);
+  }
+}

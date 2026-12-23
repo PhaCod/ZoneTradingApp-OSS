@@ -1,0 +1,196 @@
+/* Account-independent positions table. The BottomPanel owns scrolling. */
+.terminal-positions-table {
+  --position-row-height: 28px;
+  --position-header-height: 26px;
+  --position-action-size: 24px;
+  --position-line: 0.5px;
+  width: 100%;
+  min-width: 700px;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: var(--foreground);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+}
+
+.terminal-positions-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  height: var(--position-header-height);
+  padding: 4px 8px;
+  background: var(--surface);
+  border-bottom: var(--position-line) solid var(--border);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.terminal-positions-table td {
+  box-sizing: border-box;
+  height: var(--position-row-height);
+  padding: 2px 8px;
+  border-bottom: var(--position-line) solid
+    color-mix(in srgb, var(--border) 50%, transparent);
+  text-align: left;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.terminal-positions-table :is(th, td):nth-child(n + 3):nth-child(-n + 8) {
+  text-align: right;
+}
+
+.terminal-positions-table :is(th, td):last-child {
+  text-align: right;
+  width: 124px;
+}
+
+.terminal-positions-table tbody tr:hover {
+  background: color-mix(in srgb, var(--foreground) 4%, transparent);
+}
+
+.terminal-positions-table tr[data-selectable='true'] {
+  cursor: pointer;
+}
+
+.terminal-positions-table tr:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.terminal-positions-table .position-symbol,
+.terminal-positions-table .position-pnl {
+  font-weight: 550;
+}
+
+.terminal-positions-table .position-time {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.terminal-positions-table .position-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  cursor: default;
+}
+
+.terminal-positions-table .position-action-trigger {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--position-action-size);
+  height: var(--position-action-size);
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.terminal-positions-table .position-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  box-sizing: border-box;
+  width: var(--position-action-size);
+  min-width: var(--position-action-size);
+  height: var(--position-action-size);
+  min-height: var(--position-action-size);
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.terminal-positions-table .position-action svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  pointer-events: none;
+}
+
+.terminal-positions-table .position-action:not(:disabled):hover {
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
+  color: var(--foreground);
+}
+
+.terminal-positions-table .position-action[data-tone='danger'] {
+  color: var(--sell, var(--danger, #ef5350));
+}
+
+.terminal-positions-table .position-action[data-tone='danger']:not(:disabled):hover {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  color: var(--sell, var(--danger, #ef5350));
+}
+
+.terminal-positions-table .position-action[data-tone='confirm'] {
+  color: var(--accent);
+}
+
+.terminal-positions-table .position-action[data-tone='confirm']:not(:disabled):hover {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.terminal-positions-table .position-action:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.terminal-positions-table .position-action:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.terminal-positions-table .position-partial-input {
+  box-sizing: border-box;
+  width: 62px;
+  min-width: 0;
+  height: 24px;
+  min-height: 24px;
+  padding: 0 5px;
+  border: var(--position-line) solid var(--border);
+  border-radius: 4px;
+  color: var(--foreground);
+  background: var(--field-background, var(--surface));
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  box-shadow: none;
+}
+
+.terminal-positions-table .position-partial-input:focus {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.terminal-positions-table .position-partial-input::-webkit-inner-spin-button,
+.terminal-positions-table .position-partial-input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.terminal-positions-table .position-partial-input {
+  appearance: textfield;
+}
+
+.positions-table-empty {
+  display: grid;
+  place-content: center;
+  min-height: 76px;
+  height: 100%;
+  padding: 10px;
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+}

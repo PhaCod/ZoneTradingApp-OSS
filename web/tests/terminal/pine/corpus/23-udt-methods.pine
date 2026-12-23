@@ -1,0 +1,45 @@
+//@version=5
+indicator("Order Block UDT", overlay=true, max_boxes_count=100)
+
+type OrderBlock
+    float top
+    float bottom
+    int startBar
+    bool bullish = true
+    box bx = na
+
+method extend(OrderBlock this, int toBar) =>
+    if not na(this.bx)
+        box.set_right(this.bx, toBar)
+    this
+
+method isMitigated(OrderBlock this, float price) =>
+    this.bullish ? price < this.bottom : price > this.top
+
+var array<OrderBlock> blocks = array.new<OrderBlock>()
+
+bullEngulf = close > open and close[1] < open[1] and close > open[1] and open < close[1]
+bearEngulf = close < open and close[1] > open[1] and close < open[1] and open > close[1]
+
+if bullEngulf
+    ob = OrderBlock.new(high[1], low[1], bar_index - 1, true)
+    ob.bx := box.new(bar_index - 1, ob.top, bar_index, ob.bottom, border_color=color.green, bgcolor=color.new(color.green, 85))
+    blocks.push(ob)
+if bearEngulf
+    ob = OrderBlock.new(top=high[1], bottom=low[1], startBar=bar_index - 1, bullish=false)
+    ob.bx := box.new(bar_index - 1, ob.top, bar_index, ob.bottom, border_color=color.red, bgcolor=color.new(color.red, 85))
+    blocks.push(ob)
+
+if blocks.size() > 0
+    for i = blocks.size() - 1 to 0
+        ob = blocks.get(i)
+        if ob.isMitigated(close)
+            box.delete(ob.bx)
+            blocks.remove(i)
+        else
+            ob.extend(bar_index)
+
+while blocks.size() > 10
+    old = blocks.shift()
+    box.delete(old.bx)
+plot(blocks.size(), "Active OBs", display=display.data_window)

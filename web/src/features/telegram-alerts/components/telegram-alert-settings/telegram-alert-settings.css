@@ -1,0 +1,104 @@
+@layer components {
+  /* Same density as the Appearance popover beside it in the account menu. */
+  .telegram-alert-popover {
+    width: min(264px, calc(100dvw - 24px));
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  .telegram-alert-popover .telegram-alert-content {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding: 8px !important;
+  }
+
+  .telegram-alert-popover .popover__heading {
+    margin: 2px 3px 1px;
+    color: var(--foreground);
+    font-size: 12px !important;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .telegram-alert-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .telegram-alert-panel .zt-field {
+    gap: 4px;
+  }
+
+  .telegram-alert-panel .zt-field label,
+  .telegram-alert-panel .zt-field .label {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  .telegram-alert-panel .zt-field input {
+    height: 30px;
+    min-height: 30px;
+    padding: 0 8px;
+    border: 0.5px solid var(--border);
+    border-radius: 5px;
+    font-size: 11px;
+  }
+
+  .telegram-alert-panel .zt-field .description,
+  .telegram-alert-panel .zt-field [data-slot='description'] {
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.4;
+  }
+
+  .telegram-alert-panel .switch,
+  .telegram-alert-panel .switch * {
+    font-size: 11px;
+  }
+
+  .telegram-alert-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  .telegram-alert-actions .button {
+    height: 26px;
+    min-height: 26px;
+    padding: 0 10px;
+    border-radius: 5px;
+    font-size: 11px;
+  }
+
+  .telegram-alert-status,
+  .telegram-alert-note {
+    margin: 0;
+    padding: 0 3px;
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.4;
+  }
+
+  .telegram-alert-note {
+    padding-top: 6px;
+    border-top: 0.5px solid var(--border);
+  }
+
+  .telegram-alert-state {
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  /* Icon · label · On/Off · chevron on one row of the account menu. */
+  .profile-menu .profile-setting-action.telegram-alert-trigger {
+    grid-template-columns: var(--profile-icon-size) minmax(0, 1fr) auto auto;
+    column-gap: 8px;
+  }
+}

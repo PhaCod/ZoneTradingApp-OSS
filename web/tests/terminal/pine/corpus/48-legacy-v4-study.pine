@@ -1,0 +1,11 @@
+//@version=4
+study("Legacy RSI Bands", overlay=false)
+len = input(14, title="Length", type=input.integer)
+src = input(close, title="Source", type=input.source)
+upper = input(70, title="Upper")
+r = rsi(src, len)
+col = r > upper ? color.red : color.blue
+plot(r, color=col, transp=0, linewidth=2)
+hline(upper)
+hline(100 - upper)
+bgcolor(r > upper ? color.red : na, transp=85)

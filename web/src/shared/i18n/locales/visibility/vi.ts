@@ -1,0 +1,28 @@
+import type { visibilityEn } from './en.ts';
+
+export const visibilityVi: Record<keyof typeof visibilityEn, string> = {
+  indicatorVisibility: 'Hiển thị',
+  visibilityShowIndicator: 'Hiển thị chỉ báo',
+  visibilityAllTimeframes: 'Hiển thị trên mọi khung thời gian',
+  visibilityTimeframes: 'Khung thời gian',
+  visibilityQuickSelect: 'Chọn nhanh',
+  visibilityAll: 'Tất cả',
+  visibilityNone: 'Bỏ chọn',
+  visibilityCurrentOnly: 'Chỉ khung hiện tại',
+  visibilityHigher: 'Khung này trở lên',
+  visibilityLower: 'Khung này trở xuống',
+  visibilitySeconds: 'Giây',
+  visibilityMinutes: 'Phút',
+  visibilityHours: 'Giờ',
+  visibilityDays: 'Ngày & tuần',
+  visibilityShownEverywhere: 'Hiển thị trên mọi khung thời gian',
+  visibilityHiddenEverywhere: 'Ẩn trên mọi khung thời gian',
+  visibilityIndicatorHidden: 'Chỉ báo đang ẩn trên mọi khung thời gian',
+  visibilityShownOn: 'Hiển thị trên',
+  visibilityCurrentShown: 'Đang hiển thị trên biểu đồ này',
+  visibilityCurrentHidden: 'Đang ẩn trên biểu đồ này',
+  visibilityCurrentTimeframe: 'Khung thời gian hiện tại của biểu đồ',
+  visibilityModeAll: 'Mọi khung',
+  visibilityModeCustom: 'Tùy chọn',
+  visibilityIndicatorHint: 'Tắt để ẩn chỉ báo mà vẫn giữ nguyên cài đặt',
+};

@@ -1,0 +1,30 @@
+@layer components {
+  .trading-connection {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    padding: 4px 8px;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .trading-connection > svg {
+    color: var(--accent);
+    flex-shrink: 0;
+    margin-top: 0;
+  }
+  .trading-connection > div {
+    flex: 1;
+    min-width: 0;
+  }
+  .trading-connection p {
+    color: var(--muted);
+    font-size: 9px;
+    line-height: 1.4;
+  }
+  .trading-connection .zt-button {
+    flex-shrink: 0;
+    width: 26px;
+    min-width: 26px;
+    height: 26px;
+    padding: 0;
+  }
+}

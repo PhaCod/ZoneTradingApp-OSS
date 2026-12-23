@@ -1,0 +1,54 @@
+@layer components {
+  .python-journal {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 11px;
+  }
+
+  .python-journal__row {
+    display: grid;
+    grid-template-columns: 14px 130px minmax(0, 1fr);
+    align-items: baseline;
+    column-gap: 8px;
+    padding: 6px 2px;
+  }
+
+  .python-journal__row + .python-journal__row {
+    border-top: var(--popup-line);
+  }
+
+  .python-journal__icon {
+    align-self: center;
+    color: var(--success);
+  }
+
+  .python-journal__row[data-ok='false'] .python-journal__icon {
+    color: var(--danger);
+  }
+
+  .python-journal__time {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .python-journal__action {
+    color: var(--foreground);
+  }
+
+  .python-journal__detail {
+    grid-column: 3;
+    overflow-wrap: anywhere;
+    color: var(--muted);
+    font-size: 10px;
+  }
+
+  .python-journal__empty {
+    margin: 0;
+    padding: 18px 0;
+    color: var(--muted);
+    text-align: center;
+  }
+}

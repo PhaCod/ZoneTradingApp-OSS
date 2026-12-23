@@ -1,0 +1,45 @@
+export const pineEn = {
+  pineEditor: 'Pine editor',
+  pineNew: 'New Pine script',
+  pineSource: 'Pine source',
+  pineCompile: 'Check script',
+  pineApply: 'Apply to chart',
+  pineAddCopy: 'Add as Pine copy',
+  pineCompiled: 'Compiled successfully',
+  pineChecking: 'Checking script…',
+  pineSourceLabel: 'Pine Script source',
+  pineInputs: 'Script inputs',
+  pineNativeHint:
+    'Your existing indicator stays unchanged. Add a separate Pine instance to test or edit its source.',
+  pineReferenceHint:
+    'Original Pine reference. Later native improvements may differ; compare the Pine copy before replacing your existing indicator.',
+  pineNativeLibraryHint:
+    'This Pine script uses ZoneTrading’s trusted SMC library to retain all 17 models. It requires ZoneTrading and cannot run unchanged on TradingView.',
+  pineEmptyInputs: 'This script has no configurable inputs.',
+  pineUntitled: 'Untitled script',
+  pineNotChecked: 'Check the script before applying',
+  pineColumn: 'Col',
+  pineSpaces: 'Spaces',
+  pineModified: 'Changes not yet applied',
+  pineFind: 'Find in script',
+  pineFindPlaceholder: 'Find…',
+  pineMatchCase: 'Match case',
+  pineMatches: 'Search matches',
+  pineNextMatch: 'Next match',
+  pinePreviousMatch: 'Previous match',
+  pineCloseFind: 'Close search',
+  pineWrapLines: 'Wrap lines',
+  pineExpandEditor: 'Expand editor',
+  pineRestoreEditor: 'Restore editor size',
+  pineLine: 'Line',
+  pineLegacyHint:
+    'Legacy Pine v{version} syntax runs with the Pine v4 rules. Your source is saved unchanged.',
+  pineStrategyHint:
+    'Strategy results are simulated inside Pine. They do not place account orders.',
+  pineDownload: 'Download .pine',
+  pineImport: 'Open .pine',
+  pineFileError:
+    'Could not read this Pine file, or its source exceeds 200,000 characters.',
+  pineInputGroup: 'Input group',
+  pineCodeUnchanged: 'Check the current source before applying.',
+};

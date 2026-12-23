@@ -1,0 +1,11 @@
+//@version=5
+indicator(title="MACD Histogram Colors", shorttitle="MACD+", overlay=false)
+fast = input.int(12, "Fast Length")
+slow = input.int(26, "Slow Length")
+sig = input.int(9, "Signal Smoothing", minval=1, maxval=50)
+[macdLine, signalLine, hist] = ta.macd(close, fast, slow, sig)
+histColor = hist >= 0 ? (hist[1] < hist ? #26A69A : #B2DFDB) : (hist[1] < hist ? #FFCDD2 : #FF5252)
+plot(hist, title="Histogram", style=plot.style_columns, color=histColor)
+plot(macdLine, title="MACD", color=#2962FF)
+plot(signalLine, title="Signal", color=#FF6D00)
+hline(0, "Zero Line", color=color.new(#787B86, 50))

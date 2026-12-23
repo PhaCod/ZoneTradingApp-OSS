@@ -1,0 +1,22 @@
+.ui-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.ui-stack {
+  display: grid;
+  gap: 18px;
+  width: 100%;
+  max-width: 380px;
+}
+.ui-description {
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.7;
+}
+.ui-skeleton-group {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+}

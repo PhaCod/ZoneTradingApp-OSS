@@ -1,0 +1,10 @@
+//@version=6
+indicator("EMA", overlay=true)
+period = input.int(50, "Period", minval=1, maxval=10000)
+ink = input.color(#f59e0b, "Color")
+width = input.int(1, "Line width", minval=1, maxval=4)
+// Preserve ZoneTrading's full-window SMA seed rather than ta.ema's first price.
+seed = ta.sma(close, period)
+var float average = na
+average := na(average) ? seed : close * (2.0 / (period + 1)) + average * (1 - 2.0 / (period + 1))
+plot(average, "EMA", color=ink, linewidth=width)

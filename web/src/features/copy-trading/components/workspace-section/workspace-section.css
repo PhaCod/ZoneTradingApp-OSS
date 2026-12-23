@@ -1,0 +1,37 @@
+@layer components {
+  .workspace-section,
+  .workspace-section__list {
+    display: grid;
+    gap: 6px;
+  }
+  .workspace-section__actions {
+    display: flex;
+    gap: 6px;
+  }
+  .workspace-section__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .workspace-section__list > li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px;
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .workspace-section__list > li[data-active='true'] {
+    background: var(--popup-active);
+  }
+  .workspace-section__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .workspace-section__meta {
+    color: var(--muted);
+    font-size: 10px;
+  }
+}

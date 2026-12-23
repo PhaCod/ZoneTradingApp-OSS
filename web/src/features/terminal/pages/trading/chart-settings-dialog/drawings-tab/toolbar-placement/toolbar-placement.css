@@ -1,0 +1,126 @@
+.chart-settings-dialog .toolbar-placement {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: var(--cs-divider);
+}
+.chart-settings-dialog .toolbar-placement__diagram {
+  position: relative;
+  flex: none;
+  width: 92px;
+  height: 70px;
+  overflow: hidden;
+  border: var(--cs-line);
+  border-radius: 5px;
+  background: var(--background);
+}
+.chart-settings-dialog .toolbar-placement__grid {
+  position: absolute;
+  inset: 7px;
+  opacity: 0.5;
+  background-image:
+    linear-gradient(var(--border) 0.5px, transparent 0.5px),
+    linear-gradient(90deg, var(--border) 0.5px, transparent 0.5px);
+  background-size: 14px 14px;
+}
+.chart-settings-dialog .toolbar-placement__rail {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 3px;
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  border: 0.5px solid color-mix(in srgb, var(--accent) 40%, var(--border));
+  border-radius: 3px;
+  transition: inset 150ms ease;
+}
+.chart-settings-dialog .toolbar-placement__rail i {
+  width: 3px;
+  height: 3px;
+  border-radius: 1px;
+  background: var(--accent);
+}
+.chart-settings-dialog .toolbar-placement__rail[data-vertical='true'] {
+  flex-direction: column;
+}
+.chart-settings-dialog .toolbar-placement__rail[data-edge='left'] {
+  inset: 4px auto 4px 4px;
+}
+.chart-settings-dialog .toolbar-placement__rail[data-edge='right'] {
+  inset: 4px 4px 4px auto;
+}
+.chart-settings-dialog .toolbar-placement__rail[data-edge='top'] {
+  inset: 4px 4px auto 4px;
+}
+.chart-settings-dialog .toolbar-placement__rail[data-edge='bottom'] {
+  inset: auto 4px 4px 4px;
+}
+.chart-settings-dialog .toolbar-placement__rail[data-edge='floating'] {
+  top: 12px;
+  left: 14px;
+}
+.chart-settings-dialog .toolbar-placement__title {
+  margin: 0 0 3px;
+  font-size: 11px;
+  font-weight: 500;
+}
+.chart-settings-dialog .toolbar-placement__hint {
+  margin: 0 0 7px;
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.chart-settings-dialog .toolbar-placement__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.chart-settings-dialog .toolbar-placement__options .toolbar-placement__option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  box-sizing: border-box;
+  min-height: 26px;
+  height: 26px;
+  padding: 0 7px;
+  border: var(--cs-line);
+  border-radius: 4px;
+  color: var(--muted);
+  background: transparent;
+  font-size: 11px;
+  font-weight: 400;
+  box-shadow: none;
+}
+.chart-settings-dialog .toolbar-placement__options .toolbar-placement__option:hover {
+  background: var(--cs-hover);
+  color: var(--foreground);
+}
+.chart-settings-dialog
+  .toolbar-placement__options
+  .toolbar-placement__option.is-selected {
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--border));
+  background: var(--cs-active);
+  color: var(--accent);
+}
+.chart-settings-dialog .toolbar-placement__option:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+@media (max-width: 639px) {
+  .chart-settings-dialog .toolbar-placement {
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .chart-settings-dialog .toolbar-placement__diagram {
+    width: 60px;
+    height: 60px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chart-settings-dialog .toolbar-placement__rail {
+    transition: none;
+  }
+}

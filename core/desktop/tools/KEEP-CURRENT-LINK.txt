@@ -1,0 +1,28 @@
+GIU LINK SHARE HIEN TAI KHI CAP NHAT (KHONG TAO TUNNEL MOI)
+
+Ban cu chua co tinh nang giu tunnel khi Thoat. Khong bam Thoat hoac Tat chia se
+o ban cu neu can giu link hien tai. Khong thay the/xoa thu muc ban cu dang chay.
+
+1. Giai nen TRON BO ban moi vao mot thu muc KHAC.
+2. Trong ban cu: tab May chu -> Dung may chu. KHONG tat Share.
+3. Tab MT5: chon tung instance -> Dung (chi dung ket noi worker cua ZoneTrading;
+   khong dong terminal MT5, khong tat Algo Trading). Giu launcher cu mo o khay.
+4. Trong thu muc ban moi, chay tools\Update-Keep-Current-Link.cmd.
+5. Dan DUNG link Share cu. Cong cu kiem tra PID/port va chi mo app moi khi server
+   cu/worker cu da dung. Cong cu khong tu dung app, MT5 hay tunnel nao.
+6. App moi se dung lai port va link cu. Trong tab MT5 ban moi, Ket noi/Start cac
+   instance can dung. Lan dau che do chuyen tiep khong tu khoi dong worker.
+
+De mo lai ban moi trong khi van giu link CU, tiep tuc dung cong cu .cmd nay.
+Launcher CU phai tiep tuc mo (an o khay duoc). Vi ban cu nam giu tunnel, tuy chon
+"Giu tunnel chay khi thoat app" trong ban moi khong the sua hanh vi cua ban cu.
+Muon tat tunnel cu: bam Tat chia se trong ban cu. Tat may/thoat ban cu se mat link.
+
+VOI TUNNEL DUOC TAO TU BAN MOI
+Tab Share -> chon "Giu tunnel chay khi thoat app". Sau do co the thoat app moi,
+cap nhat va mo EXE moi binh thuong voi CUNG thu muc du lieu va CUNG port.
+Cloudflared/nhat ky/phien duoc giu trong thu muc du lieu\tunnel; khong nam trong
+thu muc EXE. App mo lai xac minh va nhan dung PID/link. Nut Tat chia se van dung
+tunnel. Khong co cach khoi phuc DUNG Quick Tunnel URL sau khi tien trinh da chet.
+
+Trong luc server dung de cap nhat, link van ton tai nhung web tam thoi mat ket noi.

@@ -1,0 +1,11 @@
+//@version=5
+indicator("Heikin Ashi Overlay", overlay=true)
+haClose = (open + high + low + close) / 4
+var float haOpen = na
+haOpen := na(haOpen[1]) ? (open + close) / 2 : (haOpen[1] + haClose[1]) / 2
+haHigh = math.max(high, math.max(haOpen, haClose))
+haLow = math.min(low, math.min(haOpen, haClose))
+haColor = haClose >= haOpen ? color.new(color.teal, 0) : color.new(color.red, 0)
+plotcandle(haOpen, haHigh, haLow, haClose, "HA", color=haColor, wickcolor=haColor, bordercolor=haColor)
+plotbar(open, high, low, close, "Bars", color=color.new(color.gray, 70))
+barcolor(haClose >= haOpen ? color.lime : color.maroon)

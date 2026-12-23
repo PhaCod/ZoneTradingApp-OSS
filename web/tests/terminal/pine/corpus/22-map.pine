@@ -1,0 +1,12 @@
+//@version=5
+indicator("Map Session Stats", overlay=false)
+var map<string, float> stats = map.new<string, float>()
+map.put(stats, "high", math.max(nz(map.get(stats, "high"), high), high))
+map.put(stats, "low", math.min(nz(map.get(stats, "low"), low), low))
+map.put(stats, "count", nz(map.get(stats, "count")) + 1)
+rangeVal = map.get(stats, "high") - map.get(stats, "low")
+hasKey = map.contains(stats, "count")
+keys = map.keys(stats)
+plot(rangeVal, "Range", color=color.teal)
+plot(map.size(stats), "Keys", display=display.data_window)
+plot(hasKey ? 1 : 0, "Has", display=display.data_window)

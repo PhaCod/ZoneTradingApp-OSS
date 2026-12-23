@@ -1,0 +1,15 @@
+//@version=5
+indicator("ATR Trailing Stop", overlay=true)
+atrLen = input.int(14, "ATR Period")
+mult = input.float(2.5, "Multiplier")
+atr = ta.atr(atrLen)
+nLoss = mult * atr
+var float trail = na
+trail := close > nz(trail[1], 0) and close[1] > nz(trail[1], 0) ? math.max(nz(trail[1]), close - nLoss) :
+     close < nz(trail[1], 0) and close[1] < nz(trail[1], 0) ? math.min(nz(trail[1]), close + nLoss) :
+     close > nz(trail[1], 0) ? close - nLoss : close + nLoss
+pos = 0
+pos := close[1] < nz(trail[1], 0) and close > nz(trail[1], 0) ? 1 : close[1] > nz(trail[1], 0) and close < nz(trail[1], 0) ? -1 : nz(pos[1], 0)
+c = pos == -1 ? color.red : pos == 1 ? color.green : color.blue
+plot(trail, "Trailing Stop", color=c, linewidth=2)
+barcolor(pos == 1 ? color.green : pos == -1 ? color.red : na)

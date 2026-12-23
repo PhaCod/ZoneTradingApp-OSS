@@ -1,0 +1,156 @@
+@import '../../../../../shared/ui/popup-surface/popup-surface.css';
+
+@layer components {
+  /* Floating footprint window at the narrowest Footprint zoom. The frame uses
+     the shared popup-surface tokens; cells keep the compact 11px density. */
+  .footprint-window-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  /* The panel itself is portalled to the viewport, so in multi-chart layouts
+     it may extend over neighbouring panes instead of shrinking to one pane. */
+  .footprint-window-viewport {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .footprint-window {
+    position: absolute;
+    border: var(--popup-line);
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--surface) 94%, transparent);
+    box-shadow: none;
+    color: var(--foreground);
+    font-size: calc(var(--popup-meta-size) * var(--footprint-window-scale, 1));
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    overflow: hidden;
+  }
+
+  /* Dark charts: near-black panel over the heatmap, as in the reference. */
+  :where(.dark, [data-theme='dark']) .footprint-window {
+    background: color-mix(in srgb, var(--surface) 70%, #05070b 28%);
+  }
+
+  .footprint-window__table {
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  .footprint-window__header {
+    height: var(--footprint-window-header);
+    max-width: 0;
+    overflow: hidden;
+    padding: 0 8px;
+    border-bottom: var(--popup-line);
+    font-size: calc(var(--popup-font-size) * var(--footprint-window-scale, 1));
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  .footprint-window__header-meta {
+    margin-left: 6px;
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  .footprint-window__cell {
+    position: relative;
+    width: var(--footprint-window-column);
+    height: var(--footprint-window-row);
+    padding: 0 6px 0 calc(10px * var(--footprint-window-scale, 1));
+    overflow: hidden;
+    text-align: right;
+    text-overflow: clip;
+    white-space: nowrap;
+  }
+
+  .footprint-window__cell[data-hovered-column] {
+    background: var(--popup-hover);
+  }
+
+  .footprint-window__cell[data-hovered-row] {
+    box-shadow:
+      inset 0 -0.5px 0 var(--border),
+      inset 0 0.5px 0 var(--border);
+  }
+
+  .footprint-window__cell[data-imbalance] {
+    font-weight: 700;
+  }
+
+  /* Thin per-column delta/range bar: the candle's high–low rows, with the
+     |delta| share filled from the low (buying) or high (selling) end. */
+  .footprint-window__cell[data-range]::before {
+    position: absolute;
+    top: 0;
+    right: 1px;
+    bottom: 0;
+    width: 2px;
+    background: var(--footprint-window-bar);
+    content: '';
+    opacity: 0.35;
+  }
+
+  /* Mini OHLC candle at the left of each column, so the rows show which part
+     of the candle (wick or body) is being read. */
+  .footprint-window__cell[data-candle]::after {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(4px * var(--footprint-window-scale, 1) - 0.5px);
+    width: 1px;
+    background: var(--footprint-window-candle);
+    content: '';
+  }
+
+  .footprint-window__cell[data-candle='body']::after {
+    left: calc(2px * var(--footprint-window-scale, 1));
+    width: calc(5px * var(--footprint-window-scale, 1));
+  }
+
+  .footprint-window__price {
+    width: var(--footprint-window-price);
+    height: var(--footprint-window-row);
+    padding: 0 6px;
+    border-right: var(--popup-line);
+    color: var(--muted);
+    font-weight: 400;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .footprint-window__price[data-hovered-row] {
+    background: var(--popup-hover);
+    color: var(--foreground);
+  }
+
+  .footprint-window__cell[data-range='filled']::before {
+    opacity: 0.95;
+  }
+
+  .footprint-window__badge {
+    display: inline-block;
+    padding: 1px 2px;
+    border: 1px solid currentcolor;
+    border-radius: 2px;
+  }
+
+  .footprint-window__badge[data-poc] {
+    border-color: #f5c542;
+    background: color-mix(in srgb, #f5c542 18%, transparent);
+  }
+
+  .footprint-window__status {
+    color: var(--muted);
+    text-align: center;
+  }
+}

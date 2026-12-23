@@ -1,0 +1,18 @@
+//@version=5
+indicator("Dashboard Table", overlay=true)
+showTable = input.bool(true, "Show Table")
+tablePos = input.string("Top Right", "Position", options=["Top Right", "Bottom Right", "Top Left"])
+pos = tablePos == "Top Right" ? position.top_right : tablePos == "Bottom Right" ? position.bottom_right : position.top_left
+rsi = ta.rsi(close, 14)
+atr = ta.atr(14)
+trend = close > ta.ema(close, 50) ? "Bullish" : "Bearish"
+var table dash = table.new(pos, 2, 4, bgcolor=color.new(color.black, 20), border_width=1, border_color=color.gray, frame_color=color.gray, frame_width=1)
+if barstate.islast and showTable
+    table.cell(dash, 0, 0, "Metric", text_color=color.white, bgcolor=color.new(color.blue, 30))
+    table.cell(dash, 1, 0, "Value", text_color=color.white, bgcolor=color.new(color.blue, 30))
+    table.cell(dash, 0, 1, "RSI", text_color=color.white)
+    table.cell(dash, 1, 1, str.format("{0,number,#.##}", rsi), text_color=rsi > 70 ? color.red : rsi < 30 ? color.green : color.white)
+    table.cell(dash, 0, 2, "ATR", text_color=color.white)
+    table.cell(dash, 1, 2, str.tostring(atr, format.mintick), text_color=color.white)
+    table.cell(dash, 0, 3, "Trend", text_color=color.white)
+    table.cell(dash, 1, 3, trend, text_color=trend == "Bullish" ? color.lime : color.red, text_size=size.small, text_halign=text.align_center)

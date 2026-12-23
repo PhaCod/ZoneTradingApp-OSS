@@ -1,0 +1,11 @@
+//@version=5
+indicator("Ticker Utilities", overlay=true)
+haTicker = ticker.heikinashi(syminfo.tickerid)
+haClose = request.security(haTicker, timeframe.period, close)
+customTicker = ticker.new(syminfo.prefix, syminfo.ticker, session.regular)
+regClose = request.security(customTicker, timeframe.period, close)
+ltfCloses = request.security_lower_tf(syminfo.tickerid, "1", close)
+ltfAvg = array.size(ltfCloses) > 0 ? array.avg(ltfCloses) : na
+plot(haClose, "HA Close", color=color.orange)
+plot(regClose, "Regular Close", color=color.gray)
+plot(ltfAvg, "LTF Avg", color=color.blue)

@@ -1,0 +1,832 @@
+// This source code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+// © fadizeidan & LuxAlgo (Clean Refactor)
+
+//@version=6
+indicator('ICT [2]', overlay = true, max_boxes_count = 500, max_lines_count = 500, max_labels_count = 500, max_bars_back = 5000)
+
+//+------------------------------------------------------------------------------------------------------------+//
+//+--- Types Definition                                                                                     ---+//
+//+------------------------------------------------------------------------------------------------------------+//
+
+type Candle
+    float o = na
+    float c = na
+    float h = na
+    float l = na
+    int o_time = na
+    int o_idx = na
+    int c_idx = na
+    int h_idx = na
+    int l_idx = na
+    string dow = ""
+    box body = na
+    line wick_up = na
+    line wick_down = na
+    label dow_label = na
+
+type Trace
+    line o = na
+    line c = na
+    line h = na
+    line l = na
+    label o_l = na
+    label c_l = na
+    label h_l = na
+    label l_l = na
+
+type Imbalance
+    box b = na
+    int idx = 0
+
+type CandleSettings
+    bool show = false
+    string htf = "15"
+    int max_display = 4
+
+type CandleSet
+    array<Candle> candles
+    array<Imbalance> imbalances
+    CandleSettings settings
+    label tfNameTop = na
+    label tfNameBottom = na
+    label tfTimerTop = na
+    label tfTimerBottom = na
+
+//+------------------------------------------------------------------------------------------------------------+//
+//+--- Settings & Inputs                                                                                    ---+//
+//+------------------------------------------------------------------------------------------------------------+//
+
+string group_layout    = "Layout & Placement ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+string group_htf       = "HTF Candles Configuration ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+string group_style     = "HTF Candle Styling ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+string group_label     = "Label & Timer Settings ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+string group_imbalance = "Imbalance & Gap Settings ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+string group_trace     = "Trace Lines ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+string group_prof_gen  = "Lux Profile: Generic ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+string group_prof_pres = "Lux Profile: Presentation ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+string group_prof_oth  = "Lux Profile: Levels & POC ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+// Layout Mode
+string layoutOrder = input.string("Candles First (Profile Outer)", "Display Order", options = ["Candles First (Profile Outer)", "Profile First (Candles Outer)"], group = group_layout)
+int    elementsGap = input.int(8, "Gap Between HTF & Profile (Bars)", minval = 0, group = group_layout)
+
+// HTF Configs
+show_htf1 = input.bool(true, 'HTF 1', inline = 'htf1', group = group_htf)
+tf_htf1   = input.timeframe('15', '', inline = 'htf1', group = group_htf)
+num_htf1  = input.int(6, '', inline = 'htf1', group = group_htf)
+
+show_htf2 = input.bool(true, 'HTF 2', inline = 'htf2', group = group_htf)
+tf_htf2   = input.timeframe('60', '', inline = 'htf2', group = group_htf)
+num_htf2  = input.int(4, '', inline = 'htf2', group = group_htf)
+
+show_htf3 = input.bool(true, 'HTF 3', inline = 'htf3', group = group_htf)
+tf_htf3   = input.timeframe('240', '', inline = 'htf3', group = group_htf)
+num_htf3  = input.int(4, '', inline = 'htf3', group = group_htf)
+
+show_htf4 = input.bool(false, 'HTF 4', inline = 'htf4', group = group_htf)
+tf_htf4   = input.timeframe('1D', '', inline = 'htf4', group = group_htf)
+num_htf4  = input.int(10, '', inline = 'htf4', group = group_htf)
+
+show_htf5 = input.bool(false, 'HTF 5', inline = 'htf5', group = group_htf)
+tf_htf5   = input.timeframe('1W', '', inline = 'htf5', group = group_htf)
+num_htf5  = input.int(10, '', inline = 'htf5', group = group_htf)
+
+show_htf6 = input.bool(false, 'HTF 6', inline = 'htf6', group = group_htf)
+tf_htf6   = input.timeframe('1M', '', inline = 'htf6', group = group_htf)
+num_htf6  = input.int(10, '', inline = 'htf6', group = group_htf)
+
+cfg_max_sets         = input.int(6, 'Limit to next HTFs only', minval = 1, maxval = 6, group = group_htf)
+cfg_use_custom_daily = input.bool(false, 'Custom daily candle open', inline = 'cd', group = group_htf)
+cfg_custom_daily     = input.string('Midnight', '', options = ['Midnight', '8:30', '9:30'], inline = 'cd', group = group_htf)
+
+// HTF Styling
+cfg_bull_body   = input.color(color.white, 'Body', inline = 'body', group = group_style)
+cfg_bear_body   = input.color(color.black, '', inline = 'body', group = group_style)
+cfg_bull_border = input.color(color.new(color.black, 10), 'Borders', inline = 'borders', group = group_style)
+cfg_bear_border = input.color(color.new(color.black, 10), '', inline = 'borders', group = group_style)
+cfg_bull_wick   = input.color(color.new(color.black, 10), 'Wick', inline = 'wick', group = group_style)
+cfg_bear_wick   = input.color(color.new(color.black, 10), '', inline = 'wick', group = group_style)
+
+cfg_offset     = input.int(10, 'Extend From Current Bar (Base)', minval = 1, group = group_style)
+cfg_buffer     = input.int(1, 'Space between candles', minval = 1, maxval = 4, group = group_style)
+cfg_htf_buffer = input.int(10, 'Space between HTFs', minval = 1, maxval = 20, group = group_style)
+cfg_width      = input.int(1, 'Candle Width', minval = 1, maxval = 4, group = group_style) * 2
+
+// Labels & Timers
+cfg_htf_label_show  = input.bool(true, 'HTF Label', inline = 'HTFlabel', group = group_label)
+cfg_htf_label_color = input.color(color.new(color.black, 10), '', inline = 'HTFlabel', group = group_label)
+cfg_htf_label_size  = input.string(size.small, '', [size.tiny, size.small, size.normal, size.large, size.huge], inline = 'HTFlabel', group = group_label)
+
+cfg_label_position  = input.string('Top', 'Label Positions', options = ['Both', 'Top', 'Bottom'], group = group_label)
+cfg_label_alignment = input.string('Align', 'Label Alignment', options = ['Align', 'Follow Candles'], group = group_label)
+
+cfg_htf_timer_show  = input.bool(true, 'Remaining time', inline = 'timer', group = group_label)
+cfg_htf_timer_color = input.color(color.new(color.black, 10), '', inline = 'timer', group = group_label)
+cfg_htf_timer_size  = input.string(size.small, '', [size.tiny, size.small, size.normal, size.large, size.huge], inline = 'timer', group = group_label)
+
+cfg_daily_name = input.bool(false, 'Interval Value', inline = 'dow', group = group_label)
+cfg_dow_color  = input.color(color.black, '', inline = 'dow', group = group_label)
+cfg_dow_size   = input.string(size.small, '', [size.tiny, size.small, size.normal, size.large, size.huge], inline = 'dow', group = group_label)
+
+// Imbalances
+cfg_fvg_show  = input.bool(true, 'Fair Value Gap', inline = 'fvg', group = group_imbalance)
+cfg_fvg_color = input.color(color.new(color.gray, 80), '', inline = 'fvg', group = group_imbalance)
+cfg_vi_show   = input.bool(true, 'Volume Imbalance', inline = 'vi', group = group_imbalance)
+cfg_vi_color  = input.color(color.new(color.red, 50), '', inline = 'vi', group = group_imbalance)
+
+// Trace Lines
+cfg_trace_show    = input.bool(false, 'Trace lines', group = group_trace)
+cfg_trace_o_color = input.color(color.new(color.gray, 50), 'Open', inline = '1', group = group_trace)
+cfg_trace_o_style = input.string('····', '', options = ['⎯⎯⎯', '----', '····'], inline = '1', group = group_trace)
+cfg_trace_o_size  = input.int(1, '', options = [1, 2, 3, 4], inline = '1', group = group_trace)
+cfg_trace_c_color = input.color(color.new(color.gray, 50), 'Close', inline = '2', group = group_trace)
+cfg_trace_c_style = input.string('····', '', options = ['⎯⎯⎯', '----', '····'], inline = '2', group = group_trace)
+cfg_trace_c_size  = input.int(1, '', options = [1, 2, 3, 4], inline = '2', group = group_trace)
+cfg_trace_h_color = input.color(color.new(color.gray, 50), 'High', inline = '3', group = group_trace)
+cfg_trace_h_style = input.string('····', '', options = ['⎯⎯⎯', '----', '····'], inline = '3', group = group_trace)
+cfg_trace_h_size  = input.int(1, '', options = [1, 2, 3, 4], inline = '3', group = group_trace)
+cfg_trace_l_color = input.color(color.new(color.gray, 50), 'Low', inline = '4', group = group_trace)
+cfg_trace_l_style = input.string('····', '', options = ['⎯⎯⎯', '----', '····'], inline = '4', group = group_trace)
+cfg_trace_l_size  = input.int(1, '', options = [1, 2, 3, 4], inline = '4', group = group_trace)
+cfg_trace_anchor  = input.string('First Timeframe', 'Anchor to', options = ['First Timeframe', 'Last Timeframe'], group = group_trace)
+
+cfg_label_show  = input.bool(false, 'Price Label', inline = 'plabel', group = group_trace)
+cfg_label_color = input.color(color.new(color.black, 10), '', inline = 'plabel', group = group_trace)
+cfg_label_size  = input.string(size.small, '', [size.tiny, size.small, size.normal, size.large, size.huge], inline = 'plabel', group = group_trace)
+
+// Lux Profile Inputs
+ShowProfile = input.bool(true, 'Show Profile', group = group_prof_gen)
+rpLN_in     = input.int(200, 'Lookback Length', minval = 10, maxval = 1500, step = 10, group = group_prof_gen)
+vpSRC       = input.string('Volume', 'Profile Source', options = ['Volume', 'Money Flow'], group = group_prof_gen)
+
+vpSH  = input.bool(true, 'Volume Profile', group = group_prof_pres)
+vpHVC = input.color(color.new(#ffeb3b, 50), 'High Traded Nodes', inline = 'VP1', group = group_prof_pres)
+vpHVT = input.int(53, 'Threshold %', minval = 50, maxval = 99, step = 1, inline = 'VP1', group = group_prof_pres) / 100.0
+vpAVC = input.color(color.new(#2962ff, 50), 'Average Traded Nodes', group = group_prof_pres)
+vpLVC = input.color(color.new(#f23645, 50), 'Low Traded Nodes', inline = 'VP2', group = group_prof_pres)
+vpLVT = input.int(37, 'Threshold %', minval = 10, maxval = 40, step = 1, inline = 'VP2', group = group_prof_pres) / 100.0
+
+spSH  = input.bool(false, 'Sentiment Profile', group = group_prof_pres)
+spPTY = input.string('Bar Polarity', 'Sentiment Polarity Method', options = ['Bar Polarity', 'Bar Buying/Selling Pressure'], group = group_prof_pres)
+spBLC = input.color(color.new(#26a69a, 50), 'Bullish Nodes', inline = 'SP', group = group_prof_pres)
+spBRC = input.color(color.new(#ef5350, 50), 'Bearish Nodes', inline = 'SP', group = group_prof_pres)
+
+hmSH  = input.bool(false, 'Profile Heatmap', group = group_prof_pres)
+hmSRC = input.string('Volume/Money Flow Profile', 'Heatmap Source', options = ['Volume/Money Flow Profile', 'Sentiment Profile'], group = group_prof_pres)
+hmTR  = input.int(73, 'Heatmap Transparency', minval = 0, maxval = 100, group = group_prof_pres)
+
+rpPC   = input.string('Last(Zone)', 'POC Display Mode', options = ['Developing', 'Last(Line)', 'Last(Zone)', 'None'], group = group_prof_oth)
+vaSH   = input.bool(false, 'Consolidation Zones', group = group_prof_oth)
+vaTH   = input.int(25, 'Consolidation Threshold %', minval = 0, maxval = 100, inline = 'va', group = group_prof_oth) / 100.0
+vaC    = input.color(color.new(#2962ff, 73), '', inline = 'va', group = group_prof_oth)
+spPC   = input.bool(false, 'Highest Sentiment Zone', group = group_prof_oth)
+rpPL   = input.bool(false, 'Profile Price Levels', inline = 'BBe', group = group_prof_oth)
+rpPLC  = input.color(color.new(#00bcd4, 0), '', inline = 'BBe', group = group_prof_oth)
+rpLS   = input.string('Small', '', options = ['Tiny', 'Small', 'Normal'], inline = 'BBe', group = group_prof_oth)
+rpBG   = input.bool(false, 'Profile Range Background Fill', inline = 'BG', group = group_prof_oth)
+rpBGC  = input.color(color.new(#00bcd4, 95), '', inline = 'BG', group = group_prof_oth)
+
+rpNR      = input.int(25, 'Number of Rows', minval = 10, maxval = 100, step = 5, group = group_prof_oth)
+rpW_in    = input.int(13, 'Profile Width %', minval = 10, maxval = 50, group = group_prof_oth)
+float rpW = rpW_in / 100.0
+vpLS      = input.string('Auto', 'Profile Text Size', options = ['Auto', 'Tiny', 'Small'], group = group_prof_oth)
+
+//+------------------------------------------------------------------------------------------------------------+//
+//+--- Internal Structures & Global Variables                                                                ---+//
+//+------------------------------------------------------------------------------------------------------------+//
+
+var CandleSettings st_htf1 = CandleSettings.new(show_htf1, tf_htf1, num_htf1)
+var CandleSettings st_htf2 = CandleSettings.new(show_htf2, tf_htf2, num_htf2)
+var CandleSettings st_htf3 = CandleSettings.new(show_htf3, tf_htf3, num_htf3)
+var CandleSettings st_htf4 = CandleSettings.new(show_htf4, tf_htf4, num_htf4)
+var CandleSettings st_htf5 = CandleSettings.new(show_htf5, tf_htf5, num_htf5)
+var CandleSettings st_htf6 = CandleSettings.new(show_htf6, tf_htf6, num_htf6)
+
+// Cập nhật cấu hình realtime
+st_htf1.show := show_htf1, st_htf1.htf := tf_htf1, st_htf1.max_display := num_htf1
+st_htf2.show := show_htf2, st_htf2.htf := tf_htf2, st_htf2.max_display := num_htf2
+st_htf3.show := show_htf3, st_htf3.htf := tf_htf3, st_htf3.max_display := num_htf3
+st_htf4.show := show_htf4, st_htf4.htf := tf_htf4, st_htf4.max_display := num_htf4
+st_htf5.show := show_htf5, st_htf5.htf := tf_htf5, st_htf5.max_display := num_htf5
+st_htf6.show := show_htf6, st_htf6.htf := tf_htf6, st_htf6.max_display := num_htf6
+
+var CandleSet htf1 = CandleSet.new(array.new<Candle>(), array.new<Imbalance>(), st_htf1)
+var CandleSet htf2 = CandleSet.new(array.new<Candle>(), array.new<Imbalance>(), st_htf2)
+var CandleSet htf3 = CandleSet.new(array.new<Candle>(), array.new<Imbalance>(), st_htf3)
+var CandleSet htf4 = CandleSet.new(array.new<Candle>(), array.new<Imbalance>(), st_htf4)
+var CandleSet htf5 = CandleSet.new(array.new<Candle>(), array.new<Imbalance>(), st_htf5)
+var CandleSet htf6 = CandleSet.new(array.new<Candle>(), array.new<Imbalance>(), st_htf6)
+
+var Trace trace = Trace.new()
+color color_transparent = #ffffff00
+
+// Objects container của Lux Profile
+var array<box> dRP = array.new_box()
+var array<chart.point> pocPoints = array.new<chart.point>()
+var polyline pocPolyline = na
+var polyline spPolyline  = na
+
+//+------------------------------------------------------------------------------------------------------------+//
+//+--- Internal Utility Functions                                                                           ---+//
+//+------------------------------------------------------------------------------------------------------------+//
+
+f_line_style(string style) =>
+    switch style
+        '----' => line.style_dashed
+        '····' => line.style_dotted
+        => line.style_solid
+
+f_dow(int index) =>
+    switch index
+        1 => 'M'
+        2 => 'T'
+        3 => 'W'
+        4 => 'T'
+        5 => 'F'
+        6 => 'S'
+        7 => 'S'
+        => ''
+
+f_valid_tf(string htf) =>
+    if timeframe.in_seconds(htf) >= timeframe.in_seconds('D') and timeframe.in_seconds(htf) > timeframe.in_seconds()
+        true
+    else
+        n1 = timeframe.in_seconds()
+        n2 = timeframe.in_seconds(htf)
+        n1 < n2 and math.round(n2 / n1) == n2 / n1
+
+f_rem_time(string htf) =>
+    if barstate.isrealtime
+        t_rem = (time_close(htf) - timenow) / 1000
+        days  = math.floor(t_rem / 86400)
+        hours = math.floor((t_rem - days * 86400) / 3600)
+        mins  = math.floor((t_rem - days * 86400 - hours * 3600) / 60)
+        secs  = math.floor(t_rem - days * 86400 - hours * 3600 - mins * 60)
+        r = str.tostring(secs, '00')
+        if mins > 0 or hours > 0 or days > 0
+            r := str.tostring(mins, '00') + ':' + r
+        if hours > 0 or days > 0
+            r := str.tostring(hours, '00') + ':' + r
+        if days > 0
+            r := str.tostring(days) + 'D ' + r
+        r
+    else
+        'n/a'
+
+f_htf_name(string htf) =>
+    formatted = htf
+    secs = timeframe.in_seconds(htf)
+    if secs < 60
+        formatted := str.tostring(secs) + 's'
+    else if secs / 60 < 60
+        formatted := str.tostring(secs / 60) + 'm'
+    else if secs / 60 / 60 < 24
+        formatted := str.tostring(secs / 60 / 60) + 'H'
+    formatted
+
+f_htf_enabled() =>
+    int enabled = 0
+    enabled += (htf1.settings.show and f_valid_tf(htf1.settings.htf) ? 1 : 0)
+    enabled += (htf2.settings.show and f_valid_tf(htf2.settings.htf) ? 1 : 0)
+    enabled += (htf3.settings.show and f_valid_tf(htf3.settings.htf) ? 1 : 0)
+    enabled += (htf4.settings.show and f_valid_tf(htf4.settings.htf) ? 1 : 0)
+    enabled += (htf5.settings.show and f_valid_tf(htf5.settings.htf) ? 1 : 0)
+    enabled += (htf6.settings.show and f_valid_tf(htf6.settings.htf) ? 1 : 0)
+    math.min(enabled, cfg_max_sets)
+
+f_candle_set_high(array<Candle> c_arr, float base_h) =>
+    float res = base_h
+    if array.size(c_arr) > 0
+        for i = 0 to array.size(c_arr) - 1
+            Candle c = array.get(c_arr, i)
+            if c.h > res
+                res := c.h
+    res
+
+f_candle_set_low(array<Candle> c_arr, float base_l) =>
+    float res = base_l
+    if array.size(c_arr) > 0
+        for i = 0 to array.size(c_arr) - 1
+            Candle c = array.get(c_arr, i)
+            if c.l < res
+                res := c.l
+    res
+
+f_candles_high(array<Candle> c_arr) =>
+    float h = 0.0
+    int cnt = 0
+    int last = f_htf_enabled()
+    if htf1.settings.show and f_valid_tf(htf1.settings.htf)
+        h := f_candle_set_high(htf1.candles, h), cnt += 1
+    if htf2.settings.show and f_valid_tf(htf2.settings.htf) and cnt < last
+        h := f_candle_set_high(htf2.candles, h), cnt += 1
+    if htf3.settings.show and f_valid_tf(htf3.settings.htf) and cnt < last
+        h := f_candle_set_high(htf3.candles, h), cnt += 1
+    if htf4.settings.show and f_valid_tf(htf4.settings.htf) and cnt < last
+        h := f_candle_set_high(htf4.candles, h), cnt += 1
+    if htf5.settings.show and f_valid_tf(htf5.settings.htf) and cnt < last
+        h := f_candle_set_high(htf5.candles, h), cnt += 1
+    if htf6.settings.show and f_valid_tf(htf6.settings.htf) and cnt < last
+        h := f_candle_set_high(htf6.candles, h)
+    if array.size(c_arr) > 0
+        for i = 0 to array.size(c_arr) - 1
+            Candle c = array.get(c_arr, i)
+            if c.h > h
+                h := c.h
+    h
+
+f_candles_low(array<Candle> c_arr, float base_h) =>
+    float l = base_h
+    int cnt = 0
+    int last = f_htf_enabled()
+    if htf1.settings.show and f_valid_tf(htf1.settings.htf)
+        l := f_candle_set_low(htf1.candles, l), cnt += 1
+    if htf2.settings.show and f_valid_tf(htf2.settings.htf) and cnt < last
+        l := f_candle_set_low(htf2.candles, l), cnt += 1
+    if htf3.settings.show and f_valid_tf(htf3.settings.htf) and cnt < last
+        l := f_candle_set_low(htf3.candles, l), cnt += 1
+    if htf4.settings.show and f_valid_tf(htf4.settings.htf) and cnt < last
+        l := f_candle_set_low(htf4.candles, l), cnt += 1
+    if htf5.settings.show and f_valid_tf(htf5.settings.htf) and cnt < last
+        l := f_candle_set_low(htf5.candles, l), cnt += 1
+    if htf6.settings.show and f_valid_tf(htf6.settings.htf) and cnt < last
+        l := f_candle_set_low(htf6.candles, l)
+    if array.size(c_arr) > 0
+        for i = 0 to array.size(c_arr) - 1
+            Candle c = array.get(c_arr, i)
+            if c.l < l
+                l := c.l
+    l
+
+f_lux_size(string s) =>
+    switch s
+        'Tiny'   => size.tiny
+        'Small'  => size.small
+        'Normal' => size.normal
+        'Auto'   => size.auto
+        => size.auto
+
+//+------------------------------------------------------------------------------------------------------------+//
+//+--- Methods CandleSet Logic                                                                              ---+//
+//+------------------------------------------------------------------------------------------------------------+//
+
+method UpdateTime(CandleSet candleSet) =>
+    if cfg_htf_timer_show and (barstate.isrealtime or barstate.islast)
+        string tmr = '(' + f_rem_time(candleSet.settings.htf) + ')'
+        if not na(candleSet.tfTimerTop)
+            candleSet.tfTimerTop.set_text(tmr)
+        if not na(candleSet.tfTimerBottom)
+            candleSet.tfTimerBottom.set_text(tmr)
+    candleSet
+
+method Reorder(CandleSet candleSet, int offset) =>
+    size = candleSet.candles.size()
+    if size > 0
+        for i = size - 1 to 0
+            Candle candle = candleSet.candles.get(i)
+            t_buf = offset + (cfg_width + cfg_buffer) * (size - i - 1)
+            box.set_left(candle.body, bar_index + t_buf)
+            box.set_right(candle.body, bar_index + cfg_width + t_buf)
+            line.set_x1(candle.wick_up, bar_index + cfg_width / 2 + t_buf)
+            line.set_x2(candle.wick_up, bar_index + cfg_width / 2 + t_buf)
+            line.set_x1(candle.wick_down, bar_index + cfg_width / 2 + t_buf)
+            line.set_x2(candle.wick_down, bar_index + cfg_width / 2 + t_buf)
+
+            if cfg_daily_name
+                if not na(candle.dow_label)
+                    candle.dow_label.set_y(candle.h)
+                    candle.dow_label.set_x(bar_index + cfg_width / 2 + t_buf)
+                    candle.dow_label.set_text(candle.dow)
+                else
+                    candle.dow_label := label.new(bar_index + cfg_width / 2 + t_buf, candle.h, candle.dow, color = color_transparent, textcolor = cfg_dow_color, style = label.style_label_down, size = cfg_dow_size)
+
+    top = 0.0
+    bottom = 0.0
+    if cfg_label_alignment == 'Align'
+        top    := f_candles_high(candleSet.candles)
+        bottom := f_candles_low(candleSet.candles, top)
+    if cfg_label_alignment == 'Follow Candles'
+        top    := f_candle_set_high(candleSet.candles, 0.0)
+        bottom := f_candle_set_low(candleSet.candles, top)
+
+    left = bar_index + offset + (cfg_width + cfg_buffer) * (size - 1) / 2
+
+    if cfg_htf_label_show
+        string lblt = f_htf_name(candleSet.settings.htf)
+        string lbll = lblt
+        if cfg_htf_timer_show
+            lblt += '\n'
+            lbll := '\n' + lbll
+        if cfg_daily_name
+            lblt += '\n'
+
+        string tmr = '(' + f_rem_time(candleSet.settings.htf) + ')' + (cfg_daily_name ? '\n' : '')
+        if cfg_label_position == 'Both' or cfg_label_position == 'Top'
+            if not na(candleSet.tfNameTop)
+                candleSet.tfNameTop.set_xy(left, top)
+            else
+                candleSet.tfNameTop := label.new(left, top, lblt, color = color_transparent, textcolor = cfg_htf_label_color, style = label.style_label_down, size = cfg_htf_label_size)
+            if cfg_htf_timer_show
+                if not na(candleSet.tfTimerTop)
+                    candleSet.tfTimerTop.set_xy(left, top)
+                else
+                    candleSet.tfTimerTop := label.new(left, top, tmr, color = color_transparent, textcolor = cfg_htf_timer_color, style = label.style_label_down, size = cfg_htf_timer_size)
+
+        if cfg_label_position == 'Both' or cfg_label_position == 'Bottom'
+            if not na(candleSet.tfNameBottom)
+                candleSet.tfNameBottom.set_xy(left, bottom)
+            else
+                candleSet.tfNameBottom := label.new(left, bottom, lbll, color = color_transparent, textcolor = cfg_htf_label_color, style = label.style_label_up, size = cfg_htf_label_size)
+            if cfg_htf_timer_show
+                if not na(candleSet.tfTimerBottom)
+                    candleSet.tfTimerBottom.set_xy(left, bottom)
+                else
+                    candleSet.tfTimerBottom := label.new(left, bottom, tmr, color = color_transparent, textcolor = cfg_htf_timer_color, style = label.style_label_up, size = cfg_htf_timer_size)
+    candleSet
+
+method FindImbalance(CandleSet candleSet) =>
+    if barstate.isrealtime or barstate.islast
+        if candleSet.imbalances.size() > 0
+            for i = candleSet.imbalances.size() - 1 to 0
+                Imbalance del = candleSet.imbalances.get(i)
+                box.delete(del.b)
+                candleSet.imbalances.pop()
+
+        if candleSet.candles.size() > 3 and cfg_fvg_show
+            for i = 0 to candleSet.candles.size() - 3
+                c1 = candleSet.candles.get(i)
+                c2 = candleSet.candles.get(i + 2)
+                c3 = candleSet.candles.get(i + 1)
+                if c1.l > c2.h and math.min(c1.o, c1.c) > math.max(c2.o, c2.c)
+                    Imbalance imb = Imbalance.new(box.new(box.get_left(c2.body), c2.h, box.get_right(c1.body), c1.l, bgcolor = cfg_fvg_color, border_color = color_transparent, xloc = xloc.bar_index), 0)
+                    candleSet.imbalances.push(imb)
+                if c1.h < c2.l and math.max(c1.o, c1.c) < math.min(c2.o, c2.c)
+                    Imbalance imb = Imbalance.new(box.new(box.get_right(c1.body), c1.h, box.get_left(c2.body), c2.l, bgcolor = cfg_fvg_color, border_color = color_transparent, xloc = xloc.bar_index), 0)
+                    candleSet.imbalances.push(imb)
+                box temp = box.copy(c3.body)
+                box.delete(c3.body)
+                c3.body := temp
+
+        if candleSet.candles.size() > 2 and cfg_vi_show
+            for i = 0 to candleSet.candles.size() - 2
+                c1 = candleSet.candles.get(i)
+                c2 = candleSet.candles.get(i + 1)
+                if c1.l < c2.h and math.min(c1.o, c1.c) > math.max(c2.o, c2.c)
+                    Imbalance imb = Imbalance.new(box.new(box.get_left(c2.body), math.min(c1.o, c1.c), box.get_right(c1.body), math.max(c2.o, c2.c), bgcolor = cfg_vi_color, border_color = color_transparent, xloc = xloc.bar_index), 0)
+                    candleSet.imbalances.push(imb)
+                if c1.h > c2.l and math.max(c1.o, c1.c) < math.min(c2.o, c2.c)
+                    Imbalance imb = Imbalance.new(box.new(box.get_right(c1.body), math.min(c2.o, c2.c), box.get_left(c2.body), math.max(c1.o, c1.c), bgcolor = cfg_vi_color, border_color = color_transparent, xloc = xloc.bar_index), 0)
+                    candleSet.imbalances.push(imb)
+    candleSet
+
+method Monitor(CandleSet candleSet) =>
+    htf_bar_time = time(candleSet.settings.htf, 'America/New_York')
+    isNewHTF = ta.change(htf_bar_time) > 0
+
+    if cfg_use_custom_daily and candleSet.settings.htf == '1D'
+        if cfg_custom_daily == 'Midnight'
+            isNewHTF := dayofweek(time, 'America/New_York') != dayofweek(time - (time - time[1]), 'America/New_York')
+        if cfg_custom_daily == '8:30'
+            isNewHTF := not na(time(timeframe.period, "0830-0831:123456", 'America/New_York')) and na(time(timeframe.period, "0830-0831:123456", 'America/New_York')[1])
+        if cfg_custom_daily == '9:30'
+            isNewHTF := not na(time(timeframe.period, "0930-0931:123456", 'America/New_York')) and na(time(timeframe.period, "0930-0931:123456", 'America/New_York')[1])
+
+    if isNewHTF
+        Candle c = Candle.new()
+        c.o := open
+        c.c := close
+        c.h := high
+        c.l := low
+        c.o_time := time
+        c.o_idx := bar_index
+        c.c_idx := bar_index
+        c.h_idx := bar_index
+        c.l_idx := bar_index
+        c.dow := switch
+            candleSet.settings.htf == '1D' => f_dow(dayofweek(time_tradingday, "America/New_York"))
+            str.tonumber(candleSet.settings.htf) < 60  => str.format_time(c.o_time, 'm', 'America/New_York')
+            str.tonumber(candleSet.settings.htf) >= 60 => str.format_time(c.o_time, 'H', 'America/New_York')
+            candleSet.settings.htf == '1M' => str.format_time(c.o_time, 'M', 'America/New_York')
+            => ''
+
+        bull = c.c > c.o
+        c.body := box.new(bar_index, math.max(c.o, c.c), bar_index + 2, math.min(c.o, c.c), bull ? cfg_bull_border : cfg_bear_border, 1, bgcolor = bull ? cfg_bull_body : cfg_bear_body)
+        c.wick_up := line.new(bar_index + 1, c.h, bar_index, math.max(c.o, c.c), color = bull ? cfg_bull_wick : cfg_bear_wick)
+        c.wick_down := line.new(bar_index + 1, math.min(c.o, c.c), bar_index, c.l, color = bull ? cfg_bull_wick : cfg_bear_wick)
+
+        candleSet.candles.unshift(c)
+
+        if candleSet.candles.size() > candleSet.settings.max_display
+            Candle delC = array.pop(candleSet.candles)
+            box.delete(delC.body)
+            line.delete(delC.wick_up)
+            line.delete(delC.wick_down)
+            if not na(delC.dow_label)
+                label.delete(delC.dow_label)
+    candleSet
+
+method Update(CandleSet candleSet, int offset, bool showTrace) =>
+    if candleSet.candles.size() > 0
+        Candle c = candleSet.candles.first()
+        c.h_idx := high > c.h ? bar_index : c.h_idx
+        c.h := high > c.h ? high : c.h
+        c.l_idx := low < c.l ? bar_index : c.l_idx
+        c.l := low < c.l ? low : c.l
+        c.c := close
+        c.c_idx := bar_index
+
+        bull = c.c > c.o
+        box.set_top(c.body, math.max(c.o, c.c))
+        box.set_bottom(c.body, math.min(c.o, c.c))
+        box.set_bgcolor(c.body, bull ? cfg_bull_body : cfg_bear_body)
+        box.set_border_color(c.body, bull ? cfg_bull_border : cfg_bear_border)
+        line.set_color(c.wick_up, bull ? cfg_bull_wick : cfg_bear_wick)
+        line.set_color(c.wick_down, bull ? cfg_bull_wick : cfg_bear_wick)
+        line.set_y1(c.wick_up, c.h)
+        line.set_y2(c.wick_up, math.max(c.o, c.c))
+        line.set_y1(c.wick_down, c.l)
+        line.set_y2(c.wick_down, math.min(c.o, c.c))
+
+        if barstate.isrealtime or barstate.islast
+            candleSet.Reorder(offset)
+            if cfg_trace_show and showTrace
+                if bar_index - c.o_idx < 5000
+                    if na(trace.o)
+                        trace.o := line.new(c.o_idx, c.o, box.get_left(c.body), c.o, xloc = xloc.bar_index, color = cfg_trace_o_color, style = f_line_style(cfg_trace_o_style), width = cfg_trace_o_size)
+                    else
+                        line.set_xy1(trace.o, c.o_idx, c.o)
+                        line.set_xy2(trace.o, box.get_left(c.body), c.o)
+                    if cfg_label_show
+                        if na(trace.o_l)
+                            trace.o_l := label.new(box.get_right(c.body), c.o, str.tostring(c.o), textalign = text.align_center, style = label.style_label_left, size = cfg_label_size, color = color_transparent, textcolor = cfg_label_color)
+                        else
+                            label.set_xy(trace.o_l, box.get_right(c.body), c.o)
+                            label.set_text(trace.o_l, str.tostring(c.o))
+
+                if bar_index - c.c_idx < 5000
+                    if na(trace.c)
+                        trace.c := line.new(c.c_idx, c.c, box.get_left(c.body), c.c, xloc = xloc.bar_index, color = cfg_trace_c_color, style = f_line_style(cfg_trace_c_style), width = cfg_trace_c_size)
+                    else
+                        line.set_xy1(trace.c, c.c_idx, c.c)
+                        line.set_xy2(trace.c, box.get_left(c.body), c.c)
+                    if cfg_label_show
+                        if na(trace.c_l)
+                            trace.c_l := label.new(box.get_right(c.body), c.c, str.tostring(c.c), textalign = text.align_center, style = label.style_label_left, size = cfg_label_size, color = color_transparent, textcolor = cfg_label_color)
+                        else
+                            label.set_xy(trace.c_l, box.get_right(c.body), c.c)
+                            label.set_text(trace.c_l, str.tostring(c.c))
+
+                if bar_index - c.h_idx < 5000
+                    if na(trace.h)
+                        trace.h := line.new(c.h_idx, c.h, line.get_x1(c.wick_up), c.h, xloc = xloc.bar_index, color = cfg_trace_h_color, style = f_line_style(cfg_trace_h_style), width = cfg_trace_h_size)
+                    else
+                        line.set_xy1(trace.h, c.h_idx, c.h)
+                        line.set_xy2(trace.h, line.get_x1(c.wick_up), c.h)
+                    if cfg_label_show
+                        if na(trace.h_l)
+                            trace.h_l := label.new(box.get_right(c.body), c.h, str.tostring(c.h), textalign = text.align_center, style = label.style_label_left, size = cfg_label_size, color = color_transparent, textcolor = cfg_label_color)
+                        else
+                            label.set_xy(trace.h_l, box.get_right(c.body), c.h)
+                            label.set_text(trace.h_l, str.tostring(c.h))
+
+                if bar_index - c.l_idx < 5000
+                    if na(trace.l)
+                        trace.l := line.new(c.l_idx, c.l, line.get_x1(c.wick_down), c.l, xloc = xloc.bar_index, color = cfg_trace_l_color, style = f_line_style(cfg_trace_l_style), width = cfg_trace_l_size)
+                    else
+                        line.set_xy1(trace.l, c.l_idx, c.l)
+                        line.set_xy2(trace.l, line.get_x1(c.wick_down), c.l)
+                    if cfg_label_show
+                        if na(trace.l_l)
+                            trace.l_l := label.new(box.get_right(c.body), c.l, str.tostring(c.l), textalign = text.align_center, style = label.style_label_left, size = cfg_label_size, color = color_transparent, textcolor = cfg_label_color)
+                        else
+                            label.set_xy(trace.l_l, box.get_right(c.body), c.l)
+                            label.set_text(trace.l_l, str.tostring(c.l))
+    candleSet
+
+//+------------------------------------------------------------------------------------------------------------+//
+//+--- Dynamic Offset & Span Calculator (No Overlap & Snap-back)                                            ---+//
+//+------------------------------------------------------------------------------------------------------------+//
+
+int rpLN = last_bar_index > rpLN_in ? rpLN_in - 1 : last_bar_index
+int profSpan = (ShowProfile and (vpSH or spSH)) ? int(rpLN * rpW * 4.0 / 3.0) + 7 : 0
+
+int enabledCount = f_htf_enabled()
+int candlesSpan = 0
+int walk = 0
+
+if htf1.settings.show and f_valid_tf(htf1.settings.htf)
+    walk += 1
+    candlesSpan += htf1.candles.size() * cfg_width + (htf1.candles.size() > 0 ? (htf1.candles.size() - 1) * cfg_buffer : 0) + cfg_htf_buffer
+
+if htf2.settings.show and f_valid_tf(htf2.settings.htf) and walk < enabledCount
+    walk += 1
+    candlesSpan += htf2.candles.size() * cfg_width + (htf2.candles.size() > 0 ? (htf2.candles.size() - 1) * cfg_buffer : 0) + cfg_htf_buffer
+
+if htf3.settings.show and f_valid_tf(htf3.settings.htf) and walk < enabledCount
+    walk += 1
+    candlesSpan += htf3.candles.size() * cfg_width + (htf3.candles.size() > 0 ? (htf3.candles.size() - 1) * cfg_buffer : 0) + cfg_htf_buffer
+
+if htf4.settings.show and f_valid_tf(htf4.settings.htf) and walk < enabledCount
+    walk += 1
+    candlesSpan += htf4.candles.size() * cfg_width + (htf4.candles.size() > 0 ? (htf4.candles.size() - 1) * cfg_buffer : 0) + cfg_htf_buffer
+
+if htf5.settings.show and f_valid_tf(htf5.settings.htf) and walk < enabledCount
+    walk += 1
+    candlesSpan += htf5.candles.size() * cfg_width + (htf5.candles.size() > 0 ? (htf5.candles.size() - 1) * cfg_buffer : 0) + cfg_htf_buffer
+
+if htf6.settings.show and f_valid_tf(htf6.settings.htf) and walk < enabledCount
+    candlesSpan += htf6.candles.size() * cfg_width + (htf6.candles.size() > 0 ? (htf6.candles.size() - 1) * cfg_buffer : 0) + cfg_htf_buffer
+
+int htfOffsetBase     = cfg_offset
+int profileOffsetBase = cfg_offset
+
+if layoutOrder == "Candles First (Profile Outer)"
+    profileOffsetBase := enabledCount > 0 ? (cfg_offset + candlesSpan + elementsGap) : cfg_offset
+else
+    htfOffsetBase     := (ShowProfile and (vpSH or spSH)) ? (cfg_offset + profSpan + elementsGap) : cfg_offset
+
+//+------------------------------------------------------------------------------------------------------------+//
+//+--- HTF Execution Pipeline                                                                               ---+//
+//+------------------------------------------------------------------------------------------------------------+//
+
+int cnt = 0
+int last = f_htf_enabled()
+int curOffset = htfOffsetBase
+
+if htf1.settings.show and f_valid_tf(htf1.settings.htf)
+    bool showT = cfg_trace_anchor == 'First Timeframe' or (cfg_trace_anchor == 'Last Timeframe' and cfg_max_sets == 1)
+    htf1.UpdateTime().Monitor().Update(curOffset, showT).FindImbalance()
+    cnt += 1
+    curOffset += (cnt > 0 ? htf1.candles.size() * cfg_width + (htf1.candles.size() > 0 ? (htf1.candles.size() - 1) * cfg_buffer : 0) + cfg_htf_buffer : 0)
+
+if htf2.settings.show and f_valid_tf(htf2.settings.htf) and cnt < last
+    bool showT = (cfg_trace_anchor == 'First Timeframe' and cnt == 0) or (cfg_trace_anchor == 'Last Timeframe' and cnt == last - 1)
+    htf2.UpdateTime().Monitor().Update(curOffset, showT).FindImbalance()
+    cnt += 1
+    curOffset += (cnt > 0 ? htf2.candles.size() * cfg_width + (htf2.candles.size() > 0 ? (htf2.candles.size() - 1) * cfg_buffer : 0) + cfg_htf_buffer : 0)
+
+if htf3.settings.show and f_valid_tf(htf3.settings.htf) and cnt < last
+    bool showT = (cfg_trace_anchor == 'First Timeframe' and cnt == 0) or (cfg_trace_anchor == 'Last Timeframe' and cnt == last - 1)
+    htf3.UpdateTime().Monitor().Update(curOffset, showT).FindImbalance()
+    cnt += 1
+    curOffset += (cnt > 0 ? htf3.candles.size() * cfg_width + (htf3.candles.size() > 0 ? (htf3.candles.size() - 1) * cfg_buffer : 0) + cfg_htf_buffer : 0)
+
+if htf4.settings.show and f_valid_tf(htf4.settings.htf) and cnt < last
+    bool showT = (cfg_trace_anchor == 'First Timeframe' and cnt == 0) or (cfg_trace_anchor == 'Last Timeframe' and cnt == last - 1)
+    htf4.UpdateTime().Monitor().Update(curOffset, showT).FindImbalance()
+    cnt += 1
+    curOffset += (cnt > 0 ? htf4.candles.size() * cfg_width + (htf4.candles.size() > 0 ? (htf4.candles.size() - 1) * cfg_buffer : 0) + cfg_htf_buffer : 0)
+
+if htf5.settings.show and f_valid_tf(htf5.settings.htf) and cnt < last
+    bool showT = (cfg_trace_anchor == 'First Timeframe' and cnt == 0) or (cfg_trace_anchor == 'Last Timeframe' and cnt == last - 1)
+    htf5.UpdateTime().Monitor().Update(curOffset, showT).FindImbalance()
+    cnt += 1
+    curOffset += (cnt > 0 ? htf5.candles.size() * cfg_width + (htf5.candles.size() > 0 ? (htf5.candles.size() - 1) * cfg_buffer : 0) + cfg_htf_buffer : 0)
+
+if htf6.settings.show and f_valid_tf(htf6.settings.htf) and cnt < last
+    bool showT = (cfg_trace_anchor == 'First Timeframe' and cnt == 0) or (cfg_trace_anchor == 'Last Timeframe')
+    htf6.UpdateTime().Monitor().Update(curOffset, showT).FindImbalance()
+
+//+------------------------------------------------------------------------------------------------------------+//
+//+--- Lux Profile Pipeline (Fixed Series Indexing & Native v6 Drawing)                                     ---+//
+//+------------------------------------------------------------------------------------------------------------+//
+
+var float pLST = na
+var float pHST = na
+
+if bar_index == last_bar_index - rpLN
+    pLST := low
+    pHST := high
+else if bar_index > last_bar_index - rpLN
+    pLST := math.min(low, pLST)
+    pHST := math.max(high, pHST)
+
+pSTP = (pHST - pLST) / rpNR
+nzV  = nz(volume)
+vpS  = f_lux_size(vpLS)
+rpS  = f_lux_size(rpLS)
+
+if barstate.islast and not na(nzV) and not timeframe.isseconds and rpLN > 0 and pSTP > 0 and nzV > 0 and ShowProfile
+    array<float> rpVST = array.new_float(rpNR, 0.0)
+    array<float> rpVSB = array.new_float(rpNR, 0.0)
+    array<float> rpVSD = array.new_float(rpNR, 0.0)
+
+    // Clear bộ nhớ box/lines/polylines cũ
+    if dRP.size() > 0
+        for i = dRP.size() - 1 to 0
+            box.delete(dRP.get(i))
+        dRP.clear()
+
+    if pocPoints.size() > 0
+        pocPoints.clear()
+
+    if not na(pocPolyline)
+        polyline.delete(pocPolyline)
+    if not na(spPolyline)
+        polyline.delete(spPolyline)
+
+    // Duyệt dữ liệu lịch sử bằng series built-in [bI] an toàn
+    for bI = rpLN to 0
+        bool is_bull = spPTY == 'Bar Polarity' ? (close[bI] > open[bI]) : ((close[bI] - low[bI]) > (high[bI] - close[bI]))
+        float cur_v  = nz(volume[bI])
+        float cur_h  = high[bI]
+        float cur_l  = low[bI]
+        int cur_idx  = bar_index - bI
+
+        l = 0
+        for pLL = pLST to pHST - pSTP by pSTP
+            if cur_h >= pLL and cur_l < pLL + pSTP
+                vPOR = if cur_l >= pLL and cur_h > pLL + pSTP
+                    (pLL + pSTP - cur_l) / (cur_h - cur_l)
+                else if cur_h <= pLL + pSTP and cur_l < pLL
+                    (cur_h - pLL) / (cur_h - cur_l)
+                else if (cur_l >= pLL and cur_h <= pLL + pSTP)
+                    1.0
+                else
+                    pSTP / (cur_h - cur_l)
+
+                float addVal = (vpSRC == 'Money Flow') ? (cur_v * vPOR * (pLST + (l + 0.5) * pSTP)) : (cur_v * vPOR)
+                rpVST.set(l, rpVST.get(l) + addVal)
+
+                if is_bull and spSH
+                    rpVSB.set(l, rpVSB.get(l) + addVal)
+            l += 1
+
+        if rpPC == 'Developing'
+            pocPoints.push(chart.point.from_index(cur_idx, pLST + (rpVST.indexof(rpVST.max()) + 0.5) * pSTP))
+
+    // Vẽ PoC
+    if rpPC == 'Developing'
+        pocPolyline := polyline.new(pocPoints, false, false, xloc.bar_index, vpHVC, color(na), line.style_solid, 2)
+
+    if rpPC == 'Last(Zone)' or rpPC == 'Last(Line)'
+        pocPoints.push(chart.point.from_index(bar_index - rpLN, pLST + (rpVST.indexof(rpVST.max()) + 0.5) * pSTP))
+        pocPoints.push(chart.point.from_index(bar_index, pLST + (rpVST.indexof(rpVST.max()) + 0.5) * pSTP))
+        pocPolyline := polyline.new(pocPoints, false, false, xloc.bar_index, vpHVC, color(na), rpPC == 'Last(Line)' ? line.style_solid : line.style_dotted, rpPC == 'Last(Line)' ? 2 : 1)
+
+    // Draw Price Labels (Background & Bounds)
+    if rpBG
+        dRP.push(box.new(bar_index - rpLN, pLST, bar_index, pHST, rpBGC, bgcolor = rpBGC))
+
+    if rpPL
+        label.new(chart.point.from_index(bar_index, pHST), str.tostring(pHST, format.mintick), xloc.bar_index, yloc.price, color_transparent, label.style_label_down, rpPLC, rpS, text.align_left,
+                 'Profile High - ' + str.tostring(pHST, format.mintick) + '\n %' + str.tostring((pHST - pLST) / pLST * 100, '#.##') + ' higher than Low\n\n' +
+                 'Total ' + (vpSRC == 'Volume' ? 'Volume: ' : 'Money Flow: ') + str.tostring(rpVST.sum(), format.volume) + '\nBars: ' + str.tostring(rpLN + 1))
+
+        label.new(chart.point.from_index(bar_index, pLST), str.tostring(pLST, format.mintick), xloc.bar_index, yloc.price, color_transparent, label.style_label_up, rpPLC, rpS, text.align_left,
+                 'Profile Low - ' + str.tostring(pLST, format.mintick) + '\n %' + str.tostring((pHST - pLST) / pHST * 100, '#.##') + ' lower than High\n\n' +
+                 'Total ' + (vpSRC == 'Volume' ? 'Volume: ' : 'Money Flow: ') + str.tostring(rpVST.sum(), format.volume) + '\nBars: ' + str.tostring(rpLN + 1))
+
+    // Vẽ từng hàng Rows Profile
+    for l = 0 to rpNR - 1
+        bbp = 2 * rpVSB.get(l) - rpVST.get(l)
+        rpVSD.set(l, rpVSD.get(l) + bbp * (bbp > 0 ? 1 : -1))
+
+        if vpSH or spSH
+            sBI = bar_index + (spSH ? int(rpLN * rpW) : 7) + int(rpLN * rpW / 3)
+            dRP.push(box.new(sBI - 1 + profileOffsetBase, pLST + (l + 0.1) * pSTP, sBI - int(rpLN * rpW / 3) + 1 + profileOffsetBase, pLST + (l + 0.9) * pSTP, #2962ff80, bgcolor = #2962ff10, text = str.tostring(pLST + (l + 0.5) * pSTP, format.mintick), text_color = chart.fg_color, text_size = vpS))
+
+    for l = 0 to rpNR - 1
+        if dRP.size() < 500
+            vtLV = rpVST.get(l)
+            vtMX = rpVST.max()
+            LpM  = vtMX > 0 ? vtLV / vtMX : 0.0
+            vdMX = rpVSD.max()
+            DpM  = vdMX > 0 ? rpVSD.get(l) / vdMX : 0.0
+
+            color llC = LpM > vpHVT ? color.from_gradient(LpM, vpHVT, 1, vpAVC, vpHVC) : color.from_gradient(LpM, 0, vpLVT, vpLVC, vpAVC)
+            bbp = 2 * rpVSB.get(l) - vtLV
+            color lsC = bbp > 0 ? color.from_gradient(DpM, 0, 0.7, color.new(spBLC, 70 + int(hmTR / 4)), color.new(spBLC, 30 + int(hmTR / 4))) : 
+                                 color.from_gradient(DpM, 0, 0.7, color.new(spBRC, 70 + int(hmTR / 4)), color.new(spBRC, 30 + int(hmTR / 4)))
+
+            if rpPC == 'Last(Zone)' and LpM == 1
+                dRP.push(box.new(bar_index - rpLN, pLST + (rpVST.indexof(vtMX) + 0.0) * pSTP, bar_index, pLST + (rpVST.indexof(vtMX) + 1.0) * pSTP, vpHVC, bgcolor = color.new(vpHVC, 73)))
+
+            if vaSH and LpM > vaTH and LpM < 1
+                dRP.push(box.new(bar_index - rpLN, pLST + (l + 0.0) * pSTP, bar_index, pLST + (l + 1.0) * pSTP, color(na), bgcolor = vaC))
+
+            if vaSH and rpPC != 'Last(Zone)' and LpM == 1
+                dRP.push(box.new(bar_index - rpLN, pLST + (l + 0.0) * pSTP, bar_index, pLST + (l + 1.0) * pSTP, color(na), bgcolor = vaC))
+
+            if spPC and DpM == 1
+                spPolyline := polyline.new(array.from(chart.point.from_index(bar_index - rpLN, pLST + (rpVSD.indexof(vdMX) + 0.5) * pSTP), chart.point.from_index(bar_index, pLST + (rpVSD.indexof(vdMX) + 0.5) * pSTP)), false, false, xloc.bar_index, lsC, color(na), line.style_dotted, 1)
+                dRP.push(box.new(bar_index - rpLN, pLST + (rpVSD.indexof(vdMX) + 0.0) * pSTP, bar_index, pLST + (rpVSD.indexof(vdMX) + 1.0) * pSTP, lsC, bgcolor = color.new(lsC, 73)))
+
+            if vpSH
+                sBI = bar_index + (spSH ? int(rpLN * rpW) : 7) + int(rpLN * rpW / 3)
+                eBI = sBI + int(LpM * rpLN * rpW)
+                dRP.push(box.new(sBI + profileOffsetBase, pLST + (l + 0.1) * pSTP, eBI + profileOffsetBase, pLST + (l + 0.9) * pSTP, llC, bgcolor = llC, 
+                                 text = str.tostring(vpSRC == 'Money Flow' ? array.get(rpVST, l) : array.get(rpVST, l) * (pLST + (l + 0.5) * pSTP), format.volume) + ' ' + 
+                                 syminfo.currency + ' (' + str.tostring(math.abs(vtLV / (rpVST.sum() > 0 ? rpVST.sum() : 1) * 100), '#.##') + '%)', 
+                                 text_halign = text.align_left, text_color = chart.fg_color, text_size = vpS))
+
+            if spSH
+                sBI = bar_index + int(rpLN * rpW)
+                eBI = sBI - int(DpM * rpLN * rpW)
+                dRP.push(box.new(sBI + profileOffsetBase, pLST + (l + 0.1) * pSTP, eBI + profileOffsetBase, pLST + (l + 0.9) * pSTP, lsC, bgcolor = lsC, 
+                                 text = str.tostring(bbp, format.volume) + (vpSRC == 'Money Flow' ? ' ' + syminfo.currency : '') + 
+                                 ' (' + str.tostring(math.abs(bbp / (vtLV > 0 ? vtLV : 1) * 100), '#.##') + '%)', 
+                                 text_halign = text.align_right, text_color = chart.fg_color, text_size = vpS))
+
+            if hmSH
+                dRP.push(box.new(bar_index - rpLN, pLST + (l + 0.0) * pSTP, bar_index, pLST + (l + 1.0) * pSTP, hmSRC == 'Volume/Money Flow Profile' ? color.new(llC, hmTR) : lsC, bgcolor = hmSRC == 'Volume/Money Flow Profile' ? color.new(llC, hmTR) : lsC))

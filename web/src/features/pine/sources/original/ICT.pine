@@ -1,0 +1,1623 @@
+// This source code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+//@version=6
+indicator("ICT [1]", overlay = true, max_bars_back = 5000, max_boxes_count = 500, max_lines_count = 500, max_labels_count = 500)
+
+// ==========================================================================================
+//                                      HELPER FUNCTIONS                                     
+// ==========================================================================================
+getLineStyle(string opt) =>
+    switch opt
+        "┈" => line.style_dotted
+        "╌" => line.style_dashed
+        => line.style_solid
+
+getTextSize(string opt) =>
+    switch opt
+        "tiny"   => size.tiny
+        "small"  => size.small
+        "normal" => size.normal
+        "large"  => size.large
+        => size.huge
+
+tfToMinutes(string tf) =>
+    switch tf
+        "Off" => -1
+        "1"   => 1
+        "3"   => 3
+        "5"   => 5
+        "15"  => 15
+        "30"  => 30
+        "60"  => 60
+        "120" => 120
+        "240" => 240
+        "D"   => 1440
+        "W"   => 10080
+        "M"   => 43200
+        => timeframe.isintraday ? timeframe.multiplier : (timeframe.isdaily ? 1440 : (timeframe.isweekly ? 10080 : 43200))
+
+// Hàm tạo khoảng trắng đệm bên phải (padding right)
+getRightSpaces(int count) =>
+    string sp = ""
+    if count > 0
+        for _ = 1 to count
+            sp := sp + " "
+    sp
+
+// Chuẩn hoá độ rộng nhãn POC bo góc đều nhau
+padVpText(float val) =>
+    string rawStr = str.tostring(val, format.volume)
+    int targetLen = 6
+    int curLen = str.length(rawStr)
+    string outStr = rawStr
+    if curLen < targetLen
+        for _ = 1 to (targetLen - curLen)
+            outStr := " " + outStr + " "
+    else
+        outStr := " " + outStr + " "
+    outStr
+
+// ==========================================================================================
+//                                      INPUT SETTINGS                                       
+// ==========================================================================================
+
+// --- 1. SWING HIGH / LOW (BSL / SSL) ---
+grp_swing           = "1. Swing High/Low (BSL / SSL)"
+showSwingLines      = input.bool(true, title="Display Swing Lines", group=grp_swing)
+deleteSweptSwing    = input.bool(true, title="Hide / Delete Swings Once Swept", group=grp_swing, tooltip="Nếu bật, các line BSL/SSL khi bị nến quét qua sẽ bị xoá ngay lập tức thay vì để lại bậc thang trên chart.")
+liqPivotLookback    = input.int(10, title="Swing Pivot Lookback", group=grp_swing, minval=2, maxval=50)
+liqExtendBars       = input.int(15, title="Extend Right Beyond Current Bar", minval=0, maxval=200, group=grp_swing)
+
+bslText             = input.string("", title="BSL Text", group=grp_swing, inline="bsl_t")
+bslColor            = input.color(color.black, title="Line Color", group=grp_swing, inline="bsl_c")
+bslTextColor        = input.color(color.black, title="Text Color", group=grp_swing, inline="bsl_c")
+bslTextSizeOpt      = input.string("tiny", title="Size", group=grp_swing, options=["tiny", "small", "normal", "large"], inline="bsl_s")
+bslOffsetTicks      = input.float(5.0, title="Offset (Ticks)", group=grp_swing, inline="bsl_s")
+bslTextSize         = getTextSize(bslTextSizeOpt)
+
+sslText             = input.string("", title="SSL Text", group=grp_swing, inline="ssl_t")
+sslColor            = input.color(color.black, title="Line Color", group=grp_swing, inline="ssl_c")
+sslTextColor        = input.color(color.black, title="Text Color", group=grp_swing, inline="ssl_c")
+sslTextSizeOpt      = input.string("tiny", title="Size", group=grp_swing, options=["tiny", "small", "normal", "large"], inline="ssl_s")
+sslOffsetTicks      = input.float(-5.0, title="Offset (Ticks)", group=grp_swing, inline="ssl_s")
+sslTextSize         = getTextSize(sslTextSizeOpt)
+
+swingLineStyleOpt   = input.string("─", title="Line Style", group=grp_swing, options=["─", "┈", "╌"], inline="sw_st")
+swingLineWidth      = input.int(1, title="Width", group=grp_swing, minval=1, maxval=5, inline="sw_st")
+swingLineStyle      = getLineStyle(swingLineStyleOpt)
+
+
+// --- 2. EQUAL HIGH / EQUAL LOW (EQH / EQL) ---
+grp_eq              = "2. Equal High / Low (EQH / EQL)"
+showEqhl            = input.bool(false, title="Display EQH / EQL (Default: OFF)", group=grp_eq)
+eqLookback          = input.int(5, title="Pivot Lookback", group=grp_eq, minval=2, maxval=20)
+eqThreshold         = input.float(0.5, title="Max Difference (Ticks/Points)", group=grp_eq, minval=0.0)
+
+eqhText             = input.string("", title="EQH Text", group=grp_eq, inline="eqh_t")
+eqhColor            = input.color(color.black, title="Line Color", group=grp_eq, inline="eqh_c")
+eqhTextColor        = input.color(color.black, title="Text Color", group=grp_eq, inline="eqh_c")
+eqhOffsetTicks      = input.float(5.0, title="Offset (Ticks)", group=grp_eq, inline="eqh_c")
+
+eqlText             = input.string("", title="EQL Text", group=grp_eq, inline="eql_t")
+eqlColor            = input.color(color.black, title="Line Color", group=grp_eq, inline="eql_c")
+eqlTextColor        = input.color(color.black, title="Text Color", group=grp_eq, inline="eql_c")
+eqlOffsetTicks      = input.float(-5.0, title="Offset (Ticks)", group=grp_eq, inline="eql_c")
+
+eqTextSizeOpt       = input.string("tiny", title="Text Size", group=grp_eq, options=["tiny", "small", "normal", "large"])
+eqTextSize          = getTextSize(eqTextSizeOpt)
+eqLineStyleOpt      = input.string("─", title="Line Style", group=grp_eq, options=["─", "┈", "╌"], inline="eq_st")
+eqLineWidth         = input.int(1, title="Width", group=grp_eq, minval=1, maxval=5, inline="eq_st")
+eqLineStyle         = getLineStyle(eqLineStyleOpt)
+
+
+// --- 3. HTF LEVELS (PDH/L, PWH/L, PMH/L) ---
+grp_htf             = "3. HTF Liquidity (PDH/L, PWH/L, PMH/L)"
+showPDH_L           = input.bool(true, title="Show PDH / PDL (Previous Day)", group=grp_htf)
+pdhText             = input.string("PDH        ", title="PDH Text", group=grp_htf, inline="pdh_cfg")
+pdhColor            = input.color(color.black, title="Color", group=grp_htf, inline="pdh_cfg")
+pdlText             = input.string("PDL        ", title="PDL Text", group=grp_htf, inline="pdl_cfg")
+pdlColor            = input.color(color.black, title="Color", group=grp_htf, inline="pdl_cfg")
+
+showPWH_L           = input.bool(true, title="Show PWH / PWL (Previous Week)", group=grp_htf)
+pwhText             = input.string("PWH        ", title="PWH Text", group=grp_htf, inline="pwh_cfg")
+pwhColor            = input.color(color.black, title="Color", group=grp_htf, inline="pwh_cfg")
+pwlText             = input.string("PWL        ", title="PWL Text", group=grp_htf, inline="pwl_cfg")
+pwlColor            = input.color(color.black, title="Color", group=grp_htf, inline="pwl_cfg")
+
+showPMH_L           = input.bool(false, title="Show PMH / PML (Previous Month)", group=grp_htf)
+pmhText             = input.string("PMH        ", title="PMH Text", group=grp_htf, inline="pmh_cfg")
+pmhColor            = input.color(color.black, title="Color", group=grp_htf, inline="pmh_cfg")
+pmlText             = input.string("PML        ", title="PML Text", group=grp_htf, inline="pml_cfg")
+pmlColor            = input.color(color.black, title="Color", group=grp_htf, inline="pml_cfg")
+
+htfTextColor        = input.color(color.black, title="HTF Text Color", group=grp_htf, inline="htf_txt")
+htfTextSizeOpt      = input.string("tiny", title="Size", group=grp_htf, options=["tiny", "small", "normal", "large"], inline="htf_txt")
+htfTextSize         = getTextSize(htfTextSizeOpt)
+htfHighOffsetTicks  = input.float(5.0, title="High Offset (Ticks)", group=grp_htf, inline="htf_off")
+htfLowOffsetTicks   = input.float(-5.0, title="Low Offset (Ticks)", group=grp_htf, inline="htf_off")
+
+htfExtendBars       = input.int(15, title="HTF Line Extend Right (Bars)", group=grp_htf, minval=0, maxval=200)
+htfLineStyleOpt     = input.string("─", title="HTF Style", group=grp_htf, options=["─", "┈", "╌"], inline="htf_st")
+htfLineWidth        = input.int(1, title="Width", group=grp_htf, minval=1, maxval=5, inline="htf_st")
+htfLineStyle        = getLineStyle(htfLineStyleOpt)
+
+
+// --- 4. 3 SESSIONS LIQUIDITY (ASIA, LONDON, NY) ---
+grp_sess            = "4. Recent 3-Sessions Liquidity Lines"
+showSessLiqLines    = input.bool(true, title="Enable Sessions Liquidity Lines", group=grp_sess)
+sessTimezoneOpt     = input.string("America/New_York", title="Sessions Timezone", options=["America/New_York", "UTC", "Exchange"], group=grp_sess)
+
+showAsiaLiq         = input.bool(true, title="Asia Session", group=grp_sess, inline="asia_cfg")
+asiaTime            = input.session("2000-0000", "Hours", group=grp_sess, inline="asia_cfg")
+asiaColor           = input.color(color.black, "Color", group=grp_sess, inline="asia_cfg")
+asiaHighText        = input.string("As.H        ", title="High Text", group=grp_sess, inline="asia_t")
+asiaLowText         = input.string("As.L        ", title="Low Text", group=grp_sess, inline="asia_t")
+
+showLonLiq          = input.bool(true, title="London Session", group=grp_sess, inline="lon_cfg")
+lonTime             = input.session("0200-0500", "Hours", group=grp_sess, inline="lon_cfg")
+lonColor            = input.color(color.black, "Color", group=grp_sess, inline="lon_cfg")
+lonHighText         = input.string("Lo.H        ", title="High Text", group=grp_sess, inline="lon_t")
+lonLowText          = input.string("Lo.L        ", title="Low Text", group=grp_sess, inline="lon_t")
+
+showNyLiq           = input.bool(true, title="New York Session (AM)", group=grp_sess, inline="ny_cfg")
+nyTime              = input.session("0830-1200", "Hours", group=grp_sess, inline="ny_cfg")
+nyColor             = input.color(color.black, "Color", group=grp_sess, inline="ny_cfg")
+nyHighText          = input.string("Ny.H        ", title="High Text", group=grp_sess, inline="ny_t")
+nyLowText           = input.string("Ny.L        ", title="Low Text", group=grp_sess, inline="ny_t")
+
+sessTextColor       = input.color(color.black, title="Text Color", group=grp_sess, inline="sess_txt")
+sessTextSizeOpt     = input.string("tiny", title="Size", group=grp_sess, options=["tiny", "small", "normal", "large"], inline="sess_txt")
+sessTextSize        = getTextSize(sessTextSizeOpt)
+sessHighOffsetTicks = input.float(5.0, title="High Offset", group=grp_sess, inline="sess_off")
+sessLowOffsetTicks  = input.float(-5.0, title="Low Offset", group=grp_sess, inline="sess_off")
+
+sessLineStyleOpt    = input.string("─", title="Lines Style", options=["─", "┈", "╌"], group=grp_sess, inline="sess_style")
+sessLineWidth       = input.int(1, title="Width", group=grp_sess, minval=1, maxval=5, inline="sess_style")
+sessLineStyle       = getLineStyle(sessLineStyleOpt)
+sessExtendBars      = input.int(15, title="Extend Bars from Current Price", group=grp_sess, minval=0, maxval=100)
+
+
+// --- 4B. SESSIONS BACKGROUND HIGHLIGHT ---
+grp_sess_bg         = "4b. Sessions Background Highlight"
+showAsiaBg          = input.bool(true, title="Asia Background", group=grp_sess_bg, inline="asia_bg")
+asiaBgColor         = input.color(color.new(#3179f5, 92), title="", group=grp_sess_bg, inline="asia_bg")
+asiaMaxHist         = input.int(2, title="Asia Max History", minval=1, maxval=50, group=grp_sess_bg, inline="asia_bg")
+
+showLonBg           = input.bool(true, title="London Background", group=grp_sess_bg, inline="lon_bg")
+lonBgColor          = input.color(color.new(#ff9800, 92), title="", group=grp_sess_bg, inline="lon_bg")
+lonMaxHist          = input.int(2, title="London Max History", minval=1, maxval=50, group=grp_sess_bg, inline="lon_bg")
+
+showNyBg            = input.bool(true, title="New York Background", group=grp_sess_bg, inline="ny_bg")
+nyBgColor           = input.color(color.new(#4caf50, 92), title="", group=grp_sess_bg, inline="ny_bg")
+nyMaxHist           = input.int(2, title="NY Max History", minval=1, maxval=50, group=grp_sess_bg, inline="ny_bg")
+
+
+// --- 4C. NEW YORK MIDNIGHT OPEN (00:00 NY, EXTEND FROM CURRENT BAR) ---
+grp_midnight            = "4c. New York Midnight Open"
+showMidnightOpen        = input.bool(true, title="Show Midnight Open (00:00 NY)", group=grp_midnight)
+midnightOpenText        = input.string("MO        ", title="Line Text", group=grp_midnight, inline="mo_text")
+midnightOpenColor       = input.color(#9c27b0, title="Line Color", group=grp_midnight, inline="mo_color")
+midnightOpenTextColor   = input.color(color.black, title="Text Color", group=grp_midnight, inline="mo_color")
+midnightOpenTextSizeOpt = input.string("tiny", title="Text Size", options=["tiny", "small", "normal", "large"], group=grp_midnight, inline="mo_text")
+midnightOpenTextSize    = getTextSize(midnightOpenTextSizeOpt)
+midnightOpenOffsetTicks = input.float(5.0, title="Text Offset (Ticks)", group=grp_midnight)
+midnightOpenStyleOpt    = input.string("─", title="Line Style", options=["─", "┈", "╌"], group=grp_midnight, inline="mo_style")
+midnightOpenWidth       = input.int(1, title="Width", minval=1, maxval=5, group=grp_midnight, inline="mo_style")
+midnightOpenStyle       = getLineStyle(midnightOpenStyleOpt)
+midnightExtendBars      = input.int(15, title="Extend Right Beyond Current Bar (Bars)", minval=0, maxval=200, group=grp_midnight, tooltip="Luôn kéo line đến bar_index + N. Khi có Midnight Open 00:00 NY mới, line cũ dừng tại nến chuyển ngày và tạo line mới.")
+midnightHistoryDays     = input.int(5, title="Number of Midnight Lines to Keep", minval=1, maxval=20, group=grp_midnight)
+
+
+// --- 4D. ICT NEW WEEK OPENING GAP (NWOG) - 60 CALENDAR DAYS ---
+grp_nwog              = "4d. ICT New Week Opening Gap (NWOG)"
+showNWOG              = input.bool(true, title="Show NWOG.H / NWOG.L", group=grp_nwog)
+nwogHighText          = input.string("NWOG.H        ", title="High Text", group=grp_nwog, inline="nwog_h")
+nwogHighColor         = input.color(#ff9800, title="Line Color", group=grp_nwog, inline="nwog_h")
+nwogLowText           = input.string("NWOG.L        ", title="Low Text", group=grp_nwog, inline="nwog_l")
+nwogLowColor          = input.color(#ff9800, title="Line Color", group=grp_nwog, inline="nwog_l")
+nwogTextColor         = input.color(color.black, title="Text Color", group=grp_nwog, inline="nwog_txt")
+nwogTextSizeOpt       = input.string("tiny", title="Size", options=["tiny", "small", "normal", "large"], group=grp_nwog, inline="nwog_txt")
+nwogTextSize          = getTextSize(nwogTextSizeOpt)
+nwogHighOffsetTicks   = input.float(5.0, title="High Offset (Ticks)", group=grp_nwog, inline="nwog_off")
+nwogLowOffsetTicks    = input.float(-5.0, title="Low Offset (Ticks)", group=grp_nwog, inline="nwog_off")
+nwogLineStyleOpt      = input.string("─", title="Line Style", options=["─", "┈", "╌"], group=grp_nwog, inline="nwog_st")
+nwogLineWidth         = input.int(1, title="Width", minval=1, maxval=5, group=grp_nwog, inline="nwog_st")
+nwogLineStyle         = getLineStyle(nwogLineStyleOpt)
+nwogExtendBars        = input.int(15, title="Extend Bars From Current Bar", minval=0, maxval=200, group=grp_nwog)
+nwogHistoryDays       = input.int(60, title="History (Calendar Days, Max 60)", minval=1, maxval=60, group=grp_nwog,
+     tooltip="Luu tat ca NWOG duoc tao trong N ngay lich tinh tu hien tai. Mac dinh 60, toi da 60 ngay.")
+
+
+// --- 5. FVG & IFVG ARCHITECTURE ---
+grp_imbalance       = "5. FVG & IFVG Architecture"
+minTfFilterOpt      = input.string("Off", title="Hide Imbalances at or below TF", options=["Off", "1", "3", "5", "15", "30", "60", "240", "D"], group=grp_imbalance, tooltip="Chọn 'Off' để luôn cho phép hiển thị ở mọi khung thời gian kể cả M1. Nếu chọn giá trị TF cụ thể, các khung <= TF đó sẽ bị ẩn.")
+showFvg             = input.bool(true, title="Enable Regular FVG", group=grp_imbalance)
+showIfvg            = input.bool(true, title="Enable Inversion (IFVG)", group=grp_imbalance)
+
+maxBullFvgCount     = input.int(3, minval=1, maxval=50, title="Max Bullish FVG/IFVG Count", group=grp_imbalance, tooltip="Số lượng Bullish FVG/IFVG hiển thị gần nhất cùng lúc trên chart.")
+maxBearFvgCount     = input.int(3, minval=1, maxval=50, title="Max Bearish FVG/IFVG Count", group=grp_imbalance, tooltip="Số lượng Bearish FVG/IFVG hiển thị gần nhất cùng lúc trên chart.")
+
+signal_pref         = input.string("Close", title="Signal Preference", options=["Close", "Wick"], group=grp_imbalance)
+fvgMinSizeTicks     = input.float(0.0, title="Min Size (Ticks)", group=grp_imbalance, inline="fvg_sz")
+fvgMaxSizeTicks     = input.float(50000.0, title="Max Size (Ticks)", group=grp_imbalance, inline="fvg_sz")
+imbExtendBars       = input.int(15, title="Extend Right Beyond Current Bar", minval=0, maxval=100, group=grp_imbalance)
+showMidline         = input.bool(false, title="Display 50% Midline (C.E)", group=grp_imbalance)
+
+fvgText             = input.string("", title="FVG Text", group=grp_imbalance, inline="lbl_c")
+ifvgText            = input.string("", title="IFVG Text", group=grp_imbalance, inline="lbl_c")
+
+fvgShowVolAsText    = input.bool(true, title="Display Volume instead of FVG/IFVG Text", group=grp_imbalance, tooltip="Nếu bật, thay vì hiển thị text FVG/IFVG thông thường, hộp FVG/IFVG sẽ hiển thị giá trị Volume trực tiếp với style của text FVG.")
+fvgVolTextMode      = input.string("Total Volume", title="Vol Text Mode", options=["Total Volume", "POC Volume"], group=grp_imbalance, tooltip="Chọn hiển thị tổng volume của FVG hoặc chỉ volume tại đỉnh POC.")
+fvgTextRightSpaces  = input.int(2, title="Text Space Right (Padding)", minval=0, maxval=20, group=grp_imbalance, tooltip="Thêm khoảng trắng vào bên phải của chữ/vol bên trong FVG để tạo padding thụt lề vào trong.")
+
+bullFvgColor        = input.color(color.new(#089981, 80), title="Bull FVG", group=grp_imbalance, inline="fvg_c")
+bearFvgColor        = input.color(color.new(#f23645, 80), title="Bear FVG", group=grp_imbalance, inline="fvg_c")
+bullIfvgColor       = input.color(color.new(#26a69a, 75), title="Bull IFVG", group=grp_imbalance, inline="ifvg_c")
+bearIfvgColor       = input.color(color.new(#e91e63, 75), title="Bear IFVG", group=grp_imbalance, inline="ifvg_c")
+midlineColor        = input.color(color.new(#787b86, 30), title="Midline Color", group=grp_imbalance)
+
+imbTextColor        = input.color(color.white, title="Text Color", group=grp_imbalance, inline="txt_c")
+imbTextSizeOpt      = input.string("tiny", title="Size", group=grp_imbalance, options=["tiny", "small", "normal"], inline="txt_c")
+imbTextSize         = getTextSize(imbTextSizeOpt)
+
+
+// --- 5B. FVG VOLUME PROFILE & POC ---
+grp_fvg_vp          = "5b. FVG Volume Profile & POC"
+enableFvgVp         = input.bool(true, title="Enable Volume Profile inside FVG", group=grp_fvg_vp)
+autoVpTf            = input.bool(true, title="Auto LTF for Volume", group=grp_fvg_vp, inline="vp_tf")
+customVpTf          = input.timeframe("1", title="Custom LTF", group=grp_fvg_vp, inline="vp_tf", tooltip="Khung thời gian nhỏ hơn dùng để lấy Volume Profile.")
+vpBins              = input.int(10, title="Resolution (Bins)", minval=5, maxval=100, group=grp_fvg_vp, tooltip="Số lượng mức chia giá trong mỗi FVG.")
+showPocLine         = input.bool(true, title="Show POC Level & Volume", group=grp_fvg_vp)
+vpLblExtendBars     = input.int(1, title="Extend Label Vol from Zone End (Bars)", minval=0, maxval=50, group=grp_fvg_vp, tooltip="Số thanh nến mở rộng thêm riêng cho nhãn Volume Profile/POC tính từ mép phải của khối FVG.")
+vpMinGapPoints      = input.float(0.0, title="Min Gap (Points)", minval=0.0, step=0.1, group=grp_fvg_vp, inline="vp_filter", tooltip="Bỏ qua tính Volume Profile nếu FVG nhỏ hơn mức này (0.0 = không lọc).")
+vpMaxGapPoints      = input.float(50000.0, title="Max Gap (Points)", minval=0.0, step=1.0, group=grp_fvg_vp, inline="vp_filter", tooltip="Bỏ qua tính Volume Profile nếu FVG lớn hơn mức này.")
+
+
+// --- 6. SMT DIVERGENCE ---
+grp_smt             = "6. SMT Divergence"
+showSmt             = input.bool(false, title="Display SMT Divergence (Default: OFF)", group=grp_smt)
+maxSmtCount         = input.int(3, title="Max SMT Count Displayed", minval=1, maxval=50, group=grp_smt)
+smtTicker           = input.symbol("OANDA:XAGUSD", title="Correlated Asset", group=grp_smt)
+smtLookback         = input.int(3, title="Pivot Lookback", group=grp_smt, minval=2, maxval=30)
+smtInverse          = input.bool(false, title="Invert Asset (e.g., vs DXY)", group=grp_smt)
+
+smtText             = input.string("SMT", title="SMT Text", group=grp_smt, inline="smt_t")
+smtColor            = input.color(color.black, title="Line Color", group=grp_smt, inline="smt_c")
+smtTextColor        = input.color(color.black, title="Text Color", group=grp_smt, inline="smt_c")
+smtOffsetTicks      = input.float(5.0, title="Top Offset (Ticks)", group=grp_smt, inline="smt_s", minval=-1000.0, maxval=1000.0, step=1.0)
+smtTextSizeOpt      = input.string("tiny", title="Size", group=grp_smt, options=["tiny", "small", "normal", "large"], inline="smt_s")
+smtTextSize         = getTextSize(smtTextSizeOpt)
+
+smtLineStyleOpt     = input.string("─", title="Line Style", group=grp_smt, options=["─", "┈", "╌"], inline="smt_st")
+smtLineWidth        = input.int(1, title="Width", group=grp_smt, minval=1, maxval=5, inline="smt_st")
+smtLineStyle        = getLineStyle(smtLineStyleOpt)
+
+
+// --- 7. EMAS & TABLE ---
+grp_ema             = "7. Institutional EMAs & MTF Table"
+showEMA1            = input.bool(false, title="EMA 1", group=grp_ema, inline="e1")
+lenEMA1             = input.int(20, title="Length", minval=1, group=grp_ema, inline="e1")
+colEMA1             = input.color(#f44336, title="", group=grp_ema, inline="e1")
+
+showEMA2            = input.bool(false, title="EMA 2", group=grp_ema, inline="e2")
+lenEMA2             = input.int(50, title="Length", minval=1, group=grp_ema, inline="e2")
+colEMA2             = input.color(#ff9800, title="", group=grp_ema, inline="e2")
+
+showEMA3            = input.bool(false, title="EMA 3", group=grp_ema, inline="e3")
+lenEMA3             = input.int(100, title="Length", minval=1, group=grp_ema, inline="e3")
+colEMA3             = input.color(#00bcd4, title="", group=grp_ema, inline="e3")
+
+showEMA4            = input.bool(false, title="EMA 4", group=grp_ema, inline="e4")
+lenEMA4             = input.int(200, title="Length", minval=1, group=grp_ema, inline="e4")
+colEMA4             = input.color(#2196f3, title="", group=grp_ema, inline="e4")
+
+show_mtf_table      = input.bool(false, title="Display MTF Status Table", group=grp_ema)
+tbl_pos_str         = input.string("Bottom Right", title="Table Position", options=["Top Right", "Bottom Right", "Top Left", "Bottom Left"], group=grp_ema)
+
+
+// --- TÍNH TOÁN LIÊN QUAN ĐẾN TF & VOLUME PROFILE ---
+int currentTfMinutes       = timeframe.isintraday ? timeframe.multiplier : (timeframe.isdaily ? 1440 : (timeframe.isweekly ? 10080 : 43200))
+int filterTfMinutes        = tfToMinutes(minTfFilterOpt)
+bool allowImbalanceDisplay = filterTfMinutes < 0 ? true : (currentTfMinutes > filterTfMinutes)
+
+bool showVpBars = currentTfMinutes >= 15
+
+string resolvedVpTf = ""
+bool vpSupported    = enableFvgVp and currentTfMinutes >= 1
+
+if vpSupported
+    if autoVpTf
+        if currentTfMinutes <= 5
+            resolvedVpTf := "1"
+        else if currentTfMinutes <= 15
+            resolvedVpTf := "1"
+        else if currentTfMinutes <= 60
+            resolvedVpTf := "5"
+        else if currentTfMinutes <= 240
+            resolvedVpTf := "15"
+        else
+            resolvedVpTf := "60"
+    else
+        resolvedVpTf := tfToMinutes(customVpTf) < currentTfMinutes ? customVpTf : "1"
+
+
+// ==========================================================================================
+//           1. SWING HIGH / LOW (BSL / SSL)                                                 
+// ==========================================================================================
+var float bsl_target_price = na
+var int   bsl_target_bar   = na
+var line  bslLine          = na
+var label bslLabel         = na
+var bool  bslSwept         = false
+
+var float ssl_target_price = na
+var int   ssl_target_bar   = na
+var line  sslLine          = na
+var label sslLabel         = na
+var bool  sslSwept         = false
+
+ph = ta.pivothigh(high, liqPivotLookback, liqPivotLookback)
+pl = ta.pivotlow(low, liqPivotLookback, liqPivotLookback)
+
+if not na(ph)
+    line.delete(bslLine)
+    label.delete(bslLabel)
+    bsl_target_price := ph
+    bsl_target_bar   := bar_index - liqPivotLookback
+    bslSwept         := false
+    if showSwingLines
+        bslLine := line.new(bsl_target_bar, bsl_target_price, bar_index + liqExtendBars, bsl_target_price, color=bslColor, style=swingLineStyle, width=swingLineWidth)
+        if bslText != ""
+            bslLabel := label.new(bar_index + liqExtendBars, bsl_target_price + bslOffsetTicks * syminfo.mintick, bslText, style=label.style_none, textcolor=bslTextColor, size=bslTextSize)
+
+if not na(pl)
+    line.delete(sslLine)
+    label.delete(sslLabel)
+    ssl_target_price := pl
+    ssl_target_bar   := bar_index - liqPivotLookback
+    sslSwept         := false
+    if showSwingLines
+        sslLine := line.new(ssl_target_bar, ssl_target_price, bar_index + liqExtendBars, ssl_target_price, color=sslColor, style=swingLineStyle, width=swingLineWidth)
+        if sslText != ""
+            sslLabel := label.new(bar_index + liqExtendBars, ssl_target_price + sslOffsetTicks * syminfo.mintick, sslText, style=label.style_none, textcolor=sslTextColor, size=sslTextSize)
+
+if showSwingLines and not na(bsl_target_price)
+    if not bslSwept
+        if high > bsl_target_price
+            bslSwept := true
+            if deleteSweptSwing
+                line.delete(bslLine), label.delete(bslLabel)
+                bslLine := na, bslLabel := na
+            else
+                line.set_x2(bslLine, bar_index)
+                if not na(bslLabel)
+                    label.set_x(bslLabel, bar_index)
+        else
+            if not na(bslLine)
+                line.set_x2(bslLine, bar_index + liqExtendBars)
+            if not na(bslLabel)
+                label.set_x(bslLabel, bar_index + liqExtendBars)
+
+if showSwingLines and not na(ssl_target_price)
+    if not sslSwept
+        if low < ssl_target_price
+            sslSwept := true
+            if deleteSweptSwing
+                line.delete(sslLine), label.delete(sslLabel)
+                sslLine := na, sslLabel := na
+            else
+                line.set_x2(sslLine, bar_index)
+                if not na(sslLabel)
+                    label.set_x(sslLabel, bar_index)
+        else
+            if not na(sslLine)
+                line.set_x2(sslLine, bar_index + liqExtendBars)
+            if not na(sslLabel)
+                label.set_x(sslLabel, bar_index + liqExtendBars)
+
+
+// ==========================================================================================
+//               2. EQUAL HIGH / LOW (EQH / EQL)                                             
+// ==========================================================================================
+var array<line>  eqLines  = array.new_line(0)
+var array<label> eqLabels = array.new_label(0)
+
+clean_old_eq() =>
+    if array.size(eqLines) > 15
+        line.delete(array.shift(eqLines))
+        label.delete(array.shift(eqLabels))
+
+ph_eq = ta.pivothigh(high, eqLookback, eqLookback)
+pl_eq = ta.pivotlow(low, eqLookback, eqLookback)
+
+var float last_ph_val = na
+var int   last_ph_bar = na
+var float last_pl_val = na
+var int   last_pl_bar = na
+
+if showEqhl
+    if not na(ph_eq)
+        cur_ph_val = ph_eq
+        cur_ph_bar = bar_index - eqLookback
+        if not na(last_ph_val) and math.abs(cur_ph_val - last_ph_val) <= (eqThreshold * syminfo.mintick)
+            avgHigh = (cur_ph_val + last_ph_val) * 0.5
+            l_eqh = line.new(last_ph_bar, avgHigh, bar_index + 10, avgHigh, color=eqhColor, style=eqLineStyle, width=eqLineWidth)
+            lb_eqh = eqhText != "" ? label.new(bar_index + 10, avgHigh + eqhOffsetTicks * syminfo.mintick, eqhText, style=label.style_none, textcolor=eqhTextColor, size=eqTextSize) : na
+            array.push(eqLines, l_eqh)
+            array.push(eqLabels, lb_eqh)
+            clean_old_eq()
+        last_ph_val := cur_ph_val
+        last_ph_bar := cur_ph_bar
+
+    if not na(pl_eq)
+        cur_pl_val = pl_eq
+        cur_pl_bar = bar_index - eqLookback
+        if not na(last_pl_val) and math.abs(cur_pl_val - last_pl_val) <= (eqThreshold * syminfo.mintick)
+            avgLow = (cur_pl_val + last_pl_val) * 0.5
+            l_eql = line.new(last_pl_bar, avgLow, bar_index + 10, avgLow, color=eqlColor, style=eqLineStyle, width=eqLineWidth)
+            lb_eql = eqlText != "" ? label.new(bar_index + 10, avgLow + eqlOffsetTicks * syminfo.mintick, eqlText, style=label.style_none, textcolor=eqlTextColor, size=eqTextSize) : na
+            array.push(eqLines, l_eql)
+            array.push(eqLabels, lb_eql)
+            clean_old_eq()
+        last_pl_val := cur_pl_val
+        last_pl_bar := cur_pl_bar
+
+
+// ==========================================================================================
+//       3. HTF LIQUIDITY (PDH/L, PWH/L, PMH/L) - DÙNG BAR_INDEX EXTEND CHUẨN XÁC            
+// ==========================================================================================
+// Điều kiện hiển thị: Chống duplicate trên HTF
+bool canShowDaily   = showPDH_L and timeframe.isintraday
+bool canShowWeekly  = showPWH_L and currentTfMinutes < 10080
+bool canShowMonthly = showPMH_L and currentTfMinutes < 43200
+
+// Biến lưu trữ Daily
+var float d_curr_h   = na, var float d_curr_l   = na, var int d_curr_hbar = na, var int d_curr_lbar = na
+var float pdh_val    = na, var int   pdh_bar    = na, var float pdl_val   = na, var int   pdl_bar    = na
+var line  pdh_line   = na, var label pdh_lbl    = na, var bool  pdh_swept = false
+var line  pdl_line   = na, var label pdl_lbl    = na, var bool  pdl_swept = false
+
+// Biến lưu trữ Weekly
+var float w_curr_h   = na, var float w_curr_l   = na, var int w_curr_hbar = na, var int w_curr_lbar = na
+var float pwh_val    = na, var int   pwh_bar    = na, var float pwl_val   = na, var int   pwl_bar    = na
+var line  pwh_line   = na, var label pwh_lbl    = na, var bool  pwh_swept = false
+var line  pwl_line   = na, var label pwl_lbl    = na, var bool  pwl_swept = false
+
+// Biến lưu trữ Monthly
+var float m_curr_h   = na, var float m_curr_l   = na, var int m_curr_hbar = na, var int m_curr_lbar = na
+var float pmh_val    = na, var int   pmh_bar    = na, var float pml_val   = na, var int   pml_bar    = na
+var line  pmh_line   = na, var label pmh_lbl    = na, var bool  pmh_swept = false
+var line  pml_line   = na, var label pml_lbl    = na, var bool  pml_swept = false
+
+newDay   = ta.change(time("D")) != 0
+newWeek  = ta.change(time("W")) != 0
+newMonth = ta.change(time("M")) != 0
+
+// Điểm extend chuẩn xác theo bar_index từ cây nến hiện tại
+int target_right_bar = bar_index + htfExtendBars
+
+// --- XỬ LÝ DAILY ---
+if canShowDaily
+    if newDay
+        pdh_val    := d_curr_h
+        pdh_bar    := d_curr_hbar
+        pdl_val    := d_curr_l
+        pdl_bar    := d_curr_lbar
+        d_curr_h   := high
+        d_curr_l   := low
+        d_curr_hbar := bar_index
+        d_curr_lbar := bar_index
+        pdh_swept  := false
+        pdl_swept  := false
+
+        line.delete(pdh_line), label.delete(pdh_lbl)
+        line.delete(pdl_line), label.delete(pdl_lbl)
+        pdh_line := na, pdh_lbl := na, pdl_line := na, pdl_lbl := na
+
+        if not na(pdh_val) and not na(pdh_bar)
+            pdh_line := line.new(pdh_bar, pdh_val, target_right_bar, pdh_val, color=pdhColor, style=htfLineStyle, width=htfLineWidth)
+            if pdhText != ""
+                pdh_lbl  := label.new(target_right_bar, pdh_val + htfHighOffsetTicks * syminfo.mintick, pdhText, style=label.style_none, textcolor=htfTextColor, size=htfTextSize)
+        if not na(pdl_val) and not na(pdl_bar)
+            pdl_line := line.new(pdl_bar, pdl_val, target_right_bar, pdl_val, color=pdlColor, style=htfLineStyle, width=htfLineWidth)
+            if pdlText != ""
+                pdl_lbl  := label.new(target_right_bar, pdl_val + htfLowOffsetTicks * syminfo.mintick, pdlText, style=label.style_none, textcolor=htfTextColor, size=htfTextSize)
+    else
+        if na(d_curr_h) or high > d_curr_h
+            d_curr_h := high, d_curr_hbar := bar_index
+        if na(d_curr_l) or low < d_curr_l
+            d_curr_l := low,  d_curr_lbar := bar_index
+else
+    line.delete(pdh_line), label.delete(pdh_lbl), line.delete(pdl_line), label.delete(pdl_lbl)
+    pdh_line := na, pdh_lbl := na, pdl_line := na, pdl_lbl := na
+
+// --- XỬ LÝ WEEKLY ---
+if canShowWeekly
+    if newWeek
+        pwh_val    := w_curr_h
+        pwh_bar    := w_curr_hbar
+        pwl_val    := w_curr_l
+        pwl_bar    := w_curr_lbar
+        w_curr_h   := high
+        w_curr_l   := low
+        w_curr_hbar := bar_index
+        w_curr_lbar := bar_index
+        pwh_swept  := false
+        pwl_swept  := false
+
+        line.delete(pwh_line), label.delete(pwh_lbl)
+        line.delete(pwl_line), label.delete(pwl_lbl)
+        pwh_line := na, pwh_lbl := na, pwl_line := na, pwl_lbl := na
+
+        if not na(pwh_val) and not na(pwh_bar)
+            pwh_line := line.new(pwh_bar, pwh_val, target_right_bar, pwh_val, color=pwhColor, style=htfLineStyle, width=htfLineWidth)
+            if pwhText != ""
+                pwh_lbl  := label.new(target_right_bar, pwh_val + htfHighOffsetTicks * syminfo.mintick, pwhText, style=label.style_none, textcolor=htfTextColor, size=htfTextSize)
+        if not na(pwl_val) and not na(pwl_bar)
+            pwl_line := line.new(pwl_bar, pwl_val, target_right_bar, pwl_val, color=pwlColor, style=htfLineStyle, width=htfLineWidth)
+            if pwlText != ""
+                pwl_lbl  := label.new(target_right_bar, pwl_val + htfLowOffsetTicks * syminfo.mintick, pwlText, style=label.style_none, textcolor=htfTextColor, size=htfTextSize)
+    else
+        if na(w_curr_h) or high > w_curr_h
+            w_curr_h := high, w_curr_hbar := bar_index
+        if na(w_curr_l) or low < w_curr_l
+            w_curr_l := low,  w_curr_lbar := bar_index
+else
+    line.delete(pwh_line), label.delete(pwh_lbl), line.delete(pwl_line), label.delete(pwl_lbl)
+    pwh_line := na, pwh_lbl := na, pwl_line := na, pwl_lbl := na
+
+// --- XỬ LÝ MONTHLY ---
+if canShowMonthly
+    if newMonth
+        pmh_val    := m_curr_h
+        pmh_bar    := m_curr_hbar
+        pml_val    := m_curr_l
+        pml_bar    := m_curr_lbar
+        m_curr_h   := high
+        m_curr_l   := low
+        m_curr_hbar := bar_index
+        m_curr_lbar := bar_index
+        pmh_swept  := false
+        pml_swept  := false
+
+        line.delete(pmh_line), label.delete(pmh_lbl)
+        line.delete(pml_line), label.delete(pml_lbl)
+        pmh_line := na, pmh_lbl := na, pml_line := na, pml_lbl := na
+
+        if not na(pmh_val) and not na(pmh_bar)
+            pmh_line := line.new(pmh_bar, pmh_val, target_right_bar, pmh_val, color=pmhColor, style=htfLineStyle, width=htfLineWidth)
+            if pmhText != ""
+                pmh_lbl  := label.new(target_right_bar, pmh_val + htfHighOffsetTicks * syminfo.mintick, pmhText, style=label.style_none, textcolor=htfTextColor, size=htfTextSize)
+        if not na(pml_val) and not na(pml_bar)
+            pml_line := line.new(pml_bar, pml_val, target_right_bar, pml_val, color=pmlColor, style=htfLineStyle, width=htfLineWidth)
+            if pmlText != ""
+                pml_lbl  := label.new(target_right_bar, pml_val + htfLowOffsetTicks * syminfo.mintick, pmlText, style=label.style_none, textcolor=htfTextColor, size=htfTextSize)
+    else
+        if na(m_curr_h) or high > m_curr_h
+            m_curr_h := high, m_curr_hbar := bar_index
+        if na(m_curr_l) or low < m_curr_l
+            m_curr_l := low,  m_curr_lbar := bar_index
+else
+    line.delete(pmh_line), label.delete(pmh_lbl), line.delete(pml_line), label.delete(pml_lbl)
+    pmh_line := na, pmh_lbl := na, pml_line := na, pml_lbl := na
+
+// --- CẬP NHẬT EXTEND VÀ SWEEP THEO BAR_INDEX ---
+// Cập nhật PDH/PDL
+if canShowDaily and not na(pdh_line)
+    if not pdh_swept
+        if high > pdh_val
+            pdh_swept := true
+            line.set_x2(pdh_line, bar_index)
+            if not na(pdh_lbl)
+                label.set_x(pdh_lbl, bar_index)
+        else
+            line.set_x2(pdh_line, target_right_bar)
+            if not na(pdh_lbl)
+                label.set_xy(pdh_lbl, target_right_bar, pdh_val + htfHighOffsetTicks * syminfo.mintick)
+
+if canShowDaily and not na(pdl_line)
+    if not pdl_swept
+        if low < pdl_val
+            pdl_swept := true
+            line.set_x2(pdl_line, bar_index)
+            if not na(pdl_lbl)
+                label.set_x(pdl_lbl, bar_index)
+        else
+            line.set_x2(pdl_line, target_right_bar)
+            if not na(pdl_lbl)
+                label.set_xy(pdl_lbl, target_right_bar, pdl_val + htfLowOffsetTicks * syminfo.mintick)
+
+// Cập nhật PWH/PWL
+if canShowWeekly and not na(pwh_line)
+    if not pwh_swept
+        if high > pwh_val
+            pwh_swept := true
+            line.set_x2(pwh_line, bar_index)
+            if not na(pwh_lbl)
+                label.set_x(pwh_lbl, bar_index)
+        else
+            line.set_x2(pwh_line, target_right_bar)
+            if not na(pwh_lbl)
+                label.set_xy(pwh_lbl, target_right_bar, pwh_val + htfHighOffsetTicks * syminfo.mintick)
+
+if canShowWeekly and not na(pwl_line)
+    if not pwl_swept
+        if low < pwl_val
+            pwl_swept := true
+            line.set_x2(pwl_line, bar_index)
+            if not na(pwl_lbl)
+                label.set_x(pwl_lbl, bar_index)
+        else
+            line.set_x2(pwl_line, target_right_bar)
+            if not na(pwl_lbl)
+                label.set_xy(pwl_lbl, target_right_bar, pwl_val + htfLowOffsetTicks * syminfo.mintick)
+
+// Cập nhật PMH/PML
+if canShowMonthly and not na(pmh_line)
+    if not pmh_swept
+        if high > pmh_val
+            pmh_swept := true
+            line.set_x2(pmh_line, bar_index)
+            if not na(pmh_lbl)
+                label.set_x(pmh_lbl, bar_index)
+        else
+            line.set_x2(pmh_line, target_right_bar)
+            if not na(pmh_lbl)
+                label.set_xy(pmh_lbl, target_right_bar, pmh_val + htfHighOffsetTicks * syminfo.mintick)
+
+if canShowMonthly and not na(pml_line)
+    if not pml_swept
+        if low < pml_val
+            pml_swept := true
+            line.set_x2(pml_line, bar_index)
+            if not na(pml_lbl)
+                label.set_x(pml_lbl, bar_index)
+        else
+            line.set_x2(pml_line, target_right_bar)
+            if not na(pml_lbl)
+                label.set_xy(pml_lbl, target_right_bar, pml_val + htfLowOffsetTicks * syminfo.mintick)
+
+
+// ==========================================================================================
+//           4. 3 SESSIONS: ASIA, LONDON, NY                                                 
+// ==========================================================================================
+string tzActual = sessTimezoneOpt == "Exchange" ? syminfo.timezone : sessTimezoneOpt == "UTC" ? "UTC" : "America/New_York"
+
+// --- ASIA ---
+var int   asia_bar_h   = na
+var int   asia_bar_l   = na
+var float asia_val_h   = na
+var float asia_val_l   = na
+var line  asia_line_h  = na
+var line  asia_line_l  = na
+var label asia_lbl_h   = na
+var label asia_lbl_l   = na
+var bool  asia_swept_h = false
+var bool  asia_swept_l = false
+
+bool inAsia = not na(time(timeframe.period, asiaTime, tzActual))
+bool isAsiaStart = inAsia and not inAsia[1]
+
+if showSessLiqLines and showAsiaLiq and timeframe.isintraday
+    if isAsiaStart
+        line.delete(asia_line_h), line.delete(asia_line_l)
+        label.delete(asia_lbl_h), label.delete(asia_lbl_l)
+        asia_bar_h   := bar_index
+        asia_bar_l   := bar_index
+        asia_val_h   := high
+        asia_val_l   := low
+        asia_swept_h := false
+        asia_swept_l := false
+        asia_line_h  := line.new(bar_index, high, bar_index + sessExtendBars, high, color=asiaColor, style=sessLineStyle, width=sessLineWidth)
+        asia_line_l  := line.new(bar_index, low,  bar_index + sessExtendBars, low,  color=asiaColor, style=sessLineStyle, width=sessLineWidth)
+        if asiaHighText != ""
+            asia_lbl_h := label.new(bar_index + sessExtendBars, high + sessHighOffsetTicks * syminfo.mintick, asiaHighText, style=label.style_none, textcolor=sessTextColor, size=sessTextSize)
+        if asiaLowText != ""
+            asia_lbl_l := label.new(bar_index + sessExtendBars, low + sessLowOffsetTicks * syminfo.mintick, asiaLowText, style=label.style_none, textcolor=sessTextColor, size=sessTextSize)
+    else if inAsia and not na(asia_bar_h)
+        if high > asia_val_h
+            asia_val_h := high
+            asia_bar_h := bar_index
+            line.set_x1(asia_line_h, asia_bar_h)
+            line.set_y1(asia_line_h, asia_val_h)
+        line.set_y2(asia_line_h, asia_val_h)
+        line.set_x2(asia_line_h, bar_index + sessExtendBars)
+        if not na(asia_lbl_h)
+            label.set_xy(asia_lbl_h, bar_index + sessExtendBars, asia_val_h + sessHighOffsetTicks * syminfo.mintick)
+
+        if low < asia_val_l
+            asia_val_l := low
+            asia_bar_l := bar_index
+            line.set_x1(asia_line_l, asia_bar_l)
+            line.set_y1(asia_line_l, asia_val_l)
+        line.set_y2(asia_line_l, asia_val_l)
+        line.set_x2(asia_line_l, bar_index + sessExtendBars)
+        if not na(asia_lbl_l)
+            label.set_xy(asia_lbl_l, bar_index + sessExtendBars, asia_val_l + sessLowOffsetTicks * syminfo.mintick)
+    else if not inAsia and not na(asia_bar_h)
+        if not asia_swept_h
+            if high > asia_val_h
+                asia_swept_h := true
+                line.set_x2(asia_line_h, bar_index)
+                if not na(asia_lbl_h)
+                    label.set_x(asia_lbl_h, bar_index)
+            else
+                line.set_x2(asia_line_h, bar_index + sessExtendBars)
+                if not na(asia_lbl_h)
+                    label.set_x(asia_lbl_h, bar_index + sessExtendBars)
+
+        if not asia_swept_l
+            if low < asia_val_l
+                asia_swept_l := true
+                line.set_x2(asia_line_l, bar_index)
+                if not na(asia_lbl_l)
+                    label.set_x(asia_lbl_l, bar_index)
+            else
+                line.set_x2(asia_line_l, bar_index + sessExtendBars)
+                if not na(asia_lbl_l)
+                    label.set_x(asia_lbl_l, bar_index + sessExtendBars)
+else
+    line.delete(asia_line_h), line.delete(asia_line_l)
+    label.delete(asia_lbl_h), label.delete(asia_lbl_l)
+    asia_line_h := na, asia_line_l := na
+    asia_lbl_h  := na, asia_lbl_l  := na
+
+// --- LONDON ---
+var int   lon_bar_h   = na
+var int   lon_bar_l   = na
+var float lon_val_h   = na
+var float lon_val_l   = na
+var line  lon_line_h  = na
+var line  lon_line_l  = na
+var label lon_lbl_h   = na
+var label lon_lbl_l   = na
+var bool  lon_swept_h = false
+var bool  lon_swept_l = false
+
+bool inLon = not na(time(timeframe.period, lonTime, tzActual))
+bool isLonStart = inLon and not inLon[1]
+
+if showSessLiqLines and showLonLiq and timeframe.isintraday
+    if isLonStart
+        line.delete(lon_line_h), line.delete(lon_line_l)
+        label.delete(lon_lbl_h), label.delete(lon_lbl_l)
+        lon_bar_h   := bar_index
+        lon_bar_l   := bar_index
+        lon_val_h   := high
+        lon_val_l   := low
+        lon_swept_h := false
+        lon_swept_l := false
+        lon_line_h  := line.new(bar_index, high, bar_index + sessExtendBars, high, color=lonColor, style=sessLineStyle, width=sessLineWidth)
+        lon_line_l  := line.new(bar_index, low,  bar_index + sessExtendBars, low,  color=lonColor, style=sessLineStyle, width=sessLineWidth)
+        if lonHighText != ""
+            lon_lbl_h := label.new(bar_index + sessExtendBars, high + sessHighOffsetTicks * syminfo.mintick, lonHighText, style=label.style_none, textcolor=sessTextColor, size=sessTextSize)
+        if lonLowText != ""
+            lon_lbl_l := label.new(bar_index + sessExtendBars, low + sessLowOffsetTicks * syminfo.mintick, lonLowText, style=label.style_none, textcolor=sessTextColor, size=sessTextSize)
+    else if inLon and not na(lon_bar_h)
+        if high > lon_val_h
+            lon_val_h := high
+            lon_bar_h := bar_index
+            line.set_x1(lon_line_h, lon_bar_h)
+            line.set_y1(lon_line_h, lon_val_h)
+        line.set_y2(lon_line_h, lon_val_h)
+        line.set_x2(lon_line_h, bar_index + sessExtendBars)
+        if not na(lon_lbl_h)
+            label.set_xy(lon_lbl_h, bar_index + sessExtendBars, lon_val_h + sessHighOffsetTicks * syminfo.mintick)
+
+        if low < lon_val_l
+            lon_val_l := low
+            lon_bar_l := bar_index
+            line.set_x1(lon_line_l, lon_bar_l)
+            line.set_y1(lon_line_l, lon_val_l)
+        line.set_y2(lon_line_l, lon_val_l)
+        line.set_x2(lon_line_l, bar_index + sessExtendBars)
+        if not na(lon_lbl_l)
+            label.set_xy(lon_lbl_l, bar_index + sessExtendBars, lon_val_l + sessLowOffsetTicks * syminfo.mintick)
+    else if not inLon and not na(lon_bar_h)
+        if not lon_swept_h
+            if high > lon_val_h
+                lon_swept_h := true
+                line.set_x2(lon_line_h, bar_index)
+                if not na(lon_lbl_h)
+                    label.set_x(lon_lbl_h, bar_index)
+            else
+                line.set_x2(lon_line_h, bar_index + sessExtendBars)
+                if not na(lon_lbl_h)
+                    label.set_x(lon_lbl_h, bar_index + sessExtendBars)
+
+        if not lon_swept_l
+            if low < lon_val_l
+                lon_swept_l := true
+                line.set_x2(lon_line_l, bar_index)
+                if not na(lon_lbl_l)
+                    label.set_x(lon_lbl_l, bar_index)
+            else
+                line.set_x2(lon_line_l, bar_index + sessExtendBars)
+                if not na(lon_lbl_l)
+                    label.set_x(lon_lbl_l, bar_index + sessExtendBars)
+else
+    line.delete(lon_line_h), line.delete(lon_line_l)
+    label.delete(lon_lbl_h), label.delete(lon_lbl_l)
+    lon_line_h := na, lon_line_l := na
+    lon_lbl_h  := na, lon_lbl_l  := na
+
+// --- NEW YORK ---
+var int   ny_bar_h   = na
+var int   ny_bar_l   = na
+var float ny_val_h   = na
+var float ny_val_l   = na
+var line  ny_line_h  = na
+var line  ny_line_l  = na
+var label ny_lbl_h   = na
+var label ny_lbl_l   = na
+var bool  ny_swept_h = false
+var bool  ny_swept_l = false
+
+bool inNy = not na(time(timeframe.period, nyTime, tzActual))
+bool isNyStart = inNy and not inNy[1]
+
+if showSessLiqLines and showNyLiq and timeframe.isintraday
+    if isNyStart
+        line.delete(ny_line_h), line.delete(ny_line_l)
+        label.delete(ny_lbl_h), label.delete(ny_lbl_l)
+        ny_bar_h   := bar_index
+        ny_bar_l   := bar_index
+        ny_val_h   := high
+        ny_val_l   := low
+        ny_swept_h := false
+        ny_swept_l := false
+        ny_line_h  := line.new(bar_index, high, bar_index + sessExtendBars, high, color=nyColor, style=sessLineStyle, width=sessLineWidth)
+        ny_line_l  := line.new(bar_index, low,  bar_index + sessExtendBars, low,  color=nyColor, style=sessLineStyle, width=sessLineWidth)
+        if nyHighText != ""
+            ny_lbl_h := label.new(bar_index + sessExtendBars, high + sessHighOffsetTicks * syminfo.mintick, nyHighText, style=label.style_none, textcolor=sessTextColor, size=sessTextSize)
+        if nyLowText != ""
+            ny_lbl_l := label.new(bar_index + sessExtendBars, low + sessLowOffsetTicks * syminfo.mintick, nyLowText, style=label.style_none, textcolor=sessTextColor, size=sessTextSize)
+    else if inNy and not na(ny_bar_h)
+        if high > ny_val_h
+            ny_val_h := high
+            ny_bar_h := bar_index
+            line.set_x1(ny_line_h, ny_bar_h)
+            line.set_y1(ny_line_h, ny_val_h)
+        line.set_y2(ny_line_h, ny_val_h)
+        line.set_x2(ny_line_h, bar_index + sessExtendBars)
+        if not na(ny_lbl_h)
+            label.set_xy(ny_lbl_h, bar_index + sessExtendBars, ny_val_h + sessHighOffsetTicks * syminfo.mintick)
+
+        if low < ny_val_l
+            ny_val_l := low
+            ny_bar_l := bar_index
+            line.set_x1(ny_line_l, ny_bar_l)
+            line.set_y1(ny_line_l, ny_val_l)
+        line.set_y2(ny_line_l, ny_val_l)
+        line.set_x2(ny_line_l, bar_index + sessExtendBars)
+        if not na(ny_lbl_l)
+            label.set_xy(ny_lbl_l, bar_index + sessExtendBars, ny_val_l + sessLowOffsetTicks * syminfo.mintick)
+    else if not inNy and not na(ny_bar_h)
+        if not ny_swept_h
+            if high > ny_val_h
+                ny_swept_h := true
+                line.set_x2(ny_line_h, bar_index)
+                if not na(ny_lbl_h)
+                    label.set_x(ny_lbl_h, bar_index)
+            else
+                line.set_x2(ny_line_h, bar_index + sessExtendBars)
+                if not na(ny_lbl_h)
+                    label.set_x(ny_lbl_h, bar_index + sessExtendBars)
+
+        if not ny_swept_l
+            if low < ny_val_l
+                ny_swept_l := true
+                line.set_x2(ny_line_l, bar_index)
+                if not na(ny_lbl_l)
+                    label.set_x(ny_lbl_l, bar_index)
+            else
+                line.set_x2(ny_line_l, bar_index + sessExtendBars)
+                if not na(ny_lbl_l)
+                    label.set_x(ny_lbl_l, bar_index + sessExtendBars)
+else
+    line.delete(ny_line_h), line.delete(ny_line_l)
+    label.delete(ny_lbl_h), label.delete(ny_lbl_l)
+    ny_line_h := na, ny_line_l := na
+    ny_lbl_h  := na, ny_lbl_l  := na
+
+
+// ==========================================================================================
+//           4B. SESSIONS BACKGROUND ENGINE (BORDER-LESS & HISTORY CONTROL)                 
+// ==========================================================================================
+var array<box> asia_bg_boxes = array.new<box>(0)
+var box        cur_asia_bg   = na
+var float      cur_asia_h    = na
+var float      cur_asia_l    = na
+
+if showAsiaBg and timeframe.isintraday
+    if isAsiaStart
+        cur_asia_h  := high
+        cur_asia_l  := low
+        cur_asia_bg := box.new(bar_index, cur_asia_h, bar_index, cur_asia_l, border_width=0, border_color=color.new(color.white, 100), bgcolor=asiaBgColor)
+        array.push(asia_bg_boxes, cur_asia_bg)
+        if array.size(asia_bg_boxes) > asiaMaxHist
+            box.delete(array.shift(asia_bg_boxes))
+    else if inAsia and not na(cur_asia_bg)
+        cur_asia_h := math.max(cur_asia_h, high)
+        cur_asia_l := math.min(cur_asia_l, low)
+        box.set_top(cur_asia_bg, cur_asia_h)
+        box.set_bottom(cur_asia_bg, cur_asia_l)
+        box.set_right(cur_asia_bg, bar_index)
+        box.set_bgcolor(cur_asia_bg, asiaBgColor)
+    else if not inAsia
+        cur_asia_bg := na
+else
+    if array.size(asia_bg_boxes) > 0
+        for b = 0 to array.size(asia_bg_boxes) - 1
+            box.delete(array.get(asia_bg_boxes, b))
+        array.clear(asia_bg_boxes)
+    cur_asia_bg := na
+
+var array<box> lon_bg_boxes = array.new<box>(0)
+var box        cur_lon_bg   = na
+var float      cur_lon_h    = na
+var float      cur_lon_l    = na
+
+if showLonBg and timeframe.isintraday
+    if isLonStart
+        cur_lon_h  := high
+        cur_lon_l  := low
+        cur_lon_bg := box.new(bar_index, cur_lon_h, bar_index, cur_lon_l, border_width=0, border_color=color.new(color.white, 100), bgcolor=lonBgColor)
+        array.push(lon_bg_boxes, cur_lon_bg)
+        if array.size(lon_bg_boxes) > lonMaxHist
+            box.delete(array.shift(lon_bg_boxes))
+    else if inLon and not na(cur_lon_bg)
+        cur_lon_h := math.max(cur_lon_h, high)
+        cur_lon_l := math.min(cur_lon_l, low)
+        box.set_top(cur_lon_bg, cur_lon_h)
+        box.set_bottom(cur_lon_bg, cur_lon_l)
+        box.set_right(cur_lon_bg, bar_index)
+        box.set_bgcolor(cur_lon_bg, lonBgColor)
+    else if not inLon
+        cur_lon_bg := na
+else
+    if array.size(lon_bg_boxes) > 0
+        for b = 0 to array.size(lon_bg_boxes) - 1
+            box.delete(array.get(lon_bg_boxes, b))
+        array.clear(lon_bg_boxes)
+    cur_lon_bg := na
+
+var array<box> ny_bg_boxes = array.new<box>(0)
+var box        cur_ny_bg   = na
+var float      cur_ny_h    = na
+var float      cur_ny_l    = na
+
+if showNyBg and timeframe.isintraday
+    if isNyStart
+        cur_ny_h  := high
+        cur_ny_l  := low
+        cur_ny_bg := box.new(bar_index, cur_ny_h, bar_index, cur_ny_l, border_width=0, border_color=color.new(color.white, 100), bgcolor=nyBgColor)
+        array.push(ny_bg_boxes, cur_ny_bg)
+        if array.size(ny_bg_boxes) > nyMaxHist
+            box.delete(array.shift(ny_bg_boxes))
+    else if inNy and not na(cur_ny_bg)
+        cur_ny_h := math.max(cur_ny_h, high)
+        cur_ny_l := math.min(cur_ny_l, low)
+        box.set_top(cur_ny_bg, cur_ny_h)
+        box.set_bottom(cur_ny_bg, cur_ny_l)
+        box.set_right(cur_ny_bg, bar_index)
+        box.set_bgcolor(cur_ny_bg, nyBgColor)
+    else if not inNy
+        cur_ny_bg := na
+else
+    if array.size(ny_bg_boxes) > 0
+        for b = 0 to array.size(ny_bg_boxes) - 1
+            box.delete(array.get(ny_bg_boxes, b))
+        array.clear(ny_bg_boxes)
+    cur_ny_bg := na
+
+
+// ==========================================================================================
+//          4C. MIDNIGHT OPEN - 00:00 NEW YORK, EXTEND FROM CURRENT BAR
+// ==========================================================================================
+// Lay gia mo cua nen M1 luc 00:00 NY de muc Midnight Open chinh xac tren M5/M15/H1.
+// America/New_York tu dong dieu chinh gio mua he (EDT/EST).
+getNYMidnightFromM1() =>
+    bool isMidnightNY = hour(time, "America/New_York") == 0 and minute(time, "America/New_York") == 0
+    float midnightPrice = ta.valuewhen(isMidnightNY, open, 0)
+    int midnightStamp = ta.valuewhen(isMidnightNY, time, 0)
+    [midnightPrice, midnightStamp]
+
+[midnightPriceM1, midnightTimeM1] = request.security(syminfo.tickerid, "1", getNYMidnightFromM1(), gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_off)
+
+var array<line> midnightLines = array.new<line>(0)
+var array<label> midnightLabels = array.new<label>(0)
+var int lastMidnightStamp = na
+var line activeMidnightLine = na
+var label activeMidnightLabel = na
+
+bool midnightEnabled = showMidnightOpen and timeframe.isintraday and timeframe.in_seconds() >= 60
+if midnightEnabled and not na(midnightPriceM1) and not na(midnightTimeM1)
+    // Giong cac liquidity lines: dau phai luon nam cach nen hien tai N bars.
+    int midnightRightBar = bar_index + midnightExtendBars
+
+    if na(lastMidnightStamp) or midnightTimeM1 != lastMidnightStamp
+        // Ket thuc line cu khi sang 00:00 NY moi; khong tiep tuc extend line cu.
+        if not na(activeMidnightLine)
+            line.set_x2(activeMidnightLine, bar_index)
+            if not na(activeMidnightLabel)
+                label.set_x(activeMidnightLabel, bar_index)
+
+        lastMidnightStamp := midnightTimeM1
+        activeMidnightLine := line.new(bar_index, midnightPriceM1, midnightRightBar, midnightPriceM1, xloc=xloc.bar_index, extend=extend.none, color=midnightOpenColor, style=midnightOpenStyle, width=midnightOpenWidth)
+        activeMidnightLabel := na
+        if midnightOpenText != ""
+            activeMidnightLabel := label.new(midnightRightBar, midnightPriceM1 + midnightOpenOffsetTicks * syminfo.mintick, midnightOpenText, xloc=xloc.bar_index, style=label.style_none, textcolor=midnightOpenTextColor, size=midnightOpenTextSize)
+
+        array.push(midnightLines, activeMidnightLine)
+        array.push(midnightLabels, activeMidnightLabel)
+        if array.size(midnightLines) > midnightHistoryDays
+            line.delete(array.shift(midnightLines))
+            label.delete(array.shift(midnightLabels))
+    else if not na(activeMidnightLine)
+        // Khong co gioi han 17:00 NY: cap nhat lien tuc cho toi khi tao line 00:00 moi.
+        line.set_x2(activeMidnightLine, midnightRightBar)
+        if not na(activeMidnightLabel)
+            label.set_x(activeMidnightLabel, midnightRightBar)
+else if not midnightEnabled
+    if array.size(midnightLines) > 0
+        for i = 0 to array.size(midnightLines) - 1
+            line.delete(array.get(midnightLines, i))
+            label.delete(array.get(midnightLabels, i))
+        array.clear(midnightLines)
+        array.clear(midnightLabels)
+    lastMidnightStamp := na
+    activeMidnightLine := na
+    activeMidnightLabel := na
+
+
+// ==========================================================================================
+//           4D. ICT NEW WEEK OPENING GAP (NWOG.H / NWOG.L) - 60 DAYS HISTORY
+// ==========================================================================================
+// Friday: luu gia CLOSE cua nen M1 CUOI CUNG trong ngay thu Sau, gio New York.
+// Sunday: lay gia OPEN cua nen M1 DAU TIEN khi thi truong mo lai.
+// Su dung America/New_York (DST automatic) va first tradable Sunday bar de ho tro
+// broker/symbol mo cua lech vai phut so voi 18:00 NY.
+// Khong dung high/low cua nen tuan: NWOG.H/L la max/min cua 2 muc gia closing/opening.
+getNWOGFromM1() =>
+    int dayNY = dayofweek(time, "America/New_York")
+    int previousDayNY = dayofweek(time[1], "America/New_York")
+    var float fridayLastClose = na
+    var int fridayLastTime = na
+    var float latestHigh = na
+    var float latestLow = na
+    var int latestOpenTime = na
+
+    if dayNY == dayofweek.friday
+        fridayLastClose := close
+        fridayLastTime := time
+
+    // Bar M1 dau tien cua ngay CN voi bar giao dich truoc do thuoc thu Sau.
+    bool sundayReopen = dayNY == dayofweek.sunday and previousDayNY == dayofweek.friday
+    bool recentFriday = not na(fridayLastTime) and time - fridayLastTime < 3 * 86400000
+    if sundayReopen and recentFriday and not na(fridayLastClose)
+        latestHigh := math.max(fridayLastClose, open)
+        latestLow := math.min(fridayLastClose, open)
+        latestOpenTime := time
+
+    [latestHigh, latestLow, latestOpenTime]
+
+[nwogHighM1, nwogLowM1, nwogOpenTimeM1] = request.security(syminfo.tickerid, "1", getNWOGFromM1(), gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_off)
+
+// Moi cap NWOG co 2 line, 2 label va 1 timestamp. Tat ca duoc quan ly theo FIFO.
+var array<line> nwogHighLines = array.new<line>(0)
+var array<line> nwogLowLines = array.new<line>(0)
+var array<label> nwogHighLabels = array.new<label>(0)
+var array<label> nwogLowLabels = array.new<label>(0)
+var array<int> nwogOpenTimes = array.new<int>(0)
+var int nwogLastCreatedTime = na
+
+bool nwogEnabled = showNWOG and timeframe.isintraday and timeframe.in_seconds() >= 60
+int nwogCutoffTime = timenow - nwogHistoryDays * 86400000
+int nwogRightBar = bar_index + nwogExtendBars
+
+if nwogEnabled
+    // Moi khi M1 xac nhan mo lai CN, tao THEM mot cap, khong xoa cac cap cu con han.
+    bool freshNWOG = not na(nwogOpenTimeM1) and nwogOpenTimeM1 >= nwogCutoffTime and (na(nwogLastCreatedTime) or nwogOpenTimeM1 != nwogLastCreatedTime)
+    if freshNWOG and not na(nwogHighM1) and not na(nwogLowM1)
+        nwogLastCreatedTime := nwogOpenTimeM1
+
+        line highLine = line.new(bar_index, nwogHighM1, nwogRightBar, nwogHighM1, xloc=xloc.bar_index, extend=extend.none, color=nwogHighColor, style=nwogLineStyle, width=nwogLineWidth)
+        line lowLine = line.new(bar_index, nwogLowM1, nwogRightBar, nwogLowM1, xloc=xloc.bar_index, extend=extend.none, color=nwogLowColor, style=nwogLineStyle, width=nwogLineWidth)
+        label highLabel = na
+        label lowLabel = na
+        if nwogHighText != ""
+            highLabel := label.new(nwogRightBar, nwogHighM1 + nwogHighOffsetTicks * syminfo.mintick, nwogHighText, xloc=xloc.bar_index, style=label.style_none, textcolor=nwogTextColor, size=nwogTextSize)
+        if nwogLowText != ""
+            lowLabel := label.new(nwogRightBar, nwogLowM1 + nwogLowOffsetTicks * syminfo.mintick, nwogLowText, xloc=xloc.bar_index, style=label.style_none, textcolor=nwogTextColor, size=nwogTextSize)
+
+        array.push(nwogHighLines, highLine)
+        array.push(nwogLowLines, lowLine)
+        array.push(nwogHighLabels, highLabel)
+        array.push(nwogLowLabels, lowLabel)
+        array.push(nwogOpenTimes, nwogOpenTimeM1)
+
+    // Het 60 ngay: XOA thuc su line + label, khong chi an.
+    while array.size(nwogOpenTimes) > 0
+        if array.get(nwogOpenTimes, 0) >= nwogCutoffTime
+            break
+        array.shift(nwogOpenTimes)
+        line.delete(array.shift(nwogHighLines))
+        line.delete(array.shift(nwogLowLines))
+        label.delete(array.shift(nwogHighLabels))
+        label.delete(array.shift(nwogLowLabels))
+
+    // TAT CA NWOG trong han deu extend tu bar_index HIEN TAI + N.
+    int nwogCount = array.size(nwogOpenTimes)
+    if nwogCount > 0
+        for i = 0 to nwogCount - 1
+            line.set_x2(array.get(nwogHighLines, i), nwogRightBar)
+            line.set_x2(array.get(nwogLowLines, i), nwogRightBar)
+            label currentHighLabel = array.get(nwogHighLabels, i)
+            label currentLowLabel = array.get(nwogLowLabels, i)
+            if not na(currentHighLabel)
+                label.set_x(currentHighLabel, nwogRightBar)
+            if not na(currentLowLabel)
+                label.set_x(currentLowLabel, nwogRightBar)
+else
+    // Disable / non-intraday: giai phong doi tuong ve cua rieng NWOG.
+    while array.size(nwogOpenTimes) > 0
+        array.shift(nwogOpenTimes)
+        line.delete(array.shift(nwogHighLines))
+        line.delete(array.shift(nwogLowLines))
+        label.delete(array.shift(nwogHighLabels))
+        label.delete(array.shift(nwogLowLabels))
+    nwogLastCreatedTime := na
+
+
+// ==========================================================================================
+//           5. LUXALGO ARCHITECTURE: REALTIME FVG & IFVG                                   
+// ==========================================================================================
+type LuxZone
+    int          leftBar
+    int          invertBar
+    float        top
+    float        bot
+    float        mid
+    int          dir         // 1: Bull, -1: Bear
+    int          kind        // 0: Normal FVG, 1: Inverted IFVG
+    box          b1
+    box          b2
+    line         ln
+    int          createdBar
+    array<float> vpProfile
+    array<box>   vpBoxes
+    line         pocLine
+    label        pocLbl
+    float        totalVol
+    float        pocVol
+    bool         isDrawn
+
+var array<LuxZone> active_zones = array.new<LuxZone>(0)
+
+array<float> ltf_c = vpSupported ? request.security_lower_tf(syminfo.tickerid, resolvedVpTf, close) : array.new<float>(0)
+array<float> ltf_v = vpSupported ? request.security_lower_tf(syminfo.tickerid, resolvedVpTf, volume) : array.new<float>(0)
+
+bool wt = signal_pref == "Wick"
+
+fvg_bull = low > high[2]
+fvg_bear = high < low[2]
+
+float sz_bull_ticks = (low - high[2]) / syminfo.mintick
+float sz_bear_ticks = (low[2] - high) / syminfo.mintick
+
+int live_right_bar = bar_index + imbExtendBars
+int live_poc_lbl_bar = live_right_bar + vpLblExtendBars
+
+getBaseSolidColor(color c) =>
+    color.rgb(color.r(c), color.g(c), color.b(c))
+
+getVpBoxColor(color baseColor, float volVal, float maxVol) =>
+    color solid = getBaseSolidColor(baseColor)
+    color.from_gradient(volVal, 0.0, maxVol, color.new(solid, 85), color.new(solid, 25))
+
+getZoneLabelText(LuxZone z) =>
+    string txt = z.kind == 1 ? ifvgText : fvgText
+    if fvgShowVolAsText
+        float targetVol = fvgVolTextMode == "Total Volume" ? z.totalVol : z.pocVol
+        if targetVol > 0
+            txt := str.tostring(targetVol, format.volume)
+        else if txt == ""
+            txt := z.kind == 1 ? "IFVG" : "FVG"
+    
+    if txt != "" and fvgTextRightSpaces > 0
+        txt := txt + getRightSpaces(fvgTextRightSpaces)
+    txt
+
+updateZoneVpColors(LuxZone z, color activeColor) =>
+    if showVpBars and not na(z.vpBoxes) and array.size(z.vpBoxes) > 0 and not na(z.vpProfile)
+        float maxV = array.max(z.vpProfile)
+        if maxV > 0
+            for b_idx = 0 to array.size(z.vpBoxes) - 1
+                box b = array.get(z.vpBoxes, b_idx)
+                float vVal = array.get(z.vpProfile, b_idx)
+                if not na(b)
+                    box.set_bgcolor(b, getVpBoxColor(activeColor, vVal, maxV))
+    if not na(z.pocLine)
+        line.set_color(z.pocLine, getBaseSolidColor(activeColor))
+    if not na(z.pocLbl)
+        label.set_color(z.pocLbl, getBaseSolidColor(activeColor))
+
+deleteZoneDrawings(LuxZone z) =>
+    box.delete(z.b1)
+    box.delete(z.b2)
+    line.delete(z.ln)
+    line.delete(z.pocLine)
+    label.delete(z.pocLbl)
+    if not na(z.vpBoxes) and array.size(z.vpBoxes) > 0
+        for b_idx = 0 to array.size(z.vpBoxes) - 1
+            box.delete(array.get(z.vpBoxes, b_idx))
+            array.set(z.vpBoxes, b_idx, box(na))
+    z.b1 := na
+    z.b2 := na
+    z.ln := na
+    z.pocLine := na
+    z.pocLbl := na
+    z.isDrawn := false
+
+rebuildZoneDrawings(LuxZone z) =>
+    if not z.isDrawn
+        color cur_c = z.kind == 1 ? (z.dir == 1 ? bullIfvgColor : bearIfvgColor) : (z.dir == 1 ? bullFvgColor : bearFvgColor)
+        string txt  = getZoneLabelText(z)
+
+        if z.kind == 0
+            z.b1 := box.new(z.leftBar, z.top, live_right_bar, z.bot, bgcolor=cur_c, border_color=color.new(color.white, 100),
+                            text=txt, text_color=imbTextColor, text_size=imbTextSize, text_halign=text.align_right, text_valign=text.align_center)
+        else if z.kind == 1
+            int invBar = na(z.invertBar) ? z.leftBar : z.invertBar
+            z.b1 := box.new(z.leftBar, z.top, invBar, z.bot, bgcolor=cur_c, border_color=color.new(color.white, 100), text="")
+            z.b2 := box.new(invBar, z.top, live_right_bar, z.bot, bgcolor=cur_c, border_color=color.new(color.white, 100),
+                            text=txt, text_color=imbTextColor, text_size=imbTextSize, text_halign=text.align_right, text_valign=text.align_center)
+
+        if showMidline
+            z.ln := line.new(z.leftBar, z.mid, live_right_bar, z.mid, color=midlineColor, style=line.style_dashed)
+
+        if not na(z.vpProfile) and array.size(z.vpProfile) > 0 and (z.top > z.bot)
+            float maxV = array.max(z.vpProfile)
+            float binH = (z.top - z.bot) / array.size(z.vpProfile)
+            bool pocPlaced = false
+            for k = 0 to array.size(z.vpProfile) - 1
+                float b_lower = z.bot + binH * k
+                float b_upper = b_lower + binH
+                float b_mid   = b_lower + (binH * 0.5)
+                float v_bin   = array.get(z.vpProfile, k)
+
+                if showVpBars
+                    int w = maxV > 0 ? math.round((v_bin / maxV) * math.max(1, (live_right_bar - z.leftBar) * 0.4)) : 0
+                    box vp_box_elem = box.new(z.leftBar, b_upper, z.leftBar + w, b_lower, border_width=0, bgcolor=getVpBoxColor(cur_c, v_bin, maxV))
+                    if na(z.vpBoxes)
+                        z.vpBoxes := array.new<box>(0)
+                    if k < array.size(z.vpBoxes)
+                        array.set(z.vpBoxes, k, vp_box_elem)
+                    else
+                        array.push(z.vpBoxes, vp_box_elem)
+
+                if showPocLine and maxV > 0 and v_bin == maxV and not pocPlaced
+                    z.pocLine := line.new(z.leftBar, b_mid, live_right_bar, b_mid, color=getBaseSolidColor(cur_c), style=line.style_dotted, width=1)
+                    z.pocLbl  := label.new(live_poc_lbl_bar, b_mid, padVpText(maxV), color=getBaseSolidColor(cur_c), style=label.style_label_left, textcolor=color.white, size=size.tiny)
+                    pocPlaced := true
+
+        z.isDrawn := true
+
+// Cập nhật trạng thái Inversion & loại bỏ zone bị huỷ
+if array.size(active_zones) > 0
+    for i = array.size(active_zones) - 1 to 0 by 1
+        LuxZone z = array.get(active_zones, i)
+        bool removeZone = false
+
+        if not allowImbalanceDisplay
+            removeZone := true
+        else
+            if z.kind == 0
+                if z.dir == 1
+                    bool inverted = wt ? low < z.bot : close < z.bot
+                    if inverted
+                        if showIfvg
+                            z.kind := 1
+                            z.dir  := -1
+                            z.invertBar := bar_index
+                            if z.isDrawn
+                                if not na(z.b1)
+                                    box.set_right(z.b1, bar_index)
+                                    box.set_text(z.b1, "")
+                                box.delete(z.b2)
+                                z.b2 := box.new(bar_index, z.top, live_right_bar, z.bot, bgcolor=bearIfvgColor, border_color=color.new(color.white, 100),
+                                                text=getZoneLabelText(z), text_color=imbTextColor, text_size=imbTextSize, text_halign=text.align_right, text_valign=text.align_center)
+                                updateZoneVpColors(z, bearIfvgColor)
+                        else
+                            removeZone := true
+                    else
+                        if z.isDrawn
+                            if not na(z.b1)
+                                box.set_right(z.b1, live_right_bar)
+                            if not na(z.ln)
+                                line.set_x2(z.ln, live_right_bar)
+                else
+                    bool inverted = wt ? high > z.top : close > z.top
+                    if inverted
+                        if showIfvg
+                            z.kind := 1
+                            z.dir  := 1
+                            z.invertBar := bar_index
+                            if z.isDrawn
+                                if not na(z.b1)
+                                    box.set_right(z.b1, bar_index)
+                                    box.set_text(z.b1, "")
+                                box.delete(z.b2)
+                                z.b2 := box.new(bar_index, z.top, live_right_bar, z.bot, bgcolor=bullIfvgColor, border_color=color.new(color.white, 100),
+                                                text=getZoneLabelText(z), text_color=imbTextColor, text_size=imbTextSize, text_halign=text.align_right, text_valign=text.align_center)
+                                updateZoneVpColors(z, bullIfvgColor)
+                        else
+                            removeZone := true
+                    else
+                        if z.isDrawn
+                            if not na(z.b1)
+                                box.set_right(z.b1, live_right_bar)
+                            if not na(z.ln)
+                                line.set_x2(z.ln, live_right_bar)
+
+            else if z.kind == 1
+                bool destroyed = z.dir == -1 ? (wt ? high > z.top : close > z.top) : (wt ? low < z.bot : close < z.bot)
+                if destroyed
+                    removeZone := true
+                else
+                    if z.isDrawn
+                        if not na(z.b2)
+                            box.set_right(z.b2, live_right_bar)
+                        if not na(z.ln)
+                            line.set_x2(z.ln, live_right_bar)
+
+        if removeZone
+            deleteZoneDrawings(z)
+            array.remove(active_zones, i)
+
+LuxZone new_fvg = na
+
+if allowImbalanceDisplay
+    bool is_new_bull = fvg_bull and (sz_bull_ticks >= fvgMinSizeTicks) and (sz_bull_ticks <= fvgMaxSizeTicks) and (showFvg or showIfvg)
+    bool is_new_bear = fvg_bear and (sz_bear_ticks >= fvgMinSizeTicks) and (sz_bear_ticks <= fvgMaxSizeTicks) and (showFvg or showIfvg)
+
+    if is_new_bull or is_new_bear
+        int l_b = bar_index - 2
+        float f_top = is_new_bull ? low : low[2]
+        float f_bot = is_new_bull ? high[2] : high
+        float m_p   = math.avg(f_top, f_bot)
+        int z_dir   = is_new_bull ? 1 : -1
+
+        array<float> vp_prof = array.new<float>(vpBins, 0.0)
+        array<box>   vp_bx   = array.new<box>(vpBins, box(na))
+
+        float gap_price_diff = f_top - f_bot
+        bool skip_volume = (gap_price_diff < vpMinGapPoints) or (gap_price_diff > vpMaxGapPoints)
+
+        float tot_v = 0.0
+        float poc_v = 0.0
+
+        if vpSupported and not skip_volume and (f_top > f_bot)
+            float binH = (f_top - f_bot) / vpBins
+            array<float> c_sub = ltf_c[1]
+            array<float> v_sub = ltf_v[1]
+
+            if not na(c_sub) and c_sub.size() > 0
+                for k = 0 to vpBins - 1
+                    float bin_mid = f_bot + binH * k + (binH * 0.5)
+                    for idx = 0 to c_sub.size() - 1
+                        float c_val = c_sub.get(idx)
+                        float v_val = v_sub.get(idx)
+                        if math.abs(c_val - bin_mid) <= binH
+                            vp_prof.set(k, vp_prof.get(k) + v_val)
+
+            float maxV = vp_prof.max()
+            
+            if maxV <= 0 and nz(volume[1]) > 0
+                float fallback_v = volume[1] / vpBins
+                for k = 0 to vpBins - 1
+                    vp_prof.set(k, fallback_v)
+                maxV := fallback_v
+
+            tot_v := vp_prof.sum()
+            poc_v := maxV
+
+        new_fvg := LuxZone.new(l_b, na, f_top, f_bot, m_p, z_dir, 0, na, na, na, bar_index, vp_prof, vp_bx, na, na, tot_v, poc_v, false)
+
+if not na(new_fvg)
+    if showFvg or showIfvg
+        array.push(active_zones, new_fvg)
+    else
+        deleteZoneDrawings(new_fvg)
+
+// Quản lý bộ nhớ đệm
+int maxBufferHistory = math.max(100, (maxBullFvgCount + maxBearFvgCount) * 5)
+if array.size(active_zones) > maxBufferHistory
+    LuxZone purged = array.shift(active_zones)
+    deleteZoneDrawings(purged)
+
+if allowImbalanceDisplay and array.size(active_zones) > 0
+    int bullCount = 0
+    int bearCount = 0
+
+    for idx = array.size(active_zones) - 1 to 0 by 1
+        LuxZone z = array.get(active_zones, idx)
+        bool shouldDisplay = false
+
+        if z.dir == 1
+            if bullCount < maxBullFvgCount and (z.kind == 0 ? showFvg : showIfvg)
+                bullCount += 1
+                shouldDisplay := true
+        else if z.dir == -1
+            if bearCount < maxBearFvgCount and (z.kind == 0 ? showFvg : showIfvg)
+                bearCount += 1
+                shouldDisplay := true
+
+        if shouldDisplay
+            if not z.isDrawn
+                rebuildZoneDrawings(z)
+            else
+                box liveBox = not na(z.b2) ? z.b2 : z.b1
+                if not na(liveBox)
+                    box.set_right(liveBox, live_right_bar)
+                    box.set_text(liveBox, getZoneLabelText(z))
+                if z.kind == 1 and not na(z.b1)
+                    box.set_text(z.b1, "")
+
+                if not na(z.ln)
+                    line.set_x2(z.ln, live_right_bar)
+                if not na(z.pocLine)
+                    line.set_x2(z.pocLine, live_right_bar)
+                if not na(z.pocLbl)
+                    label.set_x(z.pocLbl, live_poc_lbl_bar)
+        else
+            if z.isDrawn
+                deleteZoneDrawings(z)
+
+
+// ==========================================================================================
+//           6. SMT DIVERGENCE ENGINE                                                        
+// ==========================================================================================
+var array<line>  smtLines  = array.new_line(0)
+var array<label> smtLabels = array.new_label(0)
+
+clean_old_smt(int maxAllowed) =>
+    if array.size(smtLines) > maxAllowed
+        line.delete(array.shift(smtLines))
+        label.delete(array.shift(smtLabels))
+
+[corr_h_raw, corr_l_raw] = request.security(smtTicker, timeframe.period, [high, low], gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_off)
+corr_h = smtInverse ? -corr_l_raw : corr_h_raw
+corr_l = smtInverse ? -corr_h_raw : corr_l_raw
+
+ph_main = fixnan(ta.pivothigh(high, smtLookback, smtLookback))
+pl_main = fixnan(ta.pivotlow(low, smtLookback, smtLookback))
+
+ph_corr = fixnan(ta.pivothigh(corr_h, smtLookback, smtLookback))
+pl_corr = fixnan(ta.pivotlow(corr_l, smtLookback, smtLookback))
+
+var float y1_ph     = na
+var float sym_y1_ph = na
+var int   x1_ph     = na
+
+var float y1_pl     = na
+var float sym_y1_pl = na
+var int   x1_pl     = na
+
+float dynamic_smt_offset = smtOffsetTicks * syminfo.mintick
+
+if showSmt
+    if ph_main != ph_main[1] and ph_corr != ph_corr[1]
+        if (ph_main - y1_ph) * (ph_corr - sym_y1_ph) < 0
+            line l_smt = line.new(x1_ph, y1_ph, bar_index[smtLookback], ph_main, color=smtColor, style=smtLineStyle, width=smtLineWidth)
+            label lb_smt = na
+            if smtText != ""
+                int mid_x   = math.round((x1_ph + (bar_index[smtLookback])) * 0.5)
+                float mid_y = ((y1_ph + ph_main) * 0.5) + dynamic_smt_offset
+                lb_smt := label.new(mid_x, mid_y, smtText, xloc=xloc.bar_index, yloc=yloc.price, style=label.style_none, textcolor=smtTextColor, size=smtTextSize, textalign=text.align_center)
+
+            array.push(smtLines, l_smt)
+            array.push(smtLabels, lb_smt)
+            clean_old_smt(maxSmtCount)
+
+        sym_y1_ph := ph_corr
+        y1_ph     := ph_main
+        x1_ph     := bar_index[smtLookback]
+    else if ph_main > ph_main[1]
+        sym_y1_ph := na
+        y1_ph     := ph_main
+        x1_ph     := bar_index[smtLookback]
+
+    if pl_main != pl_main[1] and pl_corr != pl_corr[1]
+        if (pl_main - y1_pl) * (pl_corr - sym_y1_pl) < 0
+            line l_smt = line.new(x1_pl, y1_pl, bar_index[smtLookback], pl_main, color=smtColor, style=smtLineStyle, width=smtLineWidth)
+            label lb_smt = na
+            if smtText != ""
+                int mid_x   = math.round((x1_pl + (bar_index[smtLookback])) * 0.5)
+                float mid_y = ((y1_pl + pl_main) * 0.5) + dynamic_smt_offset
+                lb_smt := label.new(mid_x, mid_y, smtText, xloc=xloc.bar_index, yloc=yloc.price, style=label.style_none, textcolor=smtTextColor, size=smtTextSize, textalign=text.align_center)
+
+            array.push(smtLines, l_smt)
+            array.push(smtLabels, lb_smt)
+            clean_old_smt(maxSmtCount)
+
+        sym_y1_pl := pl_corr
+        y1_pl     := pl_main
+        x1_pl     := bar_index[smtLookback]
+    else if pl_main < pl_main[1]
+        sym_y1_pl := na
+        y1_pl     := pl_main
+        x1_pl     := bar_index[smtLookback]
+else
+    if array.size(smtLines) > 0
+        clean_old_smt(0)
+
+
+// ==========================================================================================
+//                               7. EMAS & MTF TABLE                                         
+// ==========================================================================================
+ema1 = ta.ema(close, lenEMA1)
+ema2 = ta.ema(close, lenEMA2)
+ema3 = ta.ema(close, lenEMA3)
+ema4 = ta.ema(close, lenEMA4)
+
+plot(showEMA1 ? ema1 : na, title="EMA 1", color=colEMA1, linewidth=1)
+plot(showEMA2 ? ema2 : na, title="EMA 2", color=colEMA2, linewidth=1)
+plot(showEMA3 ? ema3 : na, title="EMA 3", color=colEMA3, linewidth=1)
+plot(showEMA4 ? ema4 : na, title="EMA 4", color=colEMA4, linewidth=1)
+
+get_ict_mtf_bias(int lookback) =>
+    float p_high = ta.highest(high, lookback)
+    float p_low  = ta.lowest(low, lookback)
+    bool swept_high = high > p_high[1] and close <= p_high[1]
+    bool swept_low  = low < p_low[1] and close >= p_low[1]
+    
+    float emaBias = ta.ema(close, 20)
+    
+    string status = "Balanced"
+    int col_state = 0
+    if swept_low
+        status := "SSL Swept"
+        col_state := 1
+    else if swept_high
+        status := "BSL Swept"
+        col_state := -1
+    else if close > emaBias
+        status := "Bull Flow"
+        col_state := 1
+    else if close < emaBias
+        status := "Bear Flow"
+        col_state := -1
+    [status, col_state]
+
+[stat_m1, col_m1]   = request.security(syminfo.tickerid, "1",   get_ict_mtf_bias(15), barmerge.gaps_off, barmerge.lookahead_off)
+[stat_m5, col_m5]   = request.security(syminfo.tickerid, "5",   get_ict_mtf_bias(15), barmerge.gaps_off, barmerge.lookahead_off)
+[stat_m15, col_m15] = request.security(syminfo.tickerid, "15", get_ict_mtf_bias(15), barmerge.gaps_off, barmerge.lookahead_off)
+[stat_m30, col_m30] = request.security(syminfo.tickerid, "30", get_ict_mtf_bias(15), barmerge.gaps_off, barmerge.lookahead_off)
+[stat_h1, col_h1]   = request.security(syminfo.tickerid, "60",  get_ict_mtf_bias(15), barmerge.gaps_off, barmerge.lookahead_off)
+[stat_h4, col_h4]   = request.security(syminfo.tickerid, "240", get_ict_mtf_bias(15), barmerge.gaps_off, barmerge.lookahead_off)
+
+tbl_position = tbl_pos_str == "Top Right" ? position.top_right : tbl_pos_str == "Bottom Right" ? position.bottom_right : tbl_pos_str == "Top Left" ? position.top_left : position.bottom_left
+var table mtf_table = table.new(tbl_position, 2, 7, border_width = 1, border_color = #434651, frame_color = #434651, frame_width = 1, bgcolor = #1e222d)
+
+get_c(int c) => c == 1 ? #00e676 : c == -1 ? #ff5252 : color.gray
+
+if barstate.islast
+    if show_mtf_table
+        table.cell(mtf_table, 0, 0, "Timeframe", text_color=color.white, bgcolor=#2a2e39)
+        table.cell(mtf_table, 1, 0, "ICT Flow",  text_color=color.white, bgcolor=#2a2e39)
+        
+        table.cell(mtf_table, 0, 1, "M1",  text_color=color.white, bgcolor=#1e222d)
+        table.cell(mtf_table, 1, 1, stat_m1,  text_color=get_c(col_m1), bgcolor=#1e222d)
+        table.cell(mtf_table, 0, 2, "M5",  text_color=color.white, bgcolor=#1e222d)
+        table.cell(mtf_table, 1, 2, stat_m5,  text_color=get_c(col_m5), bgcolor=#1e222d)
+        table.cell(mtf_table, 0, 3, "M15", text_color=color.white, bgcolor=#1e222d)
+        table.cell(mtf_table, 1, 3, stat_m15, text_color=get_c(col_m15), bgcolor=#1e222d)
+        table.cell(mtf_table, 0, 4, "M30", text_color=color.white, bgcolor=#1e222d)
+        table.cell(mtf_table, 1, 4, stat_m30, text_color=get_c(col_m30), bgcolor=#1e222d)
+        table.cell(mtf_table, 0, 5, "H1",  text_color=color.white, bgcolor=#1e222d)
+        table.cell(mtf_table, 1, 5, stat_h1,  text_color=get_c(col_h1), bgcolor=#1e222d)
+        table.cell(mtf_table, 0, 6, "H4",  text_color=color.white, bgcolor=#1e222d)
+        table.cell(mtf_table, 1, 6, stat_h4,  text_color=get_c(col_h4), bgcolor=#1e222d)
+    else
+        table.clear(mtf_table, 0, 0, 1, 6)

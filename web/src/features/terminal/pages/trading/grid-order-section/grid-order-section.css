@@ -1,0 +1,110 @@
+/* Lives inside .terminal-order-ticket. Section rhythm, segmented controls
+   (.ticket-order-types), fields and the submit button reuse order-ticket.css. */
+.terminal-order-ticket .ticket-grid-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  height: 24px;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ticket-muted);
+  font-size: var(--ticket-font) !important;
+  font-weight: 400;
+}
+
+.terminal-order-ticket .ticket-grid-toggle:hover {
+  color: var(--foreground);
+}
+
+.terminal-order-ticket .ticket-grid-toggle svg {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  stroke-width: 1.7;
+}
+
+.terminal-order-ticket .ticket-grid-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ticket-gap);
+  min-width: 0;
+}
+
+.terminal-order-ticket .ticket-grid-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+/* Segmented choices sit on the same 32px line as the neighbouring inputs. */
+.terminal-order-ticket .ticket-grid-segmented {
+  box-sizing: border-box;
+  height: var(--ticket-field-height);
+}
+
+.terminal-order-ticket .ticket-grid-segmented .ticket-order-type {
+  text-transform: none;
+}
+
+.terminal-order-ticket .ticket-grid-bracket {
+  /* The three-way mode keeps the full width (long localized labels such as
+     "Khoảng cách" never squeeze); the value field sits on its own line. */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+.terminal-order-ticket .ticket-grid-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 160px;
+  margin: 0;
+  padding: 5px 8px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--ticket-radius);
+  background: var(--ticket-field-bg);
+  list-style: none;
+  color: var(--foreground);
+  font-size: var(--ticket-meta);
+}
+
+.terminal-order-ticket .ticket-grid-leg {
+  display: grid;
+  grid-template-columns: 22px 40px repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.terminal-order-ticket .ticket-grid-leg > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.terminal-order-ticket .ticket-grid-leg > span:first-child,
+.terminal-order-ticket .ticket-grid-kind {
+  color: var(--ticket-muted);
+}
+
+.terminal-order-ticket .ticket-grid-kind {
+  text-transform: capitalize;
+}
+
+.terminal-order-ticket .ticket-grid-kind[data-kind='market'] {
+  color: var(--accent);
+}
+
+.terminal-order-ticket .ticket-grid-total {
+  color: var(--ticket-muted);
+  font-size: var(--ticket-meta);
+}

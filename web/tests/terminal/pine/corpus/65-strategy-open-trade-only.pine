@@ -1,0 +1,16 @@
+//@version=6
+strategy("Open trade only", overlay = true, default_qty_type = strategy.percent_of_equity, default_qty_value = 100)
+longCond = ta.crossover(ta.ema(close, 9), ta.ema(close, 21))
+var float sl = na
+var float tp = na
+if longCond and strategy.position_size == 0
+    // ta.atr inside the branch only sees these bars, so its value stays na (same as TradingView).
+    sl := low - ta.atr(14)
+    tp := close + (close - sl) * 2
+    strategy.entry("Long", strategy.long)
+    strategy.exit("Exit", "Long", stop = sl, limit = tp)
+if strategy.position_size == 0
+    sl := na
+    tp := na
+plot(sl, "SL", color.red, style = plot.style_linebr)
+plot(tp, "TP", color.green, style = plot.style_linebr)

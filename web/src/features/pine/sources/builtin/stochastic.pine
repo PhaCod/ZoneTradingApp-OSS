@@ -1,0 +1,12 @@
+//@version=6
+indicator("Stochastic", overlay=false)
+period = input.int(14, "Period", minval=1, maxval=10000)
+smoothing = input.int(3, "Smoothing", minval=1, maxval=10000)
+ink = input.color(#006fee, "Color")
+signalInk = input.color(#f59e0b, "Signal color")
+width = input.int(1, "Line width", minval=1, maxval=4)
+highest = ta.highest(high, period)
+lowest = ta.lowest(low, period)
+value = bar_index < period - 1 ? na : highest == lowest ? 50 : 100 * (close - lowest) / (highest - lowest)
+plot(value, "k", color=ink, linewidth=width)
+plot(ta.sma(value, smoothing), "d", color=signalInk, linewidth=width)

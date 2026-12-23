@@ -1,0 +1,56 @@
+@layer components {
+  .pine-find-bar {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 3px;
+    min-height: 38px;
+    padding: 4px var(--popup-inset);
+    border-bottom: var(--popup-line);
+    background: var(--surface);
+  }
+  .pine-find-bar__input {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+  }
+  .pine-find-bar__input > svg {
+    position: absolute;
+    top: 9px;
+    left: 8px;
+    z-index: 1;
+    color: var(--muted);
+    pointer-events: none;
+  }
+  .pine-find-bar__input .input {
+    padding-left: 27px;
+  }
+  .pine-find-bar__count {
+    min-width: 48px;
+    text-align: center;
+    font-size: 10px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .pine-find-bar .zt-button {
+    width: 26px;
+    min-width: 26px;
+    height: 26px;
+    min-height: 26px;
+    padding: 0;
+  }
+  .pine-find-bar .zt-button[aria-pressed='true'] {
+    background: var(--popup-active);
+    color: var(--accent);
+  }
+  @media (width < 480px) {
+    .pine-find-bar {
+      gap: 1px;
+      padding-inline: 8px;
+    }
+    .pine-find-bar__count {
+      min-width: 38px;
+    }
+  }
+}

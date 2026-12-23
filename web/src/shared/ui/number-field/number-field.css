@@ -1,0 +1,6 @@
+@layer components {
+  .zt-number .number-field__group {
+    border: 1px solid var(--border);
+    box-shadow: none;
+  }
+}

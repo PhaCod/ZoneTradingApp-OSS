@@ -1,0 +1,4 @@
+//@version=5
+indicator("Price in EUR", overlay=false)
+rate = request.currency_rate("USD", "EUR", ignore_invalid_currency=true)
+plot(close * rate, "Close EUR", color=color.blue)

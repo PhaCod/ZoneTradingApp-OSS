@@ -1,0 +1,26 @@
+//@version=5
+indicator("Swing Labels Managed", overlay=true, max_labels_count=500, max_boxes_count=500, max_lines_count=500)
+len = input.int(10)
+ph = ta.pivothigh(len, len)
+pl = ta.pivotlow(len, len)
+var label lastHigh = na
+var label lastLow = na
+var box zone = na
+if not na(ph)
+    label.delete(lastHigh)
+    lastHigh := label.new(bar_index[len], ph, "SH", color=color.red, style=label.style_label_down, textcolor=color.white)
+    label.set_tooltip(lastHigh, "Swing high " + str.tostring(ph))
+if not na(pl)
+    label.delete(lastLow)
+    lastLow := label.new(bar_index[len], pl, "SL", color=color.green, style=label.style_label_up, textcolor=color.white)
+if not na(lastHigh) and not na(lastLow)
+    box.delete(zone)
+    zone := box.new(label.get_x(lastHigh), label.get_y(lastHigh), bar_index, label.get_y(lastLow), bgcolor=color.new(color.blue, 90), border_color=color.blue, border_style=line.style_dashed)
+    box.set_text(zone, "Range")
+    box.set_text_color(zone, color.blue)
+    box.set_text_size(zone, size.small)
+    box.set_extend(zone, extend.none)
+if barstate.islast and not na(lastHigh)
+    label.set_text(lastHigh, "Last SH")
+    label.set_color(lastHigh, color.orange)
+    label.set_xy(lastHigh, label.get_x(lastHigh), label.get_y(lastHigh))

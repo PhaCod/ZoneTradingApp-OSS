@@ -1,0 +1,234 @@
+/* Standalone OrdersTable: table owns its scroll; empty state stays centered. */
+.terminal-orders-report {
+  --order-header-height: 26px;
+  --order-row-height: 28px;
+  --order-control-size: 24px;
+  --order-line: 0.5px;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  color: var(--foreground);
+  font-size: 11px;
+}
+
+.terminal-orders-report .orders-table-scroll {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--foreground) 23%, transparent) transparent;
+}
+
+.terminal-orders-report .orders-table-scroll[data-empty='true'] {
+  flex: 0 0 auto;
+  overflow-y: hidden;
+}
+
+.terminal-orders-report .terminal-orders-table {
+  width: 100%;
+  min-width: 780px;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 11px;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
+.terminal-orders-table .order-col-symbol {
+  width: 13%;
+}
+
+.terminal-orders-table .order-col-side {
+  width: 8%;
+}
+
+.terminal-orders-table .order-col-type {
+  width: 12%;
+}
+
+.terminal-orders-table .order-col-status {
+  width: 10%;
+}
+
+.terminal-orders-table .order-col-time {
+  width: 18%;
+}
+
+.terminal-orders-table .order-col-actions {
+  width: 72px;
+}
+
+.terminal-orders-report .terminal-orders-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  height: var(--order-header-height);
+  padding: 4px 8px;
+  background: var(--surface);
+  border-bottom: var(--order-line) solid var(--border);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.terminal-orders-report .terminal-orders-table td {
+  box-sizing: border-box;
+  height: var(--order-row-height);
+  padding: 2px 8px;
+  border-bottom: var(--order-line) solid
+    color-mix(in srgb, var(--border) 50%, transparent);
+  vertical-align: middle;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.terminal-orders-report
+  .terminal-orders-table
+  :is(th, td):nth-child(n + 4):nth-child(-n + 7),
+.terminal-orders-report .terminal-orders-table :is(th, td):last-child {
+  text-align: right;
+}
+
+.terminal-orders-report .terminal-orders-table :is(th, td):last-child {
+  padding-inline: 6px;
+}
+
+.terminal-orders-table .order-symbol {
+  font-weight: 550;
+}
+
+.terminal-orders-table .order-side {
+  font-weight: 500;
+}
+
+.terminal-orders-table :is(.order-type, .order-status, .order-time, .order-muted) {
+  color: var(--muted);
+}
+
+.terminal-orders-table :is(.order-status, .order-time) {
+  font-size: 10px;
+}
+
+.terminal-orders-table tbody tr:hover {
+  background: color-mix(in srgb, var(--foreground) 4%, transparent);
+}
+
+.terminal-orders-table tr[data-selectable='true'] {
+  cursor: pointer;
+}
+
+.terminal-orders-table tr:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.terminal-orders-table .order-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  cursor: default;
+}
+
+.terminal-orders-table .order-action-trigger,
+.terminal-orders-table .order-action {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--order-control-size);
+  min-width: var(--order-control-size);
+  height: var(--order-control-size);
+  min-height: var(--order-control-size);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  box-shadow: none;
+}
+
+.terminal-orders-table .order-action {
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.terminal-orders-table .order-action svg {
+  display: block;
+  width: 13px;
+  height: 13px;
+  flex: none;
+  pointer-events: none;
+}
+
+.terminal-orders-table .order-action:hover {
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
+  color: var(--foreground);
+}
+
+.terminal-orders-table .order-action--danger {
+  color: var(--sell, var(--danger, #ef5350));
+}
+
+.terminal-orders-table .order-action--danger:hover {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  color: var(--sell, var(--danger, #ef5350));
+}
+
+.terminal-orders-table .order-action:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.terminal-orders-report .orders-empty-state {
+  display: grid;
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  place-items: center;
+  overflow: hidden;
+}
+
+.terminal-orders-report .orders-empty-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 4px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.terminal-orders-report .orders-empty-message svg {
+  display: block;
+  flex: none;
+  opacity: 0.75;
+}
+
+/* Populated tables may expand horizontally for full price/date precision. */
+.terminal-orders-report .orders-table-scroll[data-empty='false'] .terminal-orders-table {
+  table-layout: auto;
+}
+
+.terminal-orders-report .terminal-orders-table td {
+  overflow: visible;
+  text-overflow: clip;
+}

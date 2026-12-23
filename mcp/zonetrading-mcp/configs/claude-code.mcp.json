@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "zonetrading": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["mcp/zonetrading-mcp/src/index.mjs"],
+      "env": {
+        "ZONETRADING_API_URL": "http://127.0.0.1:3000",
+        "ZONETRADING_AGENT_TOKEN": "zt_pat_REPLACE_WITH_YOUR_TOKEN"
+      }
+    }
+  }
+}

@@ -1,0 +1,668 @@
+@layer components {
+  /* ========================================
+     Login dialog
+     ======================================== */
+
+  .modal__dialog.login-dialog {
+    --login-width: 340px;
+
+    --login-font-size: 12px;
+    --login-label-size: 11px;
+    --login-meta-size: 10px;
+
+    --login-input-height: 34px;
+    --login-button-height: 36px;
+
+    --login-input-radius: 5px;
+    --login-dialog-radius: 12px;
+
+    --login-form-gap: 12px;
+    --login-icon-size: 14px;
+
+    box-sizing: border-box;
+
+    width: min(var(--login-width), calc(100dvw - 24px));
+
+    max-width: calc(100dvw - 24px);
+    max-height: calc(100dvh - 24px);
+
+    gap: 0;
+    padding: 0;
+
+    border: 1px solid var(--border);
+    border-radius: var(--login-dialog-radius);
+
+    font-size: var(--login-font-size);
+    line-height: 1.4;
+  }
+
+  /* ========================================
+     Modal body
+     ======================================== */
+
+  .login-dialog .login-dialog-body {
+    display: flex;
+    flex-direction: column;
+
+    box-sizing: border-box;
+
+    gap: 0;
+
+    min-width: 0;
+    min-height: 0;
+
+    margin: 0;
+
+    padding: 22px 18px 14px !important;
+  }
+
+  /* ========================================
+     Modal close button
+     ======================================== */
+
+  .login-dialog .modal__close-trigger {
+    position: absolute;
+
+    top: 8px;
+    right: 8px;
+
+    display: grid;
+    place-items: center;
+
+    box-sizing: border-box;
+
+    width: 26px;
+    min-width: 26px;
+
+    height: 26px;
+    min-height: 26px;
+
+    padding: 0;
+
+    border: 0;
+    border-radius: 5px;
+
+    background: transparent;
+
+    color: var(--muted);
+
+    transition:
+      background-color 120ms ease,
+      color 120ms ease;
+  }
+
+  .login-dialog .modal__close-trigger:hover {
+    background: color-mix(in srgb, var(--foreground) 7%, transparent);
+
+    color: var(--foreground);
+  }
+
+  .login-dialog .modal__close-trigger > svg {
+    width: 14px;
+    height: 14px;
+
+    stroke-width: 1.7;
+  }
+
+  /* ========================================
+     Heading
+     ======================================== */
+
+  .login-heading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 12px;
+
+    width: 100%;
+    min-width: 0;
+
+    margin: 0 0 20px;
+    padding: 0;
+  }
+
+  /* ========================================
+     Brand
+     ======================================== */
+
+  .login-brand {
+    display: grid;
+    place-items: center;
+
+    flex: none;
+
+    box-sizing: border-box;
+
+    width: 48px;
+    height: 48px;
+
+    border: 0.5px solid var(--border);
+    border-radius: 12px;
+
+    background: color-mix(in srgb, var(--foreground) 4%, transparent);
+  }
+
+  .login-brand img {
+    display: block;
+
+    width: 34px;
+    height: 34px;
+
+    object-fit: contain;
+  }
+
+  /* ========================================
+     Title
+     ======================================== */
+
+  .login-dialog .login-heading h2 {
+    margin: 0;
+    padding: 0;
+
+    color: var(--foreground);
+
+    font-size: 19px !important;
+    font-weight: 600;
+
+    line-height: 1.4;
+    letter-spacing: -0.025em;
+
+    text-align: center;
+  }
+
+  /* ========================================
+     Form
+     ======================================== */
+
+  .login-form {
+    display: flex;
+    flex-direction: column;
+
+    gap: var(--login-form-gap);
+
+    width: 100%;
+    min-width: 0;
+
+    margin: 0;
+    padding: 0;
+  }
+
+  /* ========================================
+     Form field
+     ======================================== */
+
+  .login-field {
+    display: flex;
+    flex-direction: column;
+
+    gap: 5px;
+
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* ========================================
+     Field label
+     ======================================== */
+
+  .login-dialog .login-field-label {
+    display: block;
+
+    margin: 0;
+    padding: 0 1px;
+
+    color: var(--foreground);
+
+    font-size: var(--login-label-size) !important;
+    font-weight: 400;
+
+    line-height: 1.4;
+    letter-spacing: 0;
+  }
+
+  /* ========================================
+     Input wrapper
+     ======================================== */
+
+  .login-input-wrapper {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* ========================================
+     Input icon
+     ======================================== */
+
+  .login-input-wrapper > .login-input-icon {
+    position: absolute;
+
+    top: 50%;
+    left: 10px;
+    z-index: 1;
+
+    width: var(--login-icon-size);
+    height: var(--login-icon-size);
+
+    color: var(--muted);
+
+    stroke-width: 1.7;
+
+    transform: translateY(-50%);
+    pointer-events: none;
+
+    transition: color 120ms ease;
+  }
+
+  .login-input-wrapper:focus-within > .login-input-icon {
+    color: var(--foreground);
+  }
+
+  /* ========================================
+     Shared Input
+     ======================================== */
+
+  .login-dialog .login-input {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .login-dialog .login-input .input {
+    box-sizing: border-box;
+
+    width: 100%;
+    min-width: 0;
+
+    height: var(--login-input-height);
+    min-height: var(--login-input-height);
+
+    margin: 0;
+
+    padding: 0 10px 0 32px;
+
+    border: 1px solid var(--border);
+    border-radius: var(--login-input-radius);
+
+    background: color-mix(in srgb, var(--foreground) 3%, transparent);
+
+    color: var(--foreground);
+
+    font-family: inherit;
+    font-size: var(--login-font-size) !important;
+    font-weight: 400;
+
+    line-height: 1.4;
+    letter-spacing: 0;
+
+    transition:
+      background-color 120ms ease,
+      border-color 120ms ease;
+  }
+
+  /* Placeholder */
+
+  .login-dialog .login-input .input::placeholder {
+    color: var(--muted);
+
+    font-size: inherit;
+    font-weight: 400;
+
+    opacity: 0.8;
+  }
+
+  /* Hover */
+
+  .login-dialog .login-input .input:hover {
+    border-color: color-mix(in srgb, var(--foreground) 20%, var(--border));
+  }
+
+  /* Focus */
+
+  .login-dialog .login-input .input:focus {
+    border-color: var(--accent);
+
+    outline: none;
+    box-shadow: none;
+  }
+
+  /* Disabled */
+
+  .login-dialog .login-input .input:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  /* ========================================
+     Password field
+     ======================================== */
+
+  .login-dialog .login-password-input .input {
+    padding-right: 36px;
+  }
+
+  /* Tránh hiện hai icon password trên Edge */
+
+  .login-dialog .login-password-input input::-ms-reveal,
+  .login-dialog .login-password-input input::-ms-clear {
+    display: none;
+  }
+
+  /* ========================================
+     Show / hide password
+     ======================================== */
+
+  .login-dialog .login-password-toggle {
+    position: absolute;
+
+    top: 50%;
+    right: 4px;
+    z-index: 1;
+
+    display: grid;
+    place-items: center;
+
+    box-sizing: border-box;
+
+    width: 26px;
+    min-width: 26px;
+
+    height: 26px;
+    min-height: 26px;
+
+    margin: 0;
+    padding: 0;
+
+    border: 0;
+    border-radius: 4px;
+
+    background: transparent;
+    color: var(--muted);
+
+    transform: translateY(-50%);
+
+    transition:
+      background-color 120ms ease,
+      color 120ms ease;
+  }
+
+  .login-dialog .login-password-toggle > svg {
+    display: block;
+
+    flex: none;
+
+    width: 14px;
+    height: 14px;
+
+    stroke-width: 1.7;
+  }
+
+  .login-dialog .login-password-toggle:hover {
+    background: color-mix(in srgb, var(--foreground) 7%, transparent);
+
+    color: var(--foreground);
+  }
+
+  .login-dialog .login-password-toggle:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: -1px;
+  }
+
+  /* ========================================
+     Field hint
+     ======================================== */
+
+  .login-dialog .login-field-hint {
+    margin: 0;
+    padding: 0 1px;
+
+    color: var(--muted);
+
+    font-size: var(--login-meta-size) !important;
+    font-weight: 400;
+
+    line-height: 1.5;
+  }
+
+  /* ========================================
+     Submit button
+     ======================================== */
+
+  .login-dialog .login-submit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 7px;
+
+    box-sizing: border-box;
+
+    width: 100%;
+    min-width: 0;
+
+    height: var(--login-button-height);
+    min-height: var(--login-button-height);
+
+    margin: 4px 0 0;
+    padding: 0 12px;
+
+    border-radius: 6px;
+
+    font-size: var(--login-font-size) !important;
+    font-weight: 500;
+
+    line-height: 1.4;
+    letter-spacing: 0;
+
+    transition:
+      background-color 120ms ease,
+      opacity 120ms ease;
+  }
+
+  .login-dialog .login-submit > span {
+    font-size: var(--login-font-size) !important;
+    font-weight: 500;
+  }
+
+  .login-dialog .login-submit > svg {
+    flex: none;
+
+    width: 14px;
+    height: 14px;
+
+    stroke-width: 1.7;
+
+    transition: transform 120ms ease;
+  }
+
+  .login-dialog
+    .login-submit:not(:disabled):not([data-disabled]):not([aria-disabled='true']):hover
+    > svg {
+    transform: translateX(2px);
+  }
+
+  .login-dialog .login-submit:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* ========================================
+     Error
+     ======================================== */
+
+  .login-dialog .login-error {
+    margin: 0;
+    padding: 7px 9px;
+
+    border: 0.5px solid color-mix(in srgb, var(--danger, #ef4444) 20%, transparent);
+
+    border-radius: 5px;
+
+    background: color-mix(in srgb, var(--danger, #ef4444) 7%, transparent);
+
+    color: var(--danger, #ef4444);
+
+    font-size: var(--login-label-size) !important;
+    font-weight: 400;
+
+    line-height: 1.5;
+
+    overflow-wrap: anywhere;
+  }
+
+  /* ========================================
+     Separator
+     ======================================== */
+
+  .login-separator {
+    flex: none;
+
+    width: 100%;
+    height: 0.5px;
+
+    margin: 16px 0 8px;
+
+    background: var(--border);
+
+    pointer-events: none;
+  }
+
+  /* ========================================
+     Footer
+     ======================================== */
+
+  .login-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-wrap: wrap;
+
+    gap: 2px;
+
+    width: 100%;
+    min-width: 0;
+
+    margin: 0;
+    padding: 0;
+
+    color: var(--muted);
+
+    font-size: var(--login-label-size);
+    line-height: 1.4;
+  }
+
+  .login-dialog .login-footer-description {
+    font-size: var(--login-label-size) !important;
+    font-weight: 400;
+
+    color: var(--muted);
+  }
+
+  /* ========================================
+     Switch login / register button
+     ======================================== */
+
+  .login-dialog .login-mode-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    flex: none;
+
+    width: auto;
+    min-width: 0;
+
+    height: 26px;
+    min-height: 26px;
+
+    margin: 0;
+    padding: 0 4px;
+
+    border: 0;
+    border-radius: 4px;
+
+    background: transparent;
+    color: var(--accent);
+
+    font-size: var(--login-label-size) !important;
+    font-weight: 500;
+
+    line-height: 1.4;
+
+    transition:
+      background-color 120ms ease,
+      color 120ms ease;
+  }
+
+  .login-dialog .login-mode-button:hover {
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
+
+    color: var(--accent);
+  }
+
+  .login-dialog .login-mode-button:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: -1px;
+  }
+
+  /* ========================================
+     Disabled actions
+     ======================================== */
+
+  .login-dialog .login-submit:disabled,
+  .login-dialog .login-submit[data-disabled],
+  .login-dialog .login-submit[aria-disabled='true'],
+  .login-dialog .login-mode-button:disabled,
+  .login-dialog .login-mode-button[data-disabled],
+  .login-dialog .login-password-toggle:disabled,
+  .login-dialog .login-password-toggle[data-disabled] {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* ========================================
+     Responsive
+     ======================================== */
+
+  @media (max-width: 600px) {
+    .modal__dialog.login-dialog {
+      width: min(var(--login-width), calc(100dvw - 16px));
+
+      max-width: calc(100dvw - 16px);
+    }
+
+    .login-dialog .login-dialog-body {
+      padding: 20px 14px 12px !important;
+    }
+
+    .login-heading {
+      margin-bottom: 16px;
+    }
+  }
+
+  /* ========================================
+     Reduced motion
+     ======================================== */
+
+  @media (prefers-reduced-motion: reduce) {
+    .login-dialog .modal__close-trigger,
+    .login-dialog .login-input .input,
+    .login-input-wrapper > .login-input-icon,
+    .login-dialog .login-password-toggle,
+    .login-dialog .login-submit,
+    .login-dialog .login-submit > svg,
+    .login-dialog .login-mode-button {
+      transition: none;
+    }
+
+    .login-dialog .login-submit:hover > svg {
+      transform: none;
+    }
+  }
+}

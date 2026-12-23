@@ -1,0 +1,6 @@
+@layer components {
+  .zt-field .textarea {
+    border: 1px solid var(--border);
+    box-shadow: none;
+  }
+}

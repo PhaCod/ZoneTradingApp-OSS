@@ -1,0 +1,52 @@
+//@version=6
+indicator("AI Trend Confluence Pro", shorttitle="TCP", overlay=true, max_labels_count=200, max_lines_count=200, max_bars_back=1000)
+
+// ===== Inputs =====
+grpTrend = "Trend"
+grpRisk = "Risk Management"
+emaFastLen = input.int(20, "Fast EMA", group=grpTrend, inline="ema")
+emaSlowLen = input.int(50, "Slow EMA", group=grpTrend, inline="ema")
+rsiLen = input.int(14, "RSI Length", group=grpTrend)
+useHtf = input.bool(true, "Use HTF Filter", group=grpTrend)
+htfTf = input.timeframe("240", "HTF", group=grpTrend)
+atrLen = input.int(14, "ATR Length", group=grpRisk)
+slMult = input.float(1.5, "SL ATR Mult", step=0.1, group=grpRisk)
+tpMult = input.float(3.0, "TP ATR Mult", step=0.1, group=grpRisk)
+showLevels = input.bool(true, "Show SL/TP", group=grpRisk)
+
+// ===== Calculations =====
+emaFast = ta.ema(close, emaFastLen)
+emaSlow = ta.ema(close, emaSlowLen)
+rsiVal = ta.rsi(close, rsiLen)
+atrVal = ta.atr(atrLen)
+htfTrend = request.security(syminfo.tickerid, htfTf, ta.ema(close, 50) < close, lookahead=barmerge.lookahead_off)
+htfOk(bool isLong) => not useHtf or (isLong ? htfTrend : not htfTrend)
+
+longSignal = ta.crossover(emaFast, emaSlow) and rsiVal > 50 and htfOk(true)
+shortSignal = ta.crossunder(emaFast, emaSlow) and rsiVal < 50 and htfOk(false)
+
+// ===== Visuals =====
+fastPlot = plot(emaFast, "Fast EMA", color=color.new(#00E676, 0), linewidth=2)
+slowPlot = plot(emaSlow, "Slow EMA", color=color.new(#FF5252, 0), linewidth=2)
+fill(fastPlot, slowPlot, emaFast > emaSlow ? color.new(#00E676, 85) : color.new(#FF5252, 85), "Trend Fill")
+
+var line slLine = na
+var line tpLine = na
+var label sigLabel = na
+
+if longSignal or shortSignal
+    isLong = longSignal
+    entry = close
+    sl = isLong ? entry - atrVal * slMult : entry + atrVal * slMult
+    tp = isLong ? entry + atrVal * tpMult : entry - atrVal * tpMult
+    sigLabel := label.new(bar_index, isLong ? low : high, isLong ? "BUY\n" + str.tostring(entry, format.mintick) : "SELL\n" + str.tostring(entry, format.mintick), color=isLong ? color.green : color.red, textcolor=color.white, style=isLong ? label.style_label_up : label.style_label_down, size=size.small)
+    if showLevels
+        line.delete(slLine)
+        line.delete(tpLine)
+        slLine := line.new(bar_index, sl, bar_index + 20, sl, color=color.red, style=line.style_dashed)
+        tpLine := line.new(bar_index, tp, bar_index + 20, tp, color=color.green, style=line.style_dashed)
+
+plotshape(longSignal, "Long", shape.labelup, location.belowbar, color.green, size=size.tiny, text="L", textcolor=color.white)
+plotshape(shortSignal, "Short", shape.labeldown, location.abovebar, color.red, size=size.tiny, text="S", textcolor=color.white)
+alertcondition(longSignal, "Long Signal", "TCP Long on {{ticker}}")
+alertcondition(shortSignal, "Short Signal", "TCP Short on {{ticker}}")

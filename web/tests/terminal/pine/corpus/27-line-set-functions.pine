@@ -1,0 +1,20 @@
+//@version=5
+indicator("Dynamic Trendline", overlay=true)
+var line trendLine = line.new(na, na, na, na, color=color.blue, width=2)
+lookback = input.int(30)
+lowest1 = ta.lowestbars(low, lookback)
+highest1 = ta.highestbars(high, lookback)
+if barstate.islast
+    x1 = bar_index + lowest1
+    y1 = low[-lowest1]
+    line.set_xy1(trendLine, x1, y1)
+    line.set_xy2(trendLine, bar_index, low)
+    line.set_color(trendLine, color.purple)
+    line.set_style(trendLine, line.style_dotted)
+    line.set_width(trendLine, 3)
+    line.set_extend(trendLine, extend.right)
+    priceAtBar = line.get_price(trendLine, bar_index)
+    label.new(bar_index, priceAtBar, "TL: " + str.tostring(priceAtBar, "#.00"))
+    cloned = line.copy(trendLine)
+    line.set_y1(cloned, line.get_y1(trendLine) + 1)
+plot(close, display=display.none)

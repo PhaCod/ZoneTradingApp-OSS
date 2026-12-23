@@ -1,0 +1,130 @@
+@layer components {
+  /* One density/surface contract for modal, settings and portalled dropdowns. */
+  .zt-popup,
+  .popover.zt-popover {
+    --popup-font-size: 11px;
+    --popup-meta-size: 10px;
+    --popup-title-size: 12px;
+    --popup-control-height: 30px;
+    --popup-header-height: 42px;
+    --popup-inset: 14px;
+    --popup-gap: 10px;
+    --popup-line: 0.5px solid var(--border);
+    --popup-hover: color-mix(in srgb, var(--foreground) 6%, transparent);
+    --popup-active: color-mix(in srgb, var(--accent) 10%, transparent);
+  }
+
+  .modal__dialog.zt-popup {
+    gap: 0;
+    min-width: 0;
+    padding: 0;
+    border: var(--popup-line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--foreground);
+    box-shadow: none;
+    font-size: var(--popup-font-size);
+    line-height: 1.5;
+  }
+
+  .zt-popup > .modal__header {
+    display: flex;
+    flex-shrink: 0;
+    justify-content: center;
+    min-height: var(--popup-header-height);
+    padding: 10px 46px 10px var(--popup-inset);
+    border-bottom: var(--popup-line);
+  }
+
+  .zt-popup .modal__heading {
+    margin: 0;
+    color: var(--foreground);
+    font-size: var(--popup-title-size);
+    font-weight: 600;
+    line-height: 20px;
+  }
+
+  .zt-popup > .modal__body {
+    min-height: 0;
+    margin: 0;
+    padding: var(--popup-inset);
+  }
+
+  .zt-popup > .modal__footer {
+    gap: 6px;
+    margin: 0;
+    padding: 8px var(--popup-inset);
+    border-top: var(--popup-line);
+  }
+
+  .zt-popup .modal__close-trigger {
+    top: 8px;
+    right: 8px;
+    width: 26px;
+    min-width: 26px;
+    height: 26px;
+    min-height: 26px;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--muted);
+  }
+
+  .zt-popup .modal__close-trigger:hover {
+    background: var(--popup-hover);
+    color: var(--foreground);
+  }
+
+  .zt-popup .zt-button {
+    min-height: 28px;
+    height: auto;
+    gap: 5px;
+    padding: 5px 9px;
+    border-radius: 4px;
+    font-size: var(--popup-font-size);
+    font-weight: 500;
+    line-height: 18px;
+    box-shadow: none;
+  }
+
+  .zt-popup .zt-control-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .zt-popup :where(.zt-button, .zt-control-button) > svg {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+    stroke-width: 1.7;
+  }
+
+  .zt-popup .zt-select .select__trigger,
+  .zt-popup .zt-field .input,
+  .zt-popup .number-field__group,
+  .zt-popup .zt-control-input:not([type='checkbox']) {
+    min-height: var(--popup-control-height);
+    height: var(--popup-control-height);
+    border-width: 0.5px;
+    border-radius: var(--radius);
+    font-size: var(--popup-font-size);
+    box-shadow: none;
+  }
+
+  .zt-popup :where(.label, .field-label, .description) {
+    font-size: var(--popup-font-size);
+    line-height: 1.5;
+  }
+
+  .zt-popup :where([role='tab']) {
+    min-height: 28px;
+    font-size: var(--popup-font-size);
+    line-height: 18px;
+  }
+
+  @media (max-width: 480px) {
+    .zt-popup {
+      --popup-inset: 12px;
+    }
+  }
+}

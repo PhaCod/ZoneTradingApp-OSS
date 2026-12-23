@@ -1,0 +1,19 @@
+//@version=6
+indicator("MACD", overlay=false)
+fast = input.int(12, "Fast period", minval=1, maxval=10000)
+slow = input.int(26, "Slow period", minval=1, maxval=10000)
+signalLength = input.int(9, "Signal period", minval=1, maxval=10000)
+ink = input.color(#006fee, "Color")
+signalInk = input.color(#f59e0b, "Signal color")
+histInk = input.color(#14b8a6, "Histogram color")
+width = input.int(1, "Line width", minval=1, maxval=4)
+seededEma(float source, int length) =>
+    seed = ta.sma(source, length)
+    var float value = na
+    value := na(value) ? seed : source * (2.0 / (length + 1)) + value * (1 - 2.0 / (length + 1))
+    value
+value = seededEma(close, fast) - seededEma(close, slow)
+signal = seededEma(value, signalLength)
+plot(value, "macd", color=ink, linewidth=width)
+plot(signal, "signal", color=signalInk, linewidth=width)
+plot(value - signal, "histogram", color=histInk, linewidth=width)

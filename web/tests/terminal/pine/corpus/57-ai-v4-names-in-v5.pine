@@ -1,0 +1,9 @@
+//@version=5
+study("Mixed v4 names", overlay=true)
+len = input(14, title="Length", type=input.integer)
+r = rsi(close, len)
+e = ema(close, 50)
+htf = security(syminfo.tickerid, "D", close)
+plot(e, color=color.orange)
+plot(htf, color=color.gray)
+plotshape(crossover(r, 30), style=shape.triangleup, location=location.belowbar)

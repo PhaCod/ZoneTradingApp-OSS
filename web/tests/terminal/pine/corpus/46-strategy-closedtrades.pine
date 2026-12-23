@@ -1,0 +1,23 @@
+//@version=5
+strategy("Stats Strategy", overlay=true, initial_capital=10000, currency=currency.USD, default_qty_type=strategy.cash, default_qty_value=1000)
+strategy.risk.allow_entry_in(strategy.direction.long)
+strategy.risk.max_drawdown(20, strategy.percent_of_equity)
+up = ta.crossover(ta.sma(close, 5), ta.sma(close, 20))
+dn = ta.crossunder(ta.sma(close, 5), ta.sma(close, 20))
+if up
+    strategy.entry("Buy", strategy.long, alert_message="enter")
+if dn
+    strategy.close("Buy", alert_message="exit")
+var float lastProfit = na
+if strategy.closedtrades > 0
+    lastProfit := strategy.closedtrades.profit(strategy.closedtrades - 1)
+    entryP = strategy.closedtrades.entry_price(strategy.closedtrades - 1)
+    exitP = strategy.closedtrades.exit_price(strategy.closedtrades - 1)
+winRate = strategy.closedtrades > 0 ? strategy.wintrades / strategy.closedtrades * 100 : na
+var table t = table.new(position.bottom_right, 2, 2)
+if barstate.islast
+    table.cell(t, 0, 0, "Win rate")
+    table.cell(t, 1, 0, str.tostring(winRate, "#.#") + "%")
+    table.cell(t, 0, 1, "Max DD")
+    table.cell(t, 1, 1, str.tostring(strategy.max_drawdown, "#.##"))
+plot(lastProfit, "Last Profit", display=display.data_window)

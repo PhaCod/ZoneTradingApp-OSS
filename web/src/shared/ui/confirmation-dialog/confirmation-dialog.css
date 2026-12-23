@@ -1,0 +1,141 @@
+@layer components {
+  .modal__dialog.confirmation-dialog {
+    width: min(420px, calc(100dvw - 24px));
+    max-width: min(420px, calc(100dvw - 24px));
+    max-height: calc(100dvh - 24px);
+  }
+  .confirmation-dialog .confirmation-dialog__body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    font-size: var(--popup-font-size);
+  }
+  .confirmation-dialog__description,
+  .confirmation-dialog__note {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--popup-meta-size);
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+  .confirmation-dialog__summary {
+    --confirmation-tone: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px;
+    border: var(--popup-line);
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--foreground) 2%, var(--surface));
+  }
+  .confirmation-dialog__summary[data-tone='success'] {
+    --confirmation-tone: var(--buy, var(--success));
+  }
+  .confirmation-dialog__summary[data-tone='danger'] {
+    --confirmation-tone: var(--sell, var(--danger));
+  }
+  .confirmation-dialog__summary-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 5px;
+    color: var(--confirmation-tone);
+    background: color-mix(in srgb, var(--confirmation-tone) 9%, transparent);
+  }
+  .confirmation-dialog__identity {
+    display: grid;
+    min-width: 0;
+    gap: 2px;
+  }
+  .confirmation-dialog__identity strong {
+    overflow-wrap: anywhere;
+    font-size: var(--popup-title-size);
+    font-weight: 600;
+  }
+  .confirmation-dialog__identity > span {
+    color: var(--confirmation-tone);
+    font-size: var(--popup-meta-size);
+  }
+  .confirmation-dialog__amount {
+    display: grid;
+    gap: 2px;
+    margin-left: auto;
+    text-align: right;
+    font-size: var(--popup-title-size);
+    font-variant-numeric: tabular-nums;
+  }
+  .confirmation-dialog__amount small {
+    color: var(--muted);
+    font-size: var(--popup-meta-size);
+    font-weight: 400;
+  }
+  .confirmation-dialog__label {
+    margin: 0 0 6px;
+    color: var(--muted);
+    font-size: var(--popup-meta-size);
+    font-weight: 400;
+  }
+  .confirmation-dialog__accounts {
+    display: grid;
+    gap: 5px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .confirmation-dialog__accounts > li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    color: var(--foreground);
+    overflow-wrap: anywhere;
+  }
+  .confirmation-dialog__accounts svg {
+    flex: none;
+    color: var(--muted);
+  }
+  .confirmation-dialog__details {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    align-items: baseline;
+    gap: 0 14px;
+    margin: 0;
+    padding-top: 3px;
+    border-top: var(--popup-line);
+    font-size: var(--popup-font-size);
+  }
+  .confirmation-dialog__details > :is(dt, dd) {
+    min-width: 0;
+    margin: 0;
+    padding-top: 8px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .confirmation-dialog__details dt {
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .confirmation-dialog__details dd {
+    text-align: right;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .confirmation-dialog__details dd small {
+    margin-left: 4px;
+    color: var(--muted);
+    font-size: var(--popup-meta-size);
+  }
+  .confirmation-dialog .modal__footer {
+    justify-content: flex-end;
+    padding-block: 10px;
+  }
+  .confirmation-dialog .modal__footer > .zt-button {
+    min-width: 76px;
+  }
+  .confirmation-dialog .modal__footer > .confirmation-dialog__confirm {
+    min-width: 112px;
+  }
+}

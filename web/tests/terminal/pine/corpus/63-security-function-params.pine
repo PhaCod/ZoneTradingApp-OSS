@@ -1,0 +1,15 @@
+//@version=5
+indicator("HTF helpers with parameters", overlay=true)
+// PineCoders non-repainting wrapper: the parameters are used inside the requested expression.
+f_security(_symbol, _res, _src, _repaint) => request.security(_symbol, _res, _src[_repaint ? 0 : barstate.isrealtime ? 1 : 0])[_repaint ? 0 : barstate.isrealtime ? 0 : 1]
+htfMa(src, len, tf) =>
+    request.security(syminfo.tickerid, tf, ta.ema(src, len))
+htfLevels(simple string tf) =>
+    request.security(syminfo.tickerid, tf, [high[1], low[1]], lookahead=barmerge.lookahead_on)
+dailyClose = f_security(syminfo.tickerid, "D", close, false)
+[pdh, pdl] = htfLevels("D")
+plot(dailyClose, "Prev daily close", color.gray, style=plot.style_stepline)
+plot(htfMa(close, 50, "60"), "1H EMA50", color.orange)
+plot(htfMa(hl2, 20, "240"), "4H EMA20", color.purple)
+plot(pdh, "PDH", color.green, style=plot.style_stepline)
+plot(pdl, "PDL", color.red, style=plot.style_stepline)

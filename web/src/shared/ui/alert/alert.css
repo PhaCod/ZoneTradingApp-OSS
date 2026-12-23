@@ -1,0 +1,87 @@
+@layer components {
+  .zt-alert {
+    --notice-tone: var(--accent);
+    width: 100%;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 10px;
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--foreground);
+    box-shadow: none;
+    font-size: 11px;
+  }
+  .zt-alert[data-status='success'] {
+    --notice-tone: var(--success, #20b7a1);
+  }
+  .zt-alert[data-status='warning'] {
+    --notice-tone: var(--warning, #d99832);
+  }
+  .zt-alert[data-status='danger'] {
+    --notice-tone: var(--danger, #e05c6e);
+  }
+  .zt-alert[data-status='default'] {
+    --notice-tone: var(--muted);
+  }
+  .zt-alert .alert__indicator {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 26px;
+    height: 26px;
+    margin-top: 0;
+    border-radius: 5px;
+    background: color-mix(in srgb, var(--notice-tone) 9%, transparent);
+    color: var(--notice-tone);
+  }
+  .zt-alert .alert__indicator svg {
+    width: 15px;
+    height: 15px;
+  }
+  .zt-alert .alert__content {
+    min-width: 0;
+    flex: 1;
+    gap: 3px;
+  }
+  .zt-alert .alert__title {
+    color: var(--foreground);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+  .zt-alert .alert__description {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+  .zt-alert__action {
+    align-self: flex-start;
+    min-height: 24px;
+    height: auto;
+    margin-top: 5px;
+    padding: 3px 7px;
+    border: 0.5px solid var(--border);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--foreground);
+    font-size: 10px;
+    line-height: 16px;
+    white-space: normal;
+  }
+  .zt-alert__dismiss {
+    flex: none;
+    width: 22px;
+    min-width: 22px;
+    height: 22px;
+    min-height: 22px;
+    margin: -2px -2px 0 0;
+    border-radius: 4px;
+    color: var(--muted);
+  }
+  .zt-alert .zt-alert__dismiss:hover {
+    background: color-mix(in srgb, var(--foreground) 6%, transparent);
+    color: var(--foreground);
+  }
+}

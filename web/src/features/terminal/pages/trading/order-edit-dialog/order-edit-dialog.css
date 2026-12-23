@@ -1,0 +1,290 @@
+/* Scoped to the order editor, including its portal content. */
+.order-edit-dialog {
+  --edit-gap: 10px;
+  --edit-padding: 12px;
+  --edit-field-height: 32px;
+  --edit-radius: 5px;
+  --edit-line: 0.5px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: min(400px, calc(100dvw - 24px));
+  max-width: calc(100dvw - 24px);
+  max-height: calc(100dvh - 24px);
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 11px;
+}
+
+.order-edit-dialog .order-edit-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px var(--edit-padding) 0;
+}
+
+.order-edit-dialog .order-edit-title {
+  min-width: 0;
+  margin: 0;
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.order-edit-dialog .order-edit-description {
+  flex: none;
+  margin: 0;
+  padding: 0 var(--edit-padding) 9px;
+  border-bottom: var(--edit-line) solid var(--border);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.order-edit-dialog .order-edit-body {
+  display: grid;
+  flex: 1 1 auto;
+  align-content: start;
+  gap: var(--edit-gap);
+  min-height: 0;
+  min-width: 0;
+  padding: var(--edit-padding);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--muted) 45%, transparent) transparent;
+}
+
+.order-edit-dialog .order-edit-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.order-edit-dialog .order-edit-field {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  margin: 0;
+}
+
+.order-edit-dialog .order-edit-field > span {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.order-edit-dialog .order-edit-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: var(--edit-field-height);
+  min-height: var(--edit-field-height);
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--edit-radius);
+  background: var(--field-background, var(--surface));
+  color: var(--foreground);
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  box-shadow: none;
+  outline: none;
+}
+
+.order-edit-dialog .order-edit-input::placeholder {
+  color: var(--muted);
+  opacity: 0.75;
+}
+
+.order-edit-dialog .order-edit-input:focus {
+  border-color: var(--accent);
+}
+
+.order-edit-dialog .order-edit-input[type='number'] {
+  appearance: textfield;
+}
+
+.order-edit-dialog .order-edit-input::-webkit-inner-spin-button,
+.order-edit-dialog .order-edit-input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.order-edit-dialog .order-edit-targets {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding-top: 9px;
+  border-top: var(--edit-line) solid var(--border);
+}
+
+.order-edit-dialog .order-edit-targets-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.order-edit-dialog .order-edit-section-title {
+  font-size: 11px;
+  font-weight: 550;
+}
+
+.order-edit-dialog .order-edit-target-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 26px;
+  align-items: end;
+  gap: 6px;
+}
+
+.order-edit-dialog .order-edit-note,
+.order-edit-dialog .order-edit-error {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.order-edit-dialog .order-edit-note {
+  color: var(--muted);
+}
+
+.order-edit-dialog .order-edit-error {
+  color: var(--danger, #ef5350);
+}
+
+.order-edit-dialog .order-edit-icon-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.order-edit-dialog .order-edit-remove-trigger {
+  height: var(--edit-field-height);
+}
+
+.order-edit-dialog
+  :is(.order-edit-icon-button, .order-edit-add, .order-edit-cancel, .order-edit-save) {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  gap: 5px;
+  margin: 0;
+  border: 1px solid transparent;
+  border-radius: var(--edit-radius);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 500;
+  line-height: 1.3;
+  box-shadow: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.order-edit-dialog .order-edit-icon-button {
+  width: 26px;
+  min-width: 26px;
+  height: 26px;
+  min-height: 26px;
+  padding: 0;
+}
+
+.order-edit-dialog .order-edit-add {
+  height: 24px;
+  min-height: 24px;
+  padding: 0 7px;
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+}
+
+.order-edit-dialog
+  :is(.order-edit-icon-button, .order-edit-add, .order-edit-cancel):not(:disabled):hover {
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--foreground) 7%, transparent);
+}
+
+.order-edit-dialog .order-edit-remove:not(:disabled):hover {
+  color: var(--danger, #ef5350);
+  background: color-mix(in srgb, var(--danger, #ef5350) 9%, transparent);
+}
+
+.order-edit-dialog .order-edit-footer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px var(--edit-padding);
+  border-top: var(--edit-line) solid var(--border);
+  background: var(--surface);
+}
+
+.order-edit-dialog :is(.order-edit-cancel, .order-edit-save) {
+  min-height: 30px;
+  padding: 0 10px;
+}
+
+.order-edit-dialog .order-edit-cancel {
+  border-color: var(--border);
+}
+
+.order-edit-dialog .order-edit-save {
+  background: var(--accent);
+  color: var(--primary-foreground, #fff);
+  border-color: transparent;
+}
+
+.order-edit-dialog .order-edit-save:not(:disabled):hover {
+  filter: brightness(1.08);
+}
+
+.order-edit-dialog
+  :is(
+    .order-edit-icon-button,
+    .order-edit-add,
+    .order-edit-cancel,
+    .order-edit-save
+  ):focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.order-edit-dialog .order-edit-save:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (max-width: 360px) {
+  .order-edit-dialog {
+    --edit-padding: 9px;
+  }
+}
+
+.order-edit-dialog > .order-edit-error {
+  flex: none;
+  max-height: 70px;
+  overflow: auto;
+  padding: 5px var(--edit-padding) 8px;
+}

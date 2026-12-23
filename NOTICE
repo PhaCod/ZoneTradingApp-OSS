@@ -1,0 +1,14 @@
+ZoneTrading Open-Source Edition
+Copyright 2026 ZoneTrading Open-Source Contributors
+
+This product includes software developed by the ZoneTrading contributors.
+Third-party component licenses and attributions are documented in:
+  - web/THIRD_PARTY_NOTICES.md
+  - web/public/licenses/MPL-2.0.txt
+
+DISCLAIMER:
+ZoneTrading is a non-custodial technical analysis, backtesting, and trading
+automation software toolkit. It does NOT provide financial, investment, tax,
+or legal advice. Trading financial instruments carries substantial risk of loss.
+You are solely responsible for your own trading decisions, broker API keys,
+and risk management configuration.

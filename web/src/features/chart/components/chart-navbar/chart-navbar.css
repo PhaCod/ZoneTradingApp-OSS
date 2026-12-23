@@ -1,0 +1,71 @@
+@layer components {
+  .chart-navbar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 40px;
+    min-height: 40px;
+    padding: 0 8px;
+    border-bottom: 1px solid var(--border);
+    background: color-mix(in oklch, var(--surface) 68%, var(--background));
+  }
+  .chart-navbar-brand {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    flex: none;
+    text-decoration: none;
+  }
+  .chart-navbar-brand img {
+    width: 24px;
+    height: 24px;
+  }
+  .chart-navbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex: none;
+    margin-left: auto;
+  }
+  .chart-search-trigger {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    width: clamp(150px, 18vw, 260px);
+    min-width: 0;
+    height: 26px;
+    padding: 0 10px;
+    border-radius: 6px;
+    justify-content: flex-start;
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--muted);
+  }
+  .chart-navbar .navbar-icon-trigger {
+    width: 28px;
+    min-width: 28px;
+    height: 28px;
+    border-radius: 50%;
+  }
+  @media (max-width: 900px) {
+    .chart-search-trigger {
+      width: 28px;
+      min-width: 28px;
+      padding: 0;
+      justify-content: center;
+    }
+    .chart-search-trigger > span,
+    .chart-search-trigger > kbd {
+      display: none;
+    }
+  }
+  @media (max-width: 600px) {
+    .chart-navbar {
+      gap: 4px;
+      padding-inline: 5px;
+    }
+    .chart-navbar-actions {
+      gap: 3px;
+    }
+  }
+}

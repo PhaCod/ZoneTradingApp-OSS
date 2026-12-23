@@ -1,0 +1,11 @@
+{
+  "name": "zonetrading-core",
+  "private": true,
+  "scripts": {
+    "add": "python -m BE.trading_access grant",
+    "revoke": "python -m BE.trading_access revoke",
+    "access": "python -m BE.trading_access list",
+    "dev": "python -m uvicorn BE.app:app --host 127.0.0.1 --port 3000",
+    "test": "python -m unittest discover -s BE -p test_*.py"
+  }
+}

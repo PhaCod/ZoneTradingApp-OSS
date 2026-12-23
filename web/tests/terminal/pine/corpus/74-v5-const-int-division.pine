@@ -1,0 +1,12 @@
+//@version=5
+indicator("Half-length Hull", overlay=true)
+length = 9
+// Pine v5 divides two const int values as integers: 9 / 2 is 4 here (4.5 in v6).
+half = length / 2
+if half != 4
+    runtime.error("const int division should truncate in v5, got " + str.tostring(half))
+userLen = input.int(9, "Length")
+if userLen / 2 != 4.5
+    runtime.error("input int division stays fractional")
+hullma = ta.wma(2 * ta.wma(close, half) - ta.wma(close, length), math.floor(math.sqrt(length)))
+plot(hullma, "HMA", color.orange, 2)

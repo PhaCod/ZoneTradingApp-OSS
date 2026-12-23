@@ -1,0 +1,24 @@
+//@version=5
+indicator("Input Showcase", overlay=true)
+grpMain = "Main Settings"
+grpStyle = "Style"
+len = input.int(20, "Length", minval=1, maxval=500, step=1, group=grpMain, tooltip="Lookback period")
+mult = input.float(1.5, "Multiplier", minval=0.1, step=0.1, group=grpMain)
+useEma = input.bool(true, "Use EMA", group=grpMain, inline="t")
+src = input.source(close, "Source", group=grpMain, inline="t")
+mode = input.string("Normal", "Mode", options=["Normal", "Aggressive", "Conservative"], group=grpMain)
+htf = input.timeframe("60", "Higher Timeframe", group=grpMain)
+sess = input.session("0930-1600", "Session", group=grpMain)
+lineCol = input.color(color.new(color.blue, 0), "Line Color", group=grpStyle, inline="c")
+width = input.int(2, "Width", options=[1, 2, 3, 4], group=grpStyle, inline="c")
+showBand = input.bool(false, "Show Bands", group=grpStyle)
+txt = input.text_area("Notes here", "Notes", group=grpStyle)
+price = input.price(0.0, "Alert Price", group=grpStyle)
+basis = useEma ? ta.ema(src, len) : ta.sma(src, len)
+factor = mode == "Aggressive" ? mult * 0.5 : mode == "Conservative" ? mult * 2 : mult
+dev = ta.stdev(src, len) * factor
+inSession = not na(time(timeframe.period, sess))
+plot(basis, "Basis", color=lineCol, linewidth=width)
+plot(showBand ? basis + dev : na, "Upper", color=color.gray)
+plot(showBand ? basis - dev : na, "Lower", color=color.gray)
+bgcolor(inSession ? color.new(color.yellow, 92) : na)

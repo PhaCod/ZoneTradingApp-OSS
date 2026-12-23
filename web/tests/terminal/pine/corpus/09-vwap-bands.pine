@@ -1,0 +1,10 @@
+//@version=5
+indicator("VWAP with Std Bands", overlay=true)
+src = input.source(hlc3, "Source")
+mult1 = input.float(1.0, "Band 1 Multiplier")
+mult2 = input.float(2.0, "Band 2 Multiplier")
+[vwapValue, upperBand, lowerBand] = ta.vwap(src, timeframe.change("D"), mult1)
+plot(vwapValue, "VWAP", color=color.purple, linewidth=2)
+plot(upperBand, "Upper 1", color=color.new(color.green, 30))
+plot(lowerBand, "Lower 1", color=color.new(color.green, 30))
+plot(ta.vwap, "Session VWAP", color=color.yellow)

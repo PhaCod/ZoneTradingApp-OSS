@@ -1,0 +1,16 @@
+Mozilla Public License Version 2.0
+==================================
+
+Full text: https://mozilla.org/MPL/2.0/
+
+This notice applies strictly on a file-level basis to the isolated MPL-2.0
+covered files identified in `web/THIRD_PARTY_NOTICES.md` (specifically
+`web/src/features/terminal/lib/ict/*`,
+`web/src/features/terminal/lib/overlay-indicators/htfCandles.ts`, and
+reference files `web/src/features/pine/sources/original/ICT.pine` and
+`htf-candles.pine`).
+
+Under Section 3.3 of the Mozilla Public License 2.0, the Larger Work
+(ZoneTradingApp) may be distributed under its own proprietary `LICENSE` and
+`EULA.md`, provided that the MPL-2.0 covered files themselves remain subject to
+MPL-2.0 terms and their source form remains available as required by the MPL.

@@ -1,0 +1,29 @@
+//@version=5
+indicator("Session Highlighter", overlay=true)
+londonSess = input.session("0800-1600", "London")
+nySess = input.session("1300-2200", "New York")
+inLondon = not na(time(timeframe.period, londonSess, "UTC"))
+inNY = not na(time(timeframe.period, nySess + ":23456", "UTC"))
+isNewDay = timeframe.change("D")
+isIntraday = timeframe.isintraday
+isMinutes = timeframe.isminutes
+mult = timeframe.multiplier
+tfSec = timeframe.in_seconds(timeframe.period)
+h = hour(time, "UTC")
+m = minute(time)
+dow = dayofweek(time)
+isMonday = dow == dayofweek.monday
+yr = year(time)
+mo = month(time)
+dm = dayofmonth(time)
+bgcolor(inLondon ? color.new(color.blue, 90) : na, title="London")
+bgcolor(inNY ? color.new(color.orange, 90) : na, title="NY")
+plotshape(isNewDay, "New Day", shape.diamond, location.top, color.white)
+plotchar(isMonday and isNewDay, "Monday", "M", location.bottom, color.yellow)
+var float sessHigh = na
+if inLondon and not inLondon[1]
+    sessHigh := high
+else if inLondon
+    sessHigh := math.max(sessHigh, high)
+plot(sessHigh, "London High", color=color.blue, style=plot.style_linebr)
+plot(tfSec, "TF seconds", display=display.data_window)

@@ -1,0 +1,24 @@
+//@version=6
+strategy("RSI Mean Reversion ATR", overlay=true, initial_capital=50000, default_qty_type=strategy.fixed, default_qty_value=1, commission_type=strategy.commission.cash_per_contract, commission_value=2, process_orders_on_close=true, calc_on_every_tick=false, margin_long=100, margin_short=100)
+rsiLen = input.int(14, "RSI Length", group="Signals")
+atrLen = input.int(14, "ATR Length", group="Risk")
+atrMult = input.float(2.0, "ATR Stop Mult", group="Risk")
+rr = input.float(1.5, "Reward/Risk", group="Risk")
+r = ta.rsi(close, rsiLen)
+atr = ta.atr(atrLen)
+longSignal = ta.crossover(r, 30)
+shortSignal = ta.crossunder(r, 70)
+if longSignal and strategy.position_size == 0
+    stopPrice = close - atr * atrMult
+    targetPrice = close + atr * atrMult * rr
+    strategy.entry("L", strategy.long, comment="RSI Long")
+    strategy.exit("L-X", from_entry="L", stop=stopPrice, limit=targetPrice, comment_loss="SL", comment_profit="TP")
+if shortSignal and strategy.position_size == 0
+    strategy.entry("S", strategy.short, comment="RSI Short")
+    strategy.exit("S-X", from_entry="S", stop=close + atr * atrMult, limit=close - atr * atrMult * rr)
+if strategy.opentrades > 0 and ta.barssince(longSignal) > 50
+    strategy.close_all(comment="Timeout")
+plot(strategy.equity, "Equity", display=display.data_window)
+plot(strategy.netprofit, "Net", display=display.data_window)
+plot(strategy.closedtrades, "Closed", display=display.data_window)
+plot(strategy.wintrades, "Wins", display=display.data_window)

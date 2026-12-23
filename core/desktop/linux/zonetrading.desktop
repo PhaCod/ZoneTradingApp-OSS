@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=ZoneTrading Server
+Comment=Run the ZoneTrading Core server and chart (Wine)
+# Edit the path below to where zonetrading.sh is installed.
+Exec=/opt/zonetrading/zonetrading.sh
+Icon=/opt/zonetrading/zonetrading.png
+Terminal=false
+Categories=Office;Finance;
+StartupNotify=false

@@ -1,0 +1,11 @@
+//@version=6
+indicator("AI C-style operators", overlay = true)
+fast = ta.ema(close, 9)
+slow = ta.ema(close, 21)
+volOk = volume > ta.sma(volume, 20)
+buy = ta.crossover(fast, slow) && volOk
+sell = ta.crossunder(fast, slow) && !volOk || close < ta.lowest(low, 50)[1]
+plotshape(buy, "Buy", shape.triangleup, location.belowbar, color.green)
+plotshape(sell, "Sell", shape.triangledown, location.abovebar, color.red)
+plot(fast, "Fast", color.teal)
+plot(slow, "Slow", color.orange)

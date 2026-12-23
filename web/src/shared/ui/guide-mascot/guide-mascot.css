@@ -1,0 +1,65 @@
+@layer components {
+  .guide-mascot {
+    flex: none;
+    overflow: visible;
+  }
+
+  .guide-mascot__figure {
+    transform-origin: 40px 70px;
+    animation: guide-mascot-bob 2.4s ease-in-out infinite;
+  }
+
+  .guide-mascot[data-mood='excited'] .guide-mascot__figure,
+  .guide-mascot[data-mood='celebrate'] .guide-mascot__figure {
+    animation: guide-mascot-hop 0.9s ease-in-out infinite;
+  }
+
+  .guide-mascot__wave {
+    transform-origin: 59px 40px;
+    animation: guide-mascot-wave 1.2s ease-in-out infinite;
+  }
+
+  .guide-mascot__mark {
+    fill: var(--accent);
+    font:
+      700 16px/1 Inter,
+      system-ui,
+      sans-serif;
+  }
+
+  .guide-mascot__confetti {
+    animation: guide-mascot-twinkle 1.4s ease-in-out infinite;
+  }
+
+  @keyframes guide-mascot-bob {
+    50% {
+      transform: translateY(-2px) rotate(-2deg);
+    }
+  }
+
+  @keyframes guide-mascot-hop {
+    50% {
+      transform: translateY(-5px);
+    }
+  }
+
+  @keyframes guide-mascot-wave {
+    50% {
+      transform: rotate(-18deg);
+    }
+  }
+
+  @keyframes guide-mascot-twinkle {
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .guide-mascot__figure,
+    .guide-mascot__wave,
+    .guide-mascot__confetti {
+      animation: none;
+    }
+  }
+}

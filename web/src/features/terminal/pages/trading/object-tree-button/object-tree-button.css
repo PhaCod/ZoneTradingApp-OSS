@@ -1,0 +1,26 @@
+@layer components {
+  /* Matches the neighbouring Pine/assistant navbar icon buttons. */
+  .chart-toolbar .chart-toolbar-object-tree {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    min-width: 28px;
+    height: 28px;
+    min-height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--muted);
+  }
+  .chart-toolbar .chart-toolbar-object-tree:hover {
+    background: color-mix(in srgb, var(--foreground) 6%, transparent);
+    color: var(--foreground);
+  }
+  .chart-toolbar .chart-toolbar-object-tree[aria-pressed='true'] {
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    color: var(--accent);
+  }
+}

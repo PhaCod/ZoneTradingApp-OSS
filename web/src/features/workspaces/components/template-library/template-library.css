@@ -1,0 +1,615 @@
+@layer components {
+  /* ========================================
+     Template library
+     ======================================== */
+
+  .template-library {
+    --library-font-size: 11px;
+    --library-title-size: 13px;
+    --library-meta-size: 10px;
+    --library-section-size: 10px;
+    --library-action-size: 10px;
+
+    --library-item-height: 42px;
+    --library-item-gap: 4px;
+    --library-item-radius: 5px;
+
+    --library-action-height: 26px;
+    --library-icon-size: 13px;
+
+    --library-separator-size: 0.5px;
+
+    box-sizing: border-box;
+
+    width: min(420px, calc(100vw - 24px));
+    max-width: calc(100vw - 24px);
+
+    font-size: var(--library-font-size);
+    line-height: 1.4;
+  }
+
+  .template-library .template-library-body {
+    display: grid;
+    gap: 8px;
+
+    min-width: 0;
+    min-height: 0;
+
+    padding: 8px !important;
+  }
+
+  /* ========================================
+     Modal title
+     ======================================== */
+
+  .template-library h2 {
+    font-size: var(--library-title-size) !important;
+    font-weight: 500;
+    line-height: 1.4;
+
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  /* ========================================
+     Search
+     ======================================== */
+
+  .template-library-search {
+    position: relative;
+    min-width: 0;
+  }
+
+  .template-library-search > svg {
+    position: absolute;
+    top: 50%;
+    left: 9px;
+    z-index: 1;
+
+    width: 13px;
+    height: 13px;
+
+    color: var(--muted);
+
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  .template-library .template-library-search .input {
+    box-sizing: border-box;
+
+    width: 100%;
+    min-width: 0;
+
+    height: 30px;
+    min-height: 30px;
+
+    padding: 0 8px 0 28px;
+
+    border: 1px solid var(--border);
+    border-radius: 5px;
+
+    background: color-mix(in srgb, var(--foreground) 3%, transparent);
+
+    color: var(--foreground);
+
+    font-size: var(--library-font-size) !important;
+    font-weight: 400;
+    line-height: 1.4;
+  }
+
+  .template-library .template-library-search .input::placeholder {
+    font-size: inherit;
+    font-weight: 400;
+
+    color: var(--muted);
+  }
+
+  /* ========================================
+     Section label
+     ======================================== */
+
+  .template-library-section {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 0 4px;
+
+    font-size: var(--library-section-size);
+    font-weight: 400;
+    line-height: 1.4;
+
+    letter-spacing: 0;
+    text-transform: none;
+
+    color: var(--muted);
+  }
+
+  .template-library-section > span {
+    font-size: var(--library-section-size) !important;
+  }
+
+  .template-library-count {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ========================================
+     Shared ScrollArea
+
+     Không khai báo scrollbar riêng.
+     Padding tự động từ ScrollArea.
+     ======================================== */
+
+  .template-library-scroll {
+    --library-scroll-max-height: min(320px, 55dvh);
+
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+
+    height: auto;
+    max-height: var(--library-scroll-max-height);
+  }
+
+  .template-library-scroll [data-overlayscrollbars-viewport] {
+    min-width: 0;
+    max-height: var(--library-scroll-max-height);
+  }
+
+  /* ========================================
+     Template list
+     ======================================== */
+
+  .template-library-list {
+    display: flex;
+    flex-direction: column;
+
+    gap: var(--library-item-gap);
+
+    box-sizing: border-box;
+
+    width: 100%;
+    min-width: 0;
+
+    padding: 0;
+  }
+
+  /* ========================================
+     Template item
+     ======================================== */
+
+  .template-library-item {
+    display: flex;
+    align-items: center;
+
+    flex: none;
+    gap: 6px;
+
+    box-sizing: border-box;
+
+    width: 100%;
+    min-width: 0;
+    min-height: var(--library-item-height);
+
+    padding: 6px 4px 6px 6px;
+
+    border: 0;
+    border-radius: var(--library-item-radius);
+
+    background: transparent;
+
+    transition: background-color 120ms ease;
+  }
+
+  .template-library-item:hover,
+  .template-library-item:focus-within {
+    background: color-mix(in srgb, var(--foreground) 4%, transparent);
+  }
+
+  /* ========================================
+     Template information
+     ======================================== */
+
+  .template-library-item-info {
+    display: flex;
+    align-items: center;
+
+    flex: 1 1 0;
+    gap: 7px;
+
+    min-width: 0;
+  }
+
+  /* ========================================
+     Template icon
+     ======================================== */
+
+  .template-library-item-icon {
+    display: grid;
+    place-items: center;
+
+    flex: 0 0 18px;
+
+    width: 18px;
+    height: 18px;
+
+    border: 0;
+
+    background: transparent;
+    color: var(--muted);
+  }
+
+  .template-library-item-icon > svg {
+    flex: none;
+
+    width: 14px;
+    height: 14px;
+
+    color: var(--muted);
+  }
+
+  /* ========================================
+     Template text
+     ======================================== */
+
+  .template-library-item-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    flex: 1;
+    gap: 3px;
+
+    min-width: 0;
+  }
+
+  .template-library-item-text > * {
+    display: block;
+
+    width: 100%;
+    min-width: 0;
+
+    margin: 0;
+    padding: 0;
+
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .template-library .template-library-item-name {
+    font-size: var(--library-font-size) !important;
+    font-weight: 500;
+    line-height: 14px;
+
+    letter-spacing: 0;
+    color: var(--foreground);
+  }
+
+  .template-library .template-library-item-meta {
+    font-size: var(--library-meta-size) !important;
+    font-weight: 400;
+    line-height: 12px;
+
+    letter-spacing: 0;
+    color: var(--muted);
+  }
+
+  /* ========================================
+     Item actions
+     ======================================== */
+
+  .template-library-item-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+
+    flex: 0 0 auto;
+    gap: 1px;
+
+    min-width: 0;
+  }
+
+  .template-library .template-library-action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex: none;
+    gap: 5px;
+
+    box-sizing: border-box;
+
+    width: auto;
+    min-width: 0;
+
+    height: var(--library-action-height);
+    min-height: var(--library-action-height);
+
+    margin: 0;
+    padding: 0 6px;
+
+    border: 0;
+    border-radius: 4px;
+
+    background: transparent;
+    color: var(--foreground);
+
+    font-size: var(--library-action-size) !important;
+    font-weight: 400;
+    line-height: 1.4;
+
+    letter-spacing: 0;
+
+    transition:
+      background-color 120ms ease,
+      color 120ms ease;
+  }
+
+  /* Action text */
+
+  .template-library .template-library-action .template-library-action-label {
+    min-width: 0;
+    max-width: 78px;
+
+    font-size: var(--library-action-size) !important;
+    font-weight: 400;
+    line-height: 1.4;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Action icon */
+
+  .template-library .template-library-action > svg {
+    flex: none;
+
+    width: var(--library-icon-size);
+    height: var(--library-icon-size);
+
+    color: var(--muted);
+
+    stroke-width: 1.7;
+  }
+
+  /* Hover */
+
+  .template-library .template-library-action:hover {
+    background: color-mix(in srgb, var(--foreground) 7%, transparent);
+  }
+
+  /* Keyboard focus */
+
+  .template-library .template-library-action:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: -1px;
+  }
+
+  /* ========================================
+     Action separator
+     ======================================== */
+
+  .template-library-action-separator {
+    display: block;
+
+    flex: 0 0 var(--library-separator-size);
+
+    width: var(--library-separator-size);
+    height: 18px;
+
+    background: var(--border);
+    opacity: 0.7;
+
+    pointer-events: none;
+  }
+
+  /* ========================================
+     Loading skeleton
+     ======================================== */
+
+  .template-library-skeleton {
+    display: grid;
+
+    gap: var(--library-item-gap);
+
+    width: 100%;
+    min-width: 0;
+  }
+
+  .template-library-skeleton > * {
+    border-radius: var(--library-item-radius);
+  }
+
+  /* ========================================
+     Empty state
+     ======================================== */
+
+  .template-library-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 7px;
+
+    min-height: 100px;
+    padding: 10px;
+
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .template-library-empty > svg {
+    opacity: 0.6;
+  }
+
+  .template-library-empty > span {
+    font-size: var(--library-font-size) !important;
+    font-weight: 400;
+    line-height: 1.4;
+  }
+
+  /* ========================================
+     Footer separator
+     ======================================== */
+
+  .template-library-footer-separator {
+    width: 100%;
+    height: var(--library-separator-size);
+
+    margin: 1px 0;
+
+    background: var(--border);
+
+    pointer-events: none;
+  }
+
+  /* ========================================
+     Footer
+     ======================================== */
+
+  .template-library-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+
+    gap: 4px;
+
+    min-width: 0;
+
+    padding-top: 2px;
+  }
+
+  /* ========================================
+     Import template button
+     ======================================== */
+
+  .template-library .template-library-import-button {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+
+    flex: none;
+    gap: 7px;
+
+    box-sizing: border-box;
+
+    width: auto;
+    min-width: 0;
+
+    height: 28px;
+    min-height: 28px;
+
+    margin: 0;
+    padding: 0 6px;
+
+    border: 0;
+    border-radius: 4px;
+
+    background: transparent;
+    color: var(--foreground);
+
+    font-size: var(--library-font-size) !important;
+    font-weight: 400;
+    line-height: 1.4;
+
+    transition: background-color 120ms ease;
+  }
+
+  .template-library .template-library-import-button > span {
+    font-size: var(--library-font-size) !important;
+    font-weight: 400;
+    line-height: 1.4;
+
+    white-space: nowrap;
+  }
+
+  .template-library .template-library-import-button svg {
+    flex: none;
+
+    width: 14px;
+    height: 14px;
+
+    color: var(--muted);
+  }
+
+  .template-library .template-library-import-button:hover {
+    background: color-mix(in srgb, var(--foreground) 5%, transparent);
+  }
+
+  .template-library .template-library-import-button:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: -1px;
+  }
+
+  /* ========================================
+     Error
+     ======================================== */
+
+  .template-library .template-library-error {
+    margin: 0;
+    padding: 6px 8px;
+
+    border-radius: 4px;
+
+    background: color-mix(in srgb, var(--danger, #ef4444) 8%, transparent);
+
+    color: var(--danger, #ef4444);
+
+    font-size: var(--library-meta-size) !important;
+    font-weight: 400;
+    line-height: 1.5;
+
+    overflow-wrap: anywhere;
+  }
+
+  /* ========================================
+     Responsive
+     ======================================== */
+
+  @media (max-width: 600px) {
+    .template-library {
+      width: min(420px, calc(100vw - 16px));
+      max-width: calc(100vw - 16px);
+    }
+
+    .template-library-scroll {
+      --library-scroll-max-height: min(320px, 50dvh);
+    }
+  }
+
+  /* Mobile: chỉ sử dụng icon */
+
+  @media (max-width: 420px) {
+    .template-library .template-library-action .template-library-action-label {
+      display: none;
+    }
+
+    .template-library .template-library-action {
+      width: 28px;
+      min-width: 28px;
+
+      padding: 0;
+    }
+
+    .template-library .template-library-action > svg {
+      width: 14px;
+      height: 14px;
+    }
+  }
+
+  /* ========================================
+     Reduced motion
+     ======================================== */
+
+  @media (prefers-reduced-motion: reduce) {
+    .template-library-item,
+    .template-library-action,
+    .template-library-import-button {
+      transition: none;
+    }
+  }
+}

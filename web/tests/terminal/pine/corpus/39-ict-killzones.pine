@@ -1,0 +1,30 @@
+//@version=5
+indicator("ICT Killzones", overlay=true, max_boxes_count=500)
+tz = input.string("America/New_York", "Timezone")
+asia = input.session("2000-0000", "Asia", inline="a")
+asiaCol = input.color(color.new(color.purple, 85), "", inline="a")
+london = input.session("0200-0500", "London", inline="l")
+londonCol = input.color(color.new(color.blue, 85), "", inline="l")
+nyam = input.session("0930-1100", "NY AM", inline="n")
+nyCol = input.color(color.new(color.green, 85), "", inline="n")
+kz(sess, col, name) =>
+    var box b = na
+    var float hi = na
+    var float lo = na
+    inS = not na(time(timeframe.period, sess, tz))
+    startS = inS and not inS[1]
+    if startS
+        hi := high
+        lo := low
+        b := box.new(bar_index, hi, bar_index, lo, border_color=col, bgcolor=col, text=name, text_color=color.white, text_size=size.small, text_valign=text.align_top)
+    else if inS
+        hi := math.max(hi, high)
+        lo := math.min(lo, low)
+        box.set_top(b, hi)
+        box.set_bottom(b, lo)
+        box.set_right(b, bar_index)
+    inS
+a = kz(asia, asiaCol, "Asia")
+l = kz(london, londonCol, "London")
+n = kz(nyam, nyCol, "NY AM")
+plot(a or l or n ? 1 : 0, "In KZ", display=display.data_window)

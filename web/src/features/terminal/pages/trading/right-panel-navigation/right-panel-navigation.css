@@ -1,0 +1,329 @@
+/* ========================================
+   Right panel navigation
+   ======================================== */
+
+.right-panel-navigation {
+  --right-nav-height: 34px;
+  --right-nav-button-height: 26px;
+
+  --right-nav-icon-size: 14px;
+  --right-nav-font-size: 11px;
+
+  --right-nav-radius: 4px;
+  --right-nav-gap: 5px;
+
+  --right-nav-hover-bg: color-mix(in srgb, var(--foreground) 6%, transparent);
+
+  --right-nav-active-bg: color-mix(in srgb, var(--accent) 10%, transparent);
+
+  display: flex;
+  align-items: center;
+
+  flex: none;
+  box-sizing: border-box;
+
+  width: 100%;
+  min-width: 0;
+
+  height: var(--right-nav-height);
+  min-height: var(--right-nav-height);
+
+  margin: 0;
+  padding: 3px 5px;
+
+  border-bottom: 0.5px solid var(--border);
+
+  background: var(--surface);
+}
+
+/* ========================================
+   Navigation tabs
+   ======================================== */
+
+.right-panel-navigation__tabs {
+  display: flex;
+  align-items: center;
+
+  gap: var(--right-nav-gap);
+
+  width: 100%;
+  min-width: 0;
+
+  height: 100%;
+
+  margin: 0;
+  padding: 0;
+}
+
+/* ========================================
+   Tab wrapper
+
+   Quản lý kích thước tại wrapper,
+   không quản lý flex tại Button.
+   ======================================== */
+
+.right-panel-navigation__item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: 1 1 0;
+
+  min-width: 24px;
+  height: var(--right-nav-button-height);
+
+  margin: 0;
+  padding: 0;
+}
+
+/* Active tab có chiều rộng theo nội dung */
+
+.right-panel-navigation__item[data-active='true'] {
+  flex: 0 1 auto;
+
+  min-width: 24px;
+  max-width: 48%;
+}
+
+/* ========================================
+   Navigation button
+   ======================================== */
+
+.right-panel-navigation .zt-button.right-panel-navigation__tab {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: none;
+  gap: 5px;
+
+  box-sizing: border-box;
+
+  width: 100%;
+  min-width: 0;
+
+  height: var(--right-nav-button-height);
+  min-height: var(--right-nav-button-height);
+
+  margin: 0;
+  padding: 0 5px;
+
+  border: 0;
+  border-radius: var(--right-nav-radius);
+
+  background: transparent;
+  color: var(--muted);
+
+  font-family: inherit;
+  font-size: var(--right-nav-font-size) !important;
+  font-weight: 400;
+
+  line-height: 1.4;
+  letter-spacing: 0;
+
+  white-space: nowrap;
+
+  box-shadow: none;
+
+  cursor: pointer;
+  user-select: none;
+
+  transition:
+    background-color 100ms ease,
+    color 100ms ease;
+}
+
+/* ========================================
+   Navigation icon
+   ======================================== */
+
+.right-panel-navigation .right-panel-navigation__icon {
+  display: block;
+
+  flex: none;
+
+  width: var(--right-nav-icon-size) !important;
+  height: var(--right-nav-icon-size) !important;
+
+  color: inherit;
+  stroke-width: 1.7;
+
+  pointer-events: none;
+}
+
+/* ========================================
+   Navigation label
+   ======================================== */
+
+.right-panel-navigation .right-panel-navigation__label {
+  display: block;
+
+  flex: 0 1 auto;
+
+  min-width: 0;
+  width: auto;
+  max-width: none;
+
+  margin: 0;
+  padding: 0;
+
+  color: inherit;
+
+  font-size: var(--right-nav-font-size) !important;
+  font-weight: 500;
+
+  line-height: 1.4;
+  letter-spacing: 0;
+
+  text-align: left;
+
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+
+  pointer-events: none;
+}
+
+/* ========================================
+   Hover
+   ======================================== */
+
+.right-panel-navigation .zt-button.right-panel-navigation__tab:hover {
+  background: var(--right-nav-hover-bg);
+  color: var(--foreground);
+}
+
+/* ========================================
+   Active button
+   ======================================== */
+
+.right-panel-navigation .zt-button.right-panel-navigation__tab[data-active='true'] {
+  justify-content: center;
+
+  width: auto;
+  max-width: 100%;
+
+  padding-inline: 8px;
+
+  background: var(--right-nav-active-bg);
+  color: var(--accent);
+}
+
+.right-panel-navigation .zt-button.right-panel-navigation__tab[data-active='true']:hover {
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+
+  color: var(--accent);
+}
+
+/* ========================================
+   Focus
+
+   Không hiển thị focus ring dày
+   khi click bằng chuột.
+   ======================================== */
+
+.right-panel-navigation .zt-button.right-panel-navigation__tab:focus:not(:focus-visible) {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.right-panel-navigation .zt-button.right-panel-navigation__tab:focus-visible {
+  outline: 1px solid var(--accent) !important;
+  outline-offset: -1px;
+
+  box-shadow: none !important;
+}
+
+/* ========================================
+   Pressed
+   ======================================== */
+
+.right-panel-navigation .zt-button.right-panel-navigation__tab:active {
+  transform: none;
+
+  background: color-mix(in srgb, var(--foreground) 9%, transparent);
+}
+
+.right-panel-navigation
+  .zt-button.right-panel-navigation__tab[data-active='true']:active {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+/* ========================================
+   Disabled
+   ======================================== */
+
+.right-panel-navigation
+  .right-panel-navigation__tab:is(:disabled, [data-disabled], [aria-disabled='true']) {
+  opacity: 0.4;
+
+  background: transparent;
+
+  cursor: not-allowed;
+}
+
+/* ========================================
+   Reduced motion
+   ======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .right-panel-navigation .right-panel-navigation__tab {
+    transition: none;
+  }
+}
+
+/* ========================================
+   Phone sheet
+   ======================================== */
+
+.right-panel-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 49;
+  background: rgb(0 0 0 / 0.45);
+}
+
+.right-panel-sheet {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 50;
+
+  height: min(82dvh, 680px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+
+  border-top: 1px solid var(--border);
+  border-radius: 14px 14px 0 0;
+}
+
+.right-panel-sheet-header {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+
+  height: 30px;
+}
+
+.right-panel-sheet-handle {
+  width: 40px;
+  height: 4px;
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--muted) 45%, transparent);
+}
+
+.right-panel-sheet-header .right-panel-sheet-close {
+  position: absolute;
+  top: 1px;
+  right: 6px;
+
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  color: var(--muted);
+}

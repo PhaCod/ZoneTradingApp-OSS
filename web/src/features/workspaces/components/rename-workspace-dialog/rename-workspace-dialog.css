@@ -1,0 +1,306 @@
+@layer components {
+  /* ========================================
+     Dialog
+     ======================================== */
+
+  .rename-workspace-dialog {
+    --rename-font-size: 11px;
+    --rename-title-size: 13px;
+
+    --rename-input-height: 32px;
+    --rename-button-height: 28px;
+    --rename-icon-size: 13px;
+
+    --rename-radius: 5px;
+    --rename-gap: 10px;
+
+    box-sizing: border-box;
+
+    width: min(340px, calc(100vw - 24px));
+    max-width: calc(100vw - 24px);
+
+    font-size: var(--rename-font-size);
+    line-height: 1.4;
+  }
+
+  /* Tránh padding cộng dồn với Modal */
+
+  .rename-workspace-dialog .rename-workspace-dialog-body {
+    display: block;
+
+    min-width: 0;
+    min-height: 0;
+
+    padding: 8px !important;
+  }
+
+  /* ========================================
+     Modal title
+     ======================================== */
+
+  .rename-workspace-dialog h2 {
+    font-size: var(--rename-title-size) !important;
+    font-weight: 500;
+
+    line-height: 1.4;
+    letter-spacing: 0;
+
+    text-transform: none;
+  }
+
+  /* ========================================
+     Form
+     ======================================== */
+
+  .rename-workspace-dialog-form {
+    display: flex;
+    flex-direction: column;
+
+    gap: var(--rename-gap);
+
+    width: 100%;
+    min-width: 0;
+
+    margin: 0;
+    padding: 0;
+  }
+
+  /* ========================================
+     Input field
+     ======================================== */
+
+  .rename-workspace-dialog-field {
+    display: grid;
+
+    min-width: 0;
+  }
+
+  .rename-workspace-dialog .rename-workspace-dialog-field .input {
+    box-sizing: border-box;
+
+    width: 100%;
+    min-width: 0;
+
+    height: var(--rename-input-height);
+    min-height: var(--rename-input-height);
+
+    padding: 0 9px;
+
+    border: 1px solid var(--border);
+    border-radius: var(--rename-radius);
+
+    background: color-mix(in srgb, var(--foreground) 3%, transparent);
+
+    color: var(--foreground);
+
+    font-size: var(--rename-font-size) !important;
+    font-weight: 400;
+
+    line-height: 1.4;
+    letter-spacing: 0;
+
+    transition:
+      border-color 120ms ease,
+      background-color 120ms ease;
+  }
+
+  /* Input hover */
+
+  .rename-workspace-dialog .rename-workspace-dialog-field .input:hover {
+    border-color: color-mix(in srgb, var(--foreground) 20%, var(--border));
+  }
+
+  /* Input focus */
+
+  .rename-workspace-dialog .rename-workspace-dialog-field .input:focus {
+    border-color: var(--accent);
+
+    outline: none;
+    box-shadow: none;
+  }
+
+  /* Selected text */
+
+  .rename-workspace-dialog .rename-workspace-dialog-field .input::selection {
+    background: color-mix(in srgb, var(--accent) 30%, transparent);
+
+    color: var(--foreground);
+  }
+
+  /* ========================================
+     Separator
+     ======================================== */
+
+  .rename-workspace-dialog-separator {
+    flex: none;
+
+    width: 100%;
+    height: 0.5px;
+
+    margin: 1px 0;
+
+    background: var(--border);
+
+    pointer-events: none;
+  }
+
+  /* ========================================
+     Actions
+     ======================================== */
+
+  .rename-workspace-dialog-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+
+    gap: 4px;
+
+    width: 100%;
+    min-width: 0;
+
+    padding-top: 4px;
+  }
+
+  /* ========================================
+     Shared button style
+     ======================================== */
+
+  .rename-workspace-dialog .rename-workspace-dialog-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex: none;
+
+    gap: 6px;
+
+    box-sizing: border-box;
+
+    width: auto;
+    min-width: 0;
+
+    height: var(--rename-button-height);
+    min-height: var(--rename-button-height);
+
+    margin: 0;
+    padding: 0 10px;
+
+    border-radius: var(--rename-radius);
+
+    font-size: var(--rename-font-size) !important;
+    font-weight: 400;
+
+    line-height: 1.4;
+    letter-spacing: 0;
+
+    transition:
+      background-color 120ms ease,
+      color 120ms ease,
+      opacity 120ms ease;
+  }
+
+  /* Button label */
+
+  .rename-workspace-dialog
+    .rename-workspace-dialog-button
+    .rename-workspace-dialog-button-label {
+    font-size: var(--rename-font-size) !important;
+    font-weight: inherit;
+
+    line-height: 1.4;
+    letter-spacing: 0;
+
+    white-space: nowrap;
+  }
+
+  /* Button icon */
+
+  .rename-workspace-dialog .rename-workspace-dialog-button > svg {
+    flex: none;
+
+    width: var(--rename-icon-size);
+    height: var(--rename-icon-size);
+
+    stroke-width: 1.7;
+  }
+
+  /* ========================================
+     Cancel button
+     ======================================== */
+
+  .rename-workspace-dialog .rename-workspace-dialog-cancel {
+    padding-inline: 4px;
+
+    border: 0;
+
+    background: transparent;
+    color: var(--muted);
+  }
+
+  .rename-workspace-dialog .rename-workspace-dialog-cancel:hover {
+    background: color-mix(in srgb, var(--foreground) 5%, transparent);
+
+    color: var(--foreground);
+  }
+
+  /* ========================================
+     Save name button
+     ======================================== */
+
+  .rename-workspace-dialog .rename-workspace-dialog-submit {
+    padding-inline: 12px;
+
+    font-weight: 500;
+  }
+
+  .rename-workspace-dialog
+    .rename-workspace-dialog-submit
+    .rename-workspace-dialog-button-label {
+    font-weight: 500;
+  }
+
+  /* ========================================
+     Focus
+     ======================================== */
+
+  .rename-workspace-dialog .rename-workspace-dialog-button:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* ========================================
+     Disabled
+     ======================================== */
+
+  .rename-workspace-dialog .rename-workspace-dialog-button:disabled,
+  .rename-workspace-dialog .rename-workspace-dialog-button[data-disabled],
+  .rename-workspace-dialog .rename-workspace-dialog-button[aria-disabled='true'] {
+    opacity: 0.4;
+
+    cursor: not-allowed;
+  }
+
+  /* ========================================
+     Responsive
+     ======================================== */
+
+  @media (max-width: 600px) {
+    .rename-workspace-dialog {
+      width: min(340px, calc(100vw - 16px));
+      max-width: calc(100vw - 16px);
+    }
+  }
+
+  /* ========================================
+     Reduced motion
+     ======================================== */
+
+  @media (prefers-reduced-motion: reduce) {
+    .rename-workspace-dialog-field .input,
+    .rename-workspace-dialog-button {
+      transition: none;
+    }
+  }
+}

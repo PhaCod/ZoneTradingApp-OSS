@@ -1,0 +1,11 @@
+//@version=6
+indicator("Bollinger Bands", overlay=true)
+period = input.int(20, "Period", minval=1, maxval=10000)
+deviations = input.float(2, "Deviations", minval=1, maxval=20)
+ink = input.color(#14b8a6, "Color")
+width = input.int(1, "Line width", minval=1, maxval=4)
+middle = ta.sma(close, period)
+spread = ta.stdev(close, period, true) * deviations
+plot(middle + spread, "upper", color=ink, linewidth=width)
+plot(middle, "middle", color=ink, linewidth=width)
+plot(middle - spread, "lower", color=ink, linewidth=width)

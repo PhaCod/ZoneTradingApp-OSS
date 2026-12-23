@@ -1,0 +1,17 @@
+//@version=6
+indicator("Enum Regime", overlay=false)
+enum Regime
+    bull = "Bullish"
+    bear = "Bearish"
+    range = "Ranging"
+mode = input.enum(Regime.bull, "Bias")
+fast = ta.ema(close, 10)
+slow = ta.ema(close, 30)
+spread = fast - slow
+regime = switch
+    spread > ta.atr(14) * 0.5 => Regime.bull
+    spread < -ta.atr(14) * 0.5 => Regime.bear
+    => Regime.range
+score = regime == Regime.bull ? 1 : regime == Regime.bear ? -1 : 0
+plot(score, "Regime", style=plot.style_stepline, color=regime == mode ? color.yellow : color.gray)
+plot(spread, "Spread", style=plot.style_histogram, color=spread > 0 ? color.green : color.red)

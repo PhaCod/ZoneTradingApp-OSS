@@ -1,0 +1,151 @@
+//@version=6
+// ZoneTrading: port of calculations/structure/engine.ts and swings.ts.
+// Confirmed pivots, frozen ATR buffer and complete protected retracements.
+indicator("ICT · Market Structure (MSS / MSB)", overlay=true, max_lines_count=500, max_labels_count=500, max_bars_back=10000)
+structureMode = input.string("internal", "Structure scope", options=["internal", "swing"])
+mssConfirmation = input.string("close", "MSS confirmation", options=["close", "displacement"])
+pivotLength = input.int(3, "Pivot length", minval=1, maxval=50)
+breakBuffer = input.float(0.05, "Break buffer (ATR)", minval=0, maxval=3)
+displacementAtr = input.float(0.6, "Displacement (ATR)", minval=0, maxval=5)
+bodyRatio = input.float(0.55, "Body ratio", minval=0, maxval=1)
+requireSweep = input.bool(false, "Require liquidity sweep")
+sweepWindow = input.int(20, "Sweep window", minval=1, maxval=200)
+showMss = input.bool(true, "Show MSS")
+showMsb = input.bool(true, "Show MSB")
+showLabels = input.bool(true, "Show labels")
+showLines = input.bool(true, "Show lines")
+maxEvents = input.int(50, "Maximum events", minval=1, maxval=200)
+mssLineWidth = input.int(1, "MSS line width", minval=1, maxval=4)
+msbLineWidth = input.int(1, "MSB line width", minval=1, maxval=4)
+mssLineStyle = input.string("solid", "MSS line style", options=["solid", "dashed", "dotted"])
+msbLineStyle = input.string("solid", "MSB line style", options=["solid", "dashed", "dotted"])
+lineOpacity = input.int(100, "Line opacity", minval=5, maxval=100)
+mssText = input.string("MSS", "MSS label")
+msbText = input.string("MSB", "MSB label")
+textSize = input.int(8, "Text size", minval=8, maxval=28)
+textBold = input.bool(false, "Bold labels")
+textUseDirectionColor = input.bool(true, "Directional text color")
+textColor = input.color(#96969f, "Text color")
+textPosition = input.string("middle", "Label position", options=["start", "middle", "end"])
+bullColor = input.color(#089981, "Bull color")
+bearColor = input.color(#f23645, "Bear color")
+
+type Pivot
+    int index
+    float price
+    int confirmedAt
+    float volatility
+
+f_pivot(int length, int side, float volatility) =>
+    Pivot result = na
+    if bar_index >= length * 2
+        float price = side == 1 ? high[length] : low[length]
+        bool valid = true
+        for offset = 1 to length
+            float older = side == 1 ? high[length + offset] : low[length + offset]
+            float newer = side == 1 ? high[length - offset] : low[length - offset]
+            if (price - older) * side < 0 or (price - newer) * side <= 0
+                valid := false
+        if valid
+            result := Pivot.new(bar_index - length, price, bar_index, volatility)
+    result
+
+f_style(string value) =>
+    value == "dotted" ? line.style_dotted : value == "dashed" ? line.style_dashed : line.style_solid
+
+var float rangeSum = 0
+var float volatility = 0
+float range = ta.tr(true)
+rangeSum += range
+volatility := bar_index < 14 ? rangeSum / (bar_index + 1) : (volatility * 13 + range) / 14
+float priorAtr = nz(volatility[1], volatility)
+Pivot nextHigh = f_pivot(pivotLength, 1, priorAtr)
+Pivot nextLow = f_pivot(pivotLength, -1, priorAtr)
+var Pivot latestHigh = na
+var Pivot latestLow = na
+var Pivot upper = na
+var Pivot lower = na
+var int direction = 0
+var int extremeIndex = na
+var float extremePrice = na
+var int sweptHighAt = na
+var int sweptLowAt = na
+var int sweptHighTarget = na
+var int sweptLowTarget = na
+var array<string> consumed = array.new<string>()
+var array<line> lines = array.new<line>()
+var array<label> labels = array.new<label>()
+
+if barstate.isconfirmed
+    if not na(nextHigh)
+        latestHigh := nextHigh
+    if not na(nextLow)
+        latestLow := nextLow
+    if direction == 0 or structureMode == "internal"
+        upper := latestHigh
+        lower := latestLow
+    else if not na(extremeIndex)
+        float candidate = direction == 1 ? high : low
+        if (candidate - extremePrice) * direction >= 0
+            extremePrice := candidate
+            extremeIndex := bar_index
+        if direction == 1 and not na(nextHigh)
+            if nextHigh.index == extremeIndex
+                upper := nextHigh
+        else if direction == -1 and not na(nextLow)
+            if nextLow.index == extremeIndex
+                lower := nextLow
+    if not na(upper) and not na(lower)
+        if high > upper.price and close <= upper.price
+            sweptHighAt := bar_index
+            sweptHighTarget := lower.index
+        if low < lower.price and close >= lower.price
+            sweptLowAt := bar_index
+            sweptLowTarget := upper.index
+    for step = 0 to 1
+        int side = step == 0 ? 1 : -1
+        Pivot target = side == 1 ? upper : lower
+        if not na(target)
+            string key = str.tostring(side) + ":" + str.tostring(target.index)
+            float threshold = target.price + side * target.volatility * breakBuffer
+            if not array.includes(consumed, key) and (close - threshold) * side > 0
+                array.push(consumed, key)
+                bool reversal = direction != 0 and direction != side
+                float body = math.abs(close - open)
+                float ratio = body / math.max(0.0000000000000002, high - low)
+                int sweepAt = side == 1 ? sweptLowAt : sweptHighAt
+                int sweepTarget = side == 1 ? sweptLowTarget : sweptHighTarget
+                bool swept = not na(sweepAt) and sweepAt < bar_index and bar_index - sweepAt <= sweepWindow and sweepTarget == target.index
+                bool displacement = (close - open) * side > 0 and body / math.max(priorAtr, 0.0000000000000002) >= displacementAtr and ratio >= bodyRatio
+                bool qualified = not reversal or ((mssConfirmation == "close" or displacement) and (not requireSweep or swept))
+                if qualified and (reversal ? showMss : showMsb)
+                    color ink = color.new(side == 1 ? bullColor : bearColor, 100 - lineOpacity)
+                    if showLines
+                        array.push(lines, line.new(target.index, target.price, bar_index, target.price, color=ink, width=reversal ? mssLineWidth : msbLineWidth, style=f_style(reversal ? mssLineStyle : msbLineStyle)))
+                    if showLabels
+                        int x = textPosition == "start" ? target.index : textPosition == "end" ? bar_index : int((target.index + bar_index) / 2)
+                        array.push(labels, label.new(x, target.price, reversal ? mssText : msbText, style=label.style_none, textcolor=textUseDirectionColor ? ink : textColor, size=textSize * 0.75, text_formatting=textBold ? text.format_bold : text.format_none))
+                Pivot origin = na
+                if target.index + 1 < bar_index
+                    for index = target.index + 1 to bar_index - 1
+                        float price = side == 1 ? low[bar_index - index] : high[bar_index - index]
+                        if na(origin)
+                            origin := Pivot.new(index, price, bar_index, priorAtr)
+                        else if (price - origin.price) * side <= 0
+                            origin := Pivot.new(index, price, bar_index, priorAtr)
+                if na(origin)
+                    origin := side == 1 ? latestLow : latestHigh
+                if na(origin)
+                    origin := target
+                direction := side
+                upper := side == -1 ? origin : na
+                lower := side == 1 ? origin : na
+                extremeIndex := bar_index
+                extremePrice := side == 1 ? high : low
+                sweptHighAt := na
+                sweptLowAt := na
+                break
+    while array.size(lines) > maxEvents
+        line.delete(array.shift(lines))
+    while array.size(labels) > maxEvents
+        label.delete(array.shift(labels))

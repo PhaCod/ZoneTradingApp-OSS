@@ -1,0 +1,14 @@
+//@version=5
+indicator("NA Handling", overlay=true)
+ph = ta.pivothigh(high, 3, 3)
+lastPh = fixnan(ph)
+prevClose = nz(close[1], close)
+safeDiv = volume != 0 ? (close - open) / volume : na
+cleaned = na(safeDiv) ? 0.0 : safeDiv
+var float persistent = na
+if not na(ph)
+    persistent := ph
+plot(lastPh, "Last Pivot High", color=color.red, style=plot.style_stepline)
+plot(persistent, "Persistent", color=color.orange, style=plot.style_cross)
+plot(prevClose, "Prev Close", color=color.gray, display=display.none)
+plot(cleaned, "Cleaned", display=display.data_window)

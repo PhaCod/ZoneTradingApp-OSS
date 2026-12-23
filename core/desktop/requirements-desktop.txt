@@ -1,0 +1,10 @@
+# Desktop launcher build dependencies (Core runtime pins come from ../BE/requirements.txt).
+pyinstaller==6.22.3
+pystray==0.19.5
+pillow==11.3.0
+qrcode==8.2
+# Release builds compile our packages to native modules (tools/compile_sources.py).
+cython==3.3.2
+# Chart app window (Microsoft Edge WebView2).
+pywebview==6.2.1
+setuptools>=65

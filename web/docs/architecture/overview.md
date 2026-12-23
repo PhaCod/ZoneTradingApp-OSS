@@ -1,0 +1,11 @@
+# Architecture overview
+
+Updated 2026-11-26. The active frontend is ZoneTrading; the shared Python service is the sibling ZoneTradingCore. Legacy frontend source is preserved and its backend import package forwards to Core. See [workspace persistence](workspaces.md) for the implemented document/API lifecycle and [terminal ownership](terminal.md) for the integrated trading runtime.
+
+app owns themes, locale, route loading and the single account chart-style synchronizer. features/chart owns page composition, drawing engine, native renderer and view lifecycle. features/market-data owns broker history/quotes/caches. features/workspaces owns versioned layouts, templates and optimistic BE synchronization. features/chart-style owns shared candle/background appearance. features/indicators owns pure trusted calculations and extensible definitions. shared/ui owns HeroUI wrappers; shared never imports features, and product features never import legacy source. features/application-design owns the gated Core-wide sizing editor shown in Chart settings > Design.
+
+The chart navbar consumes shared controls; the former UI Lab route and dock were removed and /ui-lab redirects to /chart. Popover/Select/Menu/ColorPicker surfaces share one CSS source. Tailwind classes can override component layers.
+
+Real chart data comes from the existing Core MT5 routes. Native instances survive data/symbol/view changes; tail updates, anchored history merges and canvas bitmap repair address interaction/resize problems. The terminal includes execution, replay, drawings and the right/bottom panels. Eight built-in registry definitions are joined by three project studies, eighteen ICT modules and the existing advanced overlay engines. Bubble is a separately persisted chart type; Footprint has two zoom layouts. See [native market studies](market-studies.md) for the new calculation and rendering boundaries.
+
+Every route uses real preparation/readiness gates and one grid loader. The logo fills the same 12-degree grid as the background; code-only density is 88 columns by default. Global theme/locale/app appearance persist locally. Account chart colors persist in BE; guest colors stay local. Workspaces/templates persist in BE for both account and cookie-identified guests.

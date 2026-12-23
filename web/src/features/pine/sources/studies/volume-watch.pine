@@ -1,0 +1,46 @@
+// The source catalog prepends the shared structure and bubble functions.
+// All observations use the configured broker symbol/timeframe datasets.
+sourceLimit = input.int(15, "Source capacity", minval=1, maxval=100)
+keepHistory = input.bool(true, "Keep historical bubbles")
+dedupePerBar = input.bool(true, "One bubble per direction/bar")
+timeframes = input.string("M1,M2,M3,M5,M6,M10,M15,M30,H1,H4,D1", "Timeframes")
+freshBars = input.int(2, "Fresh signal bars", minval=0, maxval=50)
+confirmedOnly = input.bool(false, "Confirmed bubbles only")
+position = input.string("top-left", "Position", options=["top-left", "top-right", "bottom-left", "bottom-right"])
+
+f_watch() =>
+    [kind, structureAt] = f_structure()
+    array<BubbleMark> marks = f_bubbles(pivotLength, sourceLimit, keepHistory, dedupePerBar, confirmedOnly)
+    BubbleMark mark = array.size(marks) > 0 ? array.last(marks) : na
+    int direction = na(mark) ? 0 : mark.direction
+    float lastVolume = na(mark) ? na : mark.volume
+    int age = na(mark) ? na : bar_index - mark.index
+    bool closed = na(mark) ? false : mark.index < bar_index or barstate.isconfirmed
+    [kind, direction, lastVolume, age, closed]
+
+f_tf(string label) =>
+    string key = str.upper(str.trim(label))
+    string prefix = str.substring(key, 0, 1)
+    string count = str.substring(key, 1)
+    prefix == "H" ? str.tostring(int(str.tonumber(count) * 60)) : prefix == "M" ? count : prefix == "S" ? count + "S" : prefix == "D" ? "D" : prefix == "W" ? "W" : key
+
+string anchor = position == "top-left" ? position.top_left : position == "top-right" ? position.top_right : position == "bottom-left" ? position.bottom_left : position.bottom_right
+var table board = table.new(anchor, 6, 26, bgcolor=chart.bg_color, frame_color=color.new(chart.fg_color, 85), frame_width=1, border_width=0)
+array<string> frames = str.split(timeframes, ",")
+for index = 0 to math.min(array.size(frames), 24) - 1
+    string title = str.trim(array.get(frames, index))
+    string timeframe = f_tf(title)
+    [kind, direction, lastVolume, age, closed] = request.security(syminfo.tickerid, timeframe, f_watch(), lookahead=barmerge.lookahead_off, calc_bars_count=2000)
+    if barstate.islast
+        color ink = direction == 1 ? bullColor : direction == -1 ? bearColor : chart.fg_color
+        color background = not na(age) and age <= freshBars ? color.new(ink, 90) : chart.bg_color
+        table.cell(board, 0, index + 1, title, text_color=chart.fg_color, bgcolor=background, text_size=10)
+        table.cell(board, 1, index + 1, na(kind) or kind == 0 ? "—" : (kind > 0 ? "↑ " : "↓ ") + (math.abs(kind) == 2 ? "MSS" : "MSB"), text_color=kind > 0 ? bullColor : kind < 0 ? bearColor : chart.fg_color, bgcolor=background, text_size=10)
+        table.cell(board, 2, index + 1, na(direction) or direction == 0 ? "—" : direction == 1 ? "Bull" : "Bear", text_color=ink, bgcolor=background, text_size=10)
+        table.cell(board, 3, index + 1, na(lastVolume) ? "—" : str.tostring(lastVolume, format.volume), text_color=chart.fg_color, bgcolor=background, text_size=10)
+        table.cell(board, 4, index + 1, na(age) ? "—" : str.tostring(age), text_color=chart.fg_color, bgcolor=background, text_size=10)
+        table.cell(board, 5, index + 1, closed ? "✓" : "—", text_color=chart.fg_color, bgcolor=background, text_size=10)
+if barstate.islast
+    array<string> headings = array.from("TF", "Structure", "Bubble", "Volume", "Age", "Closed")
+    for column = 0 to 5
+        table.cell(board, column, 0, array.get(headings, column), text_color=chart.fg_color, bgcolor=chart.bg_color, text_size=10)

@@ -1,0 +1,14 @@
+//@version=5
+indicator("Counters", overlay=false)
+var int greenCount = 0
+var int redCount = 0
+varip int ticks = 0
+ticks += 1
+if close > open
+    greenCount += 1
+else if close < open
+    redCount += 1
+ratio = greenCount / math.max(1, greenCount + redCount) * 100
+plot(ratio, "Green %", color=color.green)
+plot(greenCount, "Greens", color=color.new(color.green, 60), display=display.data_window)
+plot(redCount, "Reds", color=color.new(color.red, 60), display=display.data_window)

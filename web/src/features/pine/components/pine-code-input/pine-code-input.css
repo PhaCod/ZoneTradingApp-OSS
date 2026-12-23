@@ -1,0 +1,74 @@
+@layer components {
+  .pine-code-input {
+    --pine-mono: Consolas, 'Cascadia Code', 'Courier New', monospace;
+    --pine-editor-bg: color-mix(in srgb, var(--foreground) 1.5%, var(--surface));
+    --pine-gutter: color-mix(in srgb, var(--muted) 65%, transparent);
+    --pine-active-line: color-mix(in srgb, var(--foreground) 3.5%, transparent);
+    --pine-selection: color-mix(in srgb, var(--accent) 23%, transparent);
+    --pine-search: color-mix(in srgb, var(--accent) 13%, transparent);
+    --pine-keyword: #c586c0;
+    --pine-string: #ce9178;
+    --pine-number: #b5cea8;
+    --pine-type: #4ec9b0;
+    --pine-function: #dcdcaa;
+    --pine-builtin: #9cdcfe;
+    --pine-comment: #7d9b74;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--pine-editor-bg);
+    font-family: var(--pine-mono);
+  }
+  [data-theme='light'] .pine-code-input {
+    --pine-keyword: #9634a3;
+    --pine-string: #a13e22;
+    --pine-number: #18754a;
+    --pine-type: #087e83;
+    --pine-function: #795600;
+    --pine-builtin: #135e9d;
+    --pine-comment: #5f7b51;
+  }
+  .pine-code-input__viewport {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .pine-token-keyword {
+    color: var(--pine-keyword);
+  }
+  .pine-token-string {
+    color: var(--pine-string);
+  }
+  .pine-token-number {
+    color: var(--pine-number);
+  }
+  .pine-token-type {
+    color: var(--pine-type);
+  }
+  .pine-token-function {
+    color: var(--pine-function);
+  }
+  .pine-token-builtin {
+    color: var(--pine-builtin);
+  }
+  .pine-token-comment {
+    color: var(--pine-comment);
+    font-style: italic;
+  }
+  .pine-token-operator {
+    color: var(--muted);
+  }
+  .pine-code-input .cm-lintRange-error {
+    background-position: bottom;
+  }
+  .pine-code-input .cm-editor {
+    border-radius: 0;
+  }
+  .pine-code-input .cm-scroller:focus-visible {
+    outline: none;
+  }
+}

@@ -1,0 +1,1044 @@
+/* Local overrides only. Shared dialog, select and switch stay unchanged. */
+.zt-terminal-dialog.chart-settings-dialog {
+  --cs-line: 0.5px solid var(--border);
+  --cs-divider: 0.5px solid color-mix(in srgb, var(--border) 55%, transparent);
+  --cs-hover: color-mix(in srgb, var(--foreground) 5%, transparent);
+  --cs-active: color-mix(in srgb, var(--accent) 9%, transparent);
+  --cs-inset: 14px;
+  --cs-control-height: 24px;
+  --cs-control-font: 11px;
+  --cs-control-radius: 4px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: min(680px, calc(100dvw - 24px));
+  max-width: calc(100dvw - 24px);
+  height: min(540px, calc(100dvh - 24px));
+  max-height: calc(100dvh - 24px);
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--foreground);
+  font-size: 11px;
+  outline: none;
+}
+.chart-settings-dialog
+  :is(.chart-settings-dialog__header, .chart-settings-dialog__footer) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  gap: 8px;
+  padding: 6px 10px;
+  box-sizing: border-box;
+}
+.chart-settings-dialog .chart-settings-dialog__header {
+  min-height: 38px;
+  border-bottom: var(--cs-line);
+  cursor: grab;
+  user-select: none;
+}
+.chart-settings-dialog .chart-settings-dialog__header:active {
+  cursor: grabbing;
+}
+.chart-settings-dialog .chart-settings-dialog__title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  color: var(--foreground);
+  font-size: 13px;
+  line-height: 1.3;
+  font-weight: 600;
+}
+.chart-settings-dialog
+  :is(.chart-settings-dialog__title, .chart-settings-dialog__tab)
+  > svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+}
+.chart-settings-dialog
+  :is(.chart-settings-dialog__close, .chart-settings-dialog__icon-button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  box-shadow: none;
+  cursor: pointer;
+}
+.chart-settings-dialog
+  :is(.chart-settings-dialog__close, .chart-settings-dialog__icon-button):hover {
+  background: var(--cs-hover);
+  color: var(--foreground);
+}
+.chart-settings-dialog .chart-settings-dialog__main {
+  display: flex;
+  flex-direction: row;
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+.chart-settings-dialog .chart-settings-dialog__sidebar {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  flex: 0 0 144px;
+  width: 144px;
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+  gap: 2px;
+  padding: 6px;
+  border: 0;
+  border-inline-end: var(--cs-line);
+  border-radius: 0;
+  background: transparent;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.chart-settings-dialog .chart-settings-dialog__tab-trigger {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+.chart-settings-dialog .chart-settings-dialog__sidebar .chart-settings-dialog__tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px;
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  min-height: 28px;
+  margin: 0;
+  padding: 0 9px 0 7px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    color 120ms ease,
+    background-color 120ms ease;
+}
+.chart-settings-dialog .chart-settings-dialog__tab-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chart-settings-dialog .chart-settings-dialog__sidebar .chart-settings-dialog__tab:hover {
+  background: var(--cs-hover);
+  color: var(--foreground);
+}
+.chart-settings-dialog
+  .chart-settings-dialog__sidebar
+  .chart-settings-dialog__tab:is([data-selected], [aria-selected='true']) {
+  background: var(--cs-active);
+  color: var(--accent);
+  font-weight: 500;
+}
+.chart-settings-dialog
+  .chart-settings-dialog__tab:is([data-selected], [aria-selected='true'])::after {
+  position: absolute;
+  content: '';
+  inset-inline-end: 2px;
+  top: 7px;
+  bottom: 7px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  pointer-events: none;
+}
+.chart-settings-dialog .chart-settings-dialog__content {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 12px var(--cs-inset);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--muted) 35%, transparent) transparent;
+  outline: none;
+}
+.chart-settings-dialog .chart-settings-dialog__content[hidden] {
+  display: none;
+}
+.chart-settings-dialog .chart-settings-dialog__section {
+  margin: 0 0 14px;
+}
+.chart-settings-dialog .chart-settings-dialog__section-title {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 550;
+}
+.chart-settings-dialog .chart-settings-dialog__description {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+.chart-settings-dialog .chart-settings-dialog__group {
+  margin: 0 0 14px;
+}
+.chart-settings-dialog .chart-settings-dialog__group:last-child {
+  margin-bottom: 0;
+}
+.chart-settings-dialog .chart-settings-dialog__group-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0 0 6px;
+  border-bottom: var(--cs-line);
+  color: var(--foreground);
+  font-size: 11px;
+  font-weight: 550;
+  line-height: 1.4;
+}
+.chart-settings-dialog .chart-settings-dialog__group-title > svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+}
+.chart-settings-dialog .chart-settings-dialog__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 34px;
+  box-sizing: border-box;
+  padding-block: 4px;
+  border-bottom: var(--cs-divider);
+}
+.chart-settings-dialog .chart-settings-dialog__row:last-child {
+  border-bottom: 0;
+}
+.chart-settings-dialog .chart-settings-dialog__row-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.chart-settings-dialog .chart-settings-dialog__label {
+  color: var(--foreground);
+  font-size: 11px;
+  line-height: 1.4;
+}
+.chart-settings-dialog .chart-settings-dialog__hint {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.45;
+}
+.chart-settings-dialog .chart-settings-dialog__row-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 0 1 auto;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+/* Inputs in all tabs, including embedded settings components. */
+.chart-settings-dialog
+  .chart-settings-dialog__content
+  :is(
+    input:not([type]),
+    input[type='text'],
+    input[type='number'],
+    input[type='search'],
+    input[type='email'],
+    input[type='url'],
+    input[type='password'],
+    select
+  ) {
+  box-sizing: border-box;
+  height: var(--cs-control-height);
+  min-height: var(--cs-control-height);
+  max-height: var(--cs-control-height);
+  min-width: 0;
+  max-width: 100%;
+  padding: 0 7px;
+  border: var(--cs-line);
+  border-radius: var(--cs-control-radius);
+  background: var(--field-background, var(--surface));
+  color: var(--foreground);
+  font-family: inherit;
+  font-size: var(--cs-control-font);
+  font-weight: 400;
+  line-height: 1.3;
+  box-shadow: none;
+}
+.chart-settings-dialog
+  .chart-settings-dialog__content
+  :is(
+    input:not([type]),
+    input[type='text'],
+    input[type='number'],
+    input[type='search'],
+    select
+  ):focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+.chart-settings-dialog .chart-settings-dialog__content input[type='number'] {
+  font-variant-numeric: tabular-nums;
+}
+/* Embedded number fields keep their native spinner, but reduce its visual size. */
+.chart-settings-dialog
+  .chart-settings-dialog__content
+  input[type='number']::-webkit-inner-spin-button {
+  margin: 0;
+  transform: scale(0.75);
+  transform-origin: right center;
+}
+.chart-settings-dialog
+  .chart-settings-dialog__content
+  .chart-settings-dialog__text-input {
+  width: 120px;
+}
+/* Native local stepper: no inherited shared button/input size or nested ring. */
+.chart-settings-dialog .chart-settings-dialog__stepper {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 16px;
+  grid-template-rows: minmax(0, 1fr);
+  align-items: stretch;
+  box-sizing: border-box;
+  flex: none;
+  width: 64px;
+  height: var(--cs-control-height);
+  min-height: var(--cs-control-height);
+  min-width: 0;
+  border: var(--cs-line);
+  border-radius: var(--cs-control-radius);
+  background: var(--field-background, var(--surface));
+}
+.chart-settings-dialog .chart-settings-dialog__stepper:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 0.5px var(--accent);
+}
+.chart-settings-dialog
+  .chart-settings-dialog__content
+  .chart-settings-dialog__stepper
+  > input.chart-settings-dialog__number {
+  appearance: textfield;
+  -moz-appearance: textfield;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0;
+  padding: 0 5px;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent;
+  color: var(--foreground);
+  font-family: inherit;
+  font-size: var(--cs-control-font);
+  font-weight: 400;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  outline: none !important;
+  box-shadow: none !important;
+}
+.chart-settings-dialog .chart-settings-dialog__number::-webkit-inner-spin-button,
+.chart-settings-dialog .chart-settings-dialog__number::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  display: none;
+  margin: 0;
+}
+.chart-settings-dialog .chart-settings-dialog__stepper-actions {
+  display: grid;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  min-width: 0;
+  min-height: 0;
+  border-inline-start: var(--cs-divider);
+}
+.chart-settings-dialog
+  .chart-settings-dialog__stepper
+  .chart-settings-dialog__stepper-button {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--muted);
+  box-shadow: none;
+  font: inherit;
+  cursor: pointer;
+}
+.chart-settings-dialog
+  .chart-settings-dialog__stepper-button
+  + .chart-settings-dialog__stepper-button {
+  border-top: var(--cs-divider);
+}
+.chart-settings-dialog .chart-settings-dialog__stepper-button > svg {
+  display: block;
+  position: static;
+  width: 9px;
+  height: 9px;
+  flex: none;
+  transform: none;
+  pointer-events: none;
+}
+.chart-settings-dialog .chart-settings-dialog__stepper-button:not(:disabled):hover {
+  background: var(--cs-hover);
+  color: var(--foreground);
+}
+.chart-settings-dialog .chart-settings-dialog__stepper-button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.chart-settings-dialog .chart-settings-dialog__stepper-button:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+/* Embedded controls: match groups containing an input and at least two
+   buttons, or a HeroUI number-field group. Scoped to the two embedded settings. */
+.chart-settings-dialog
+  .chart-settings-dialog__embedded-number-controls
+  :is(
+    .number-field__group,
+    :where(div, span):has(
+        > :is(
+          input:not([type]),
+          input[type='number'],
+          input[type='text'],
+          [role='spinbutton']
+        )
+      ):has(> button ~ button),
+    :where(div, span):has(
+        > :where(div, span)
+          > :is(input[type='number'], input[type='text'], [role='spinbutton'])
+      ):has(> button ~ button)
+  ) {
+  display: flex !important;
+  align-items: stretch !important;
+  box-sizing: border-box;
+  gap: 0 !important;
+  width: min(100%, 156px) !important;
+  min-width: 0 !important;
+  max-width: 156px !important;
+  height: var(--cs-control-height) !important;
+  min-height: var(--cs-control-height) !important;
+  max-height: var(--cs-control-height) !important;
+  padding: 0 !important;
+  border: var(--cs-line) !important;
+  border-radius: var(--cs-control-radius) !important;
+  background: var(--field-background, var(--surface));
+  box-shadow: none !important;
+}
+.chart-settings-dialog
+  .chart-settings-dialog__embedded-number-controls
+  :is(
+    .number-field__group,
+    :where(div, span):has(
+        > :is(
+          input:not([type]),
+          input[type='number'],
+          input[type='text'],
+          [role='spinbutton']
+        )
+      ):has(> button ~ button),
+    :where(div, span):has(
+        > :where(div, span)
+          > :is(input[type='number'], input[type='text'], [role='spinbutton'])
+      ):has(> button ~ button)
+  ):focus-within {
+  border-color: var(--accent) !important;
+}
+.chart-settings-dialog
+  .chart-settings-dialog__embedded-number-controls
+  :is(
+    .number-field__group,
+    :where(div, span):has(
+        > :is(
+          input:not([type]),
+          input[type='number'],
+          input[type='text'],
+          [role='spinbutton']
+        )
+      ):has(> button ~ button),
+    :where(div, span):has(
+        > :where(div, span)
+          > :is(input[type='number'], input[type='text'], [role='spinbutton'])
+      ):has(> button ~ button)
+  )
+  > button {
+  position: relative;
+  display: grid !important;
+  place-items: center;
+  flex: 0 0 22px !important;
+  width: 22px !important;
+  min-width: 0 !important;
+  max-width: 22px !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 3px !important;
+  background: transparent !important;
+  color: var(--muted);
+  font-size: 11px !important;
+  line-height: 1;
+  box-shadow: none !important;
+}
+.chart-settings-dialog
+  .chart-settings-dialog__embedded-number-controls
+  :is(
+    .number-field__group,
+    :where(div, span):has(
+        > :is(
+          input:not([type]),
+          input[type='number'],
+          input[type='text'],
+          [role='spinbutton']
+        )
+      ):has(> button ~ button),
+    :where(div, span):has(
+        > :where(div, span)
+          > :is(input[type='number'], input[type='text'], [role='spinbutton'])
+      ):has(> button ~ button)
+  )
+  > button:not(:disabled):hover {
+  color: var(--foreground);
+  background: var(--cs-hover) !important;
+}
+.chart-settings-dialog
+  .chart-settings-dialog__embedded-number-controls
+  :is(
+    .number-field__group,
+    :where(div, span):has(
+        > :is(
+          input:not([type]),
+          input[type='number'],
+          input[type='text'],
+          [role='spinbutton']
+        )
+      ):has(> button ~ button),
+    :where(div, span):has(
+        > :where(div, span)
+          > :is(input[type='number'], input[type='text'], [role='spinbutton'])
+      ):has(> button ~ button)
+  )
+  > button
+  svg {
+  width: 12px !important;
+  height: 12px !important;
+  flex: none;
+  stroke-width: 1.7;
+}
+.chart-settings-dialog
+  .chart-settings-dialog__embedded-number-controls
+  :is(
+    .number-field__group,
+    :where(div, span):has(
+        > :is(
+          input:not([type]),
+          input[type='number'],
+          input[type='text'],
+          [role='spinbutton']
+        )
+      ):has(> button ~ button),
+    :where(div, span):has(
+        > :where(div, span)
+          > :is(input[type='number'], input[type='text'], [role='spinbutton'])
+      ):has(> button ~ button)
+  )
+  > :is(
+    input,
+    [role='spinbutton'],
+    .number-field__input,
+    :where(div, span):has(
+      > :is(input[type='number'], input[type='text'], [role='spinbutton'])
+    )
+  ) {
+  flex: 1 1 0 !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+  background: transparent;
+}
+.chart-settings-dialog
+  .chart-settings-dialog__embedded-number-controls
+  :is(
+    .number-field__group,
+    :where(div, span):has(
+        > :is(
+          input:not([type]),
+          input[type='number'],
+          input[type='text'],
+          [role='spinbutton']
+        )
+      ):has(> button ~ button),
+    :where(div, span):has(
+        > :where(div, span)
+          > :is(input[type='number'], input[type='text'], [role='spinbutton'])
+      ):has(> button ~ button)
+  )
+  :is(input, [role='spinbutton']) {
+  appearance: textfield;
+  -moz-appearance: textfield;
+  box-sizing: border-box;
+  min-width: 0 !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  padding: 0 5px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  font-size: var(--cs-control-font) !important;
+  font-weight: 400 !important;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.chart-settings-dialog
+  .chart-settings-dialog__embedded-number-controls
+  :is(
+    .number-field__group,
+    :where(div, span):has(
+        > :is(
+          input:not([type]),
+          input[type='number'],
+          input[type='text'],
+          [role='spinbutton']
+        )
+      ):has(> button ~ button),
+    :where(div, span):has(
+        > :where(div, span)
+          > :is(input[type='number'], input[type='text'], [role='spinbutton'])
+      ):has(> button ~ button)
+  )
+  input::-webkit-inner-spin-button,
+.chart-settings-dialog
+  .chart-settings-dialog__embedded-number-controls
+  :is(
+    .number-field__group,
+    :where(div, span):has(
+        > :is(
+          input:not([type]),
+          input[type='number'],
+          input[type='text'],
+          [role='spinbutton']
+        )
+      ):has(> button ~ button),
+    :where(div, span):has(
+        > :where(div, span)
+          > :is(input[type='number'], input[type='text'], [role='spinbutton'])
+      ):has(> button ~ button)
+  )
+  input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  display: none;
+  margin: 0;
+}
+.chart-settings-dialog
+  .chart-settings-dialog__embedded-number-controls
+  :is(
+    .number-field__group,
+    :where(div, span):has(
+        > :where(div, span)
+          > :is(input[type='number'], input[type='text'], [role='spinbutton'])
+      ):has(> button ~ button)
+  )
+  > :where(div, span):has(
+    > :is(input[type='number'], input[type='text'], [role='spinbutton'])
+  )
+  > input {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+/* Shared Select and ReplayDropdown use the same compact trigger geometry. */
+.chart-settings-dialog .chart-settings-dialog__content .zt-select {
+  min-width: 0;
+  max-width: 100%;
+}
+.chart-settings-dialog .chart-settings-dialog__content .zt-select .select__trigger {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  height: var(--cs-control-height);
+  min-height: var(--cs-control-height);
+  max-height: var(--cs-control-height);
+  padding: 0 7px;
+  border: var(--cs-line);
+  border-radius: var(--cs-control-radius);
+  background: var(--field-background, var(--surface));
+  color: var(--foreground);
+  font-family: inherit;
+  font-size: var(--cs-control-font);
+  font-weight: 400;
+  line-height: 1.3;
+  box-shadow: none;
+}
+.chart-settings-dialog .chart-settings-dialog__content .zt-select .select__value {
+  position: static;
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  font-size: inherit;
+  font-weight: 400;
+  line-height: 14px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.chart-settings-dialog .chart-settings-dialog__content .zt-select .select__value .label {
+  display: block;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  font-size: inherit;
+  font-weight: 400;
+  line-height: inherit;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.chart-settings-dialog .chart-settings-dialog__content .zt-select .select__indicator {
+  position: static;
+  inset: auto;
+  display: grid;
+  place-items: center;
+  align-self: center;
+  flex: 0 0 11px;
+  width: 11px;
+  min-width: 11px;
+  max-width: 11px;
+  height: 11px;
+  min-height: 11px;
+  max-height: 11px;
+  margin: 0;
+  padding: 0;
+  color: var(--muted);
+  translate: none;
+  rotate: none;
+  transform: rotate(0deg);
+  transform-origin: center;
+  transition: transform 150ms ease;
+  pointer-events: none;
+}
+.chart-settings-dialog .chart-settings-dialog__content .zt-select .select__indicator svg {
+  display: block;
+  width: 11px;
+  height: 11px;
+  stroke-width: 1.7;
+  transform: none;
+  translate: none;
+  rotate: none;
+}
+.chart-settings-dialog
+  .chart-settings-dialog__content
+  .zt-select
+  .select__trigger[aria-expanded='true']
+  .select__indicator {
+  transform: rotate(180deg);
+}
+.chart-settings-dialog
+  .chart-settings-dialog__content
+  .zt-select
+  .select__trigger:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+/* Popovers may be portaled outside Dialog.Content. Apply only while a chart
+   settings Select is open; don't globally restyle every shared popover. */
+body:has(.chart-settings-dialog .zt-select .select__trigger[aria-expanded='true'])
+  .zt-popover:has(.list-box) {
+  box-sizing: border-box;
+  max-height: min(280px, calc(100dvh - 24px));
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 3px;
+  border: 0.5px solid var(--border);
+  border-radius: 5px;
+  font-size: 11px;
+}
+body:has(.chart-settings-dialog .zt-select .select__trigger[aria-expanded='true'])
+  .zt-popover
+  .list-box {
+  min-width: 0;
+  padding: 0;
+  gap: 1px;
+}
+body:has(.chart-settings-dialog .zt-select .select__trigger[aria-expanded='true'])
+  .zt-popover
+  .list-box-item {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  box-sizing: border-box;
+  min-height: 25px;
+  padding: 3px 7px;
+  gap: 0;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 16px;
+}
+body:has(.chart-settings-dialog .zt-select .select__trigger[aria-expanded='true'])
+  .zt-popover
+  .list-box-item
+  .label {
+  position: static;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  color: inherit;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body:has(.chart-settings-dialog .zt-select .select__trigger[aria-expanded='true'])
+  .zt-popover
+  .list-box-item__indicator {
+  display: none;
+}
+body:has(.chart-settings-dialog .zt-select .select__trigger[aria-expanded='true'])
+  .zt-popover
+  .list-box-item[data-selected] {
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  color: var(--accent);
+}
+body:has(.chart-settings-dialog .zt-select .select__trigger[aria-expanded='true'])
+  .zt-popover
+  .list-box
+  .header {
+  padding: 4px 7px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 14px;
+}
+/* Swatches remain independent of text and number inputs. */
+.chart-settings-dialog .chart-settings-dialog__swatch {
+  box-sizing: border-box;
+  border: var(--cs-line);
+  border-radius: 4px;
+  background: var(--field-background, var(--surface));
+  box-shadow: none;
+  width: 26px;
+  height: 22px;
+  min-height: 22px;
+  padding: 3px;
+  cursor: pointer;
+}
+.chart-settings-dialog .chart-settings-dialog__swatch::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+.chart-settings-dialog .chart-settings-dialog__swatch::-webkit-color-swatch {
+  border: 0;
+  border-radius: 2px;
+}
+.chart-settings-dialog .chart-settings-dialog__swatch::-moz-color-swatch {
+  border: 0;
+  border-radius: 2px;
+}
+.chart-settings-dialog .chart-settings-switch .switch__control {
+  width: 30px;
+  height: 18px;
+}
+.chart-settings-dialog .chart-settings-dialog__segments {
+  display: flex;
+  gap: 1px;
+  padding: 2px;
+  border: var(--cs-line);
+  border-radius: 4px;
+}
+.chart-settings-dialog .chart-settings-dialog__segment {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 30px;
+  min-width: 0;
+  height: 22px;
+  min-height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 10px;
+  cursor: pointer;
+}
+.chart-settings-dialog .chart-settings-dialog__segment:hover {
+  background: var(--cs-hover);
+}
+.chart-settings-dialog .chart-settings-dialog__segment[aria-checked='true'] {
+  background: var(--cs-active);
+  color: var(--accent);
+}
+.chart-settings-dialog .chart-settings-dialog__footer {
+  min-height: 42px;
+  border-top: var(--cs-line);
+}
+.chart-settings-dialog
+  :is(
+    .chart-settings-dialog__reset,
+    .chart-settings-dialog__done,
+    .chart-settings-dialog__secondary
+  ) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  box-sizing: border-box;
+  height: 28px;
+  min-height: 28px;
+  padding: 0 9px;
+  border: var(--cs-line);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--foreground);
+  font-size: 11px;
+  font-weight: 500;
+  box-shadow: none;
+  cursor: pointer;
+}
+.chart-settings-dialog .chart-settings-dialog__reset {
+  color: var(--muted);
+  border-color: transparent;
+  padding-inline: 6px;
+}
+.chart-settings-dialog
+  :is(.chart-settings-dialog__reset, .chart-settings-dialog__secondary):hover {
+  color: var(--foreground);
+  background: var(--cs-hover);
+}
+.chart-settings-dialog .chart-settings-dialog__done {
+  min-width: 60px;
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+.chart-settings-dialog .chart-settings-dialog__done:hover {
+  filter: brightness(1.08);
+}
+.chart-settings-dialog
+  :is(
+    .chart-settings-dialog__tab,
+    .chart-settings-dialog__close,
+    .chart-settings-dialog__icon-button,
+    .chart-settings-dialog__reset,
+    .chart-settings-dialog__done,
+    .chart-settings-dialog__secondary,
+    .chart-settings-dialog__segment,
+    .chart-settings-dialog__swatch,
+    .chart-settings-dialog__text-input
+  ):focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+@media (max-width: 639px) {
+  .zt-terminal-dialog.chart-settings-dialog {
+    --cs-inset: 10px;
+  }
+  .chart-settings-dialog .chart-settings-dialog__sidebar {
+    flex-basis: 40px;
+    width: 40px;
+    padding: 4px;
+  }
+  .chart-settings-dialog .chart-settings-dialog__sidebar .chart-settings-dialog__tab {
+    justify-content: center;
+    padding: 0;
+  }
+  .chart-settings-dialog .chart-settings-dialog__tab-label {
+    display: none;
+  }
+}
+@media (max-width: 420px) {
+  .chart-settings-dialog .chart-settings-dialog__row {
+    flex-wrap: wrap;
+  }
+  .chart-settings-dialog .chart-settings-dialog__row-controls {
+    margin-inline-start: auto;
+    max-width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chart-settings-dialog .chart-settings-dialog__tab,
+  .chart-settings-dialog .chart-settings-dialog__content .zt-select .select__indicator {
+    transition: none;
+  }
+}
+
+/* Tab title with its guide button (Zoni explains the tab's settings). */
+.chart-settings-dialog .chart-settings-dialog__section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.chart-settings-dialog .chart-settings-dialog__guide {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--cs-control-radius);
+  color: var(--muted);
+}
+
+.chart-settings-dialog .chart-settings-dialog__guide:hover {
+  background: var(--cs-hover);
+  color: var(--foreground);
+}

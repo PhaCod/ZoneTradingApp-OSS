@@ -1,0 +1,6 @@
+fastapi==0.115.12
+uvicorn[standard]==0.34.0
+MetaTrader5==5.0.4874
+tzdata==2025.2
+certifi==2026.11.20
+ccxt==4.5.98

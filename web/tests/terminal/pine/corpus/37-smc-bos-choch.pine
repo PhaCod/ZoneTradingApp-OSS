@@ -1,0 +1,36 @@
+//@version=5
+indicator("SMC Structure BOS/CHoCH", overlay=true, max_lines_count=500, max_labels_count=500)
+swingLen = input.int(5, "Swing Length", minval=2)
+showBos = input.bool(true, "Show BOS")
+showChoch = input.bool(true, "Show CHoCH")
+bullColor = input.color(#089981, "Bullish")
+bearColor = input.color(#F23645, "Bearish")
+var float lastHigh = na
+var float lastLow = na
+var int lastHighBar = na
+var int lastLowBar = na
+var int trend = 0
+ph = ta.pivothigh(high, swingLen, swingLen)
+pl = ta.pivotlow(low, swingLen, swingLen)
+if not na(ph)
+    lastHigh := ph
+    lastHighBar := bar_index - swingLen
+if not na(pl)
+    lastLow := pl
+    lastLowBar := bar_index - swingLen
+drawStructure(int fromBar, float level, string txt, color col, bool up) =>
+    line.new(fromBar, level, bar_index, level, color=col, style=line.style_dashed, width=1)
+    label.new(math.round((fromBar + bar_index) / 2), level, txt, style=up ? label.style_label_down : label.style_label_up, color=color.new(col, 100), textcolor=col, size=size.small)
+if not na(lastHigh) and ta.crossover(close, lastHigh)
+    isChoch = trend == -1
+    if (isChoch and showChoch) or (not isChoch and showBos)
+        drawStructure(lastHighBar, lastHigh, isChoch ? "CHoCH" : "BOS", bullColor, true)
+    trend := 1
+    lastHigh := na
+if not na(lastLow) and ta.crossunder(close, lastLow)
+    isChoch = trend == 1
+    if (isChoch and showChoch) or (not isChoch and showBos)
+        drawStructure(lastLowBar, lastLow, isChoch ? "CHoCH" : "BOS", bearColor, false)
+    trend := -1
+    lastLow := na
+barcolor(trend == 1 ? color.new(bullColor, 40) : trend == -1 ? color.new(bearColor, 40) : na)

@@ -1,0 +1,110 @@
+@layer components {
+  .mobile-order-sheet-root {
+    display: contents;
+  }
+
+  .mobile-order-sheet__fab {
+    position: fixed;
+    right: 14px;
+    bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+    z-index: 40;
+
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
+    border-radius: 999px;
+
+    background: var(--surface);
+    color: var(--accent);
+    box-shadow: none;
+  }
+
+  .mobile-order-sheet__fab:hover,
+  .mobile-order-sheet__fab[data-pressed='true'] {
+    background: var(--accent-soft);
+  }
+
+  .mobile-order-sheet__backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 49;
+
+    background: rgb(0 0 0 / 0.45);
+  }
+
+  .mobile-order-sheet {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 50;
+
+    display: flex;
+    flex-direction: column;
+
+    max-height: min(82dvh, 680px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+
+    border-top: 1px solid var(--border);
+    border-radius: 14px 14px 0 0;
+    background: var(--surface, var(--card));
+
+    transition: transform 160ms ease;
+  }
+
+  .mobile-order-sheet[data-dragging] {
+    transition: none;
+  }
+
+  .mobile-order-sheet__header {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+
+    height: 30px;
+
+    touch-action: none;
+    cursor: grab;
+  }
+
+  .mobile-order-sheet__handle {
+    width: 40px;
+    height: 4px;
+    border-radius: 999px;
+    background: color-mix(in oklch, var(--muted) 45%, transparent);
+  }
+
+  .mobile-order-sheet__header .mobile-order-sheet__close {
+    position: absolute;
+    top: 1px;
+    right: 6px;
+
+    width: 28px;
+    min-width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    color: var(--muted);
+  }
+
+  .mobile-order-sheet__body {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  @media (min-width: 768px) {
+    .mobile-order-sheet-root {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mobile-order-sheet {
+      transition: none;
+    }
+  }
+}

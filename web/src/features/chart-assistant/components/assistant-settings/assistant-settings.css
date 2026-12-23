@@ -1,0 +1,80 @@
+@layer components {
+  .assistant-settings {
+    display: grid;
+    gap: 10px;
+    padding: 14px;
+    border-bottom: var(--popup-line);
+    background: color-mix(in srgb, var(--foreground) 2%, var(--surface));
+  }
+  .assistant-settings__model {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    min-width: 0;
+  }
+  .assistant-settings__model > div {
+    flex: 1;
+    min-width: 0;
+  }
+  .assistant-settings__heading {
+    display: grid;
+    gap: 4px;
+  }
+  .assistant-settings__heading strong {
+    font-size: 12px;
+    font-weight: 550;
+  }
+  .assistant-settings__heading span {
+    font-size: 10px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .assistant-settings__placeholder {
+    display: grid;
+    gap: 4px;
+    min-height: 30px;
+    font-size: 10px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .assistant-settings__model > .zt-button {
+    flex-shrink: 0;
+  }
+  .assistant-settings__advanced {
+    display: grid;
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .assistant-settings__advanced summary {
+    cursor: pointer;
+    padding: 3px 0;
+  }
+  .assistant-settings__advanced[open] summary {
+    margin-bottom: 8px;
+  }
+  .assistant-settings__privacy {
+    display: flex;
+    gap: 6px;
+    align-items: flex-start;
+  }
+  .assistant-settings__privacy svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .assistant-settings__spin {
+    animation: assistant-spin 1s linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .assistant-settings__spin {
+      animation: none;
+    }
+  }
+  .assistant-settings p {
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.6;
+  }
+  .assistant-settings [role='alert'] {
+    color: var(--danger);
+  }
+}

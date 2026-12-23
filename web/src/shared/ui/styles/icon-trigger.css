@@ -1,0 +1,46 @@
+@layer components {
+  .zt-select .select__trigger.zt-icon-trigger,
+  .zt-button.zt-icon-trigger,
+  .link.zt-icon-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--muted);
+    transition:
+      background-color 160ms ease,
+      color 160ms ease;
+  }
+  .zt-select .select__trigger.zt-icon-trigger:hover,
+  .zt-select .select__trigger.zt-icon-trigger[data-open='true'],
+  .zt-button.zt-icon-trigger:hover,
+  .link.zt-icon-trigger:hover {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .zt-icon-trigger > span:not(.sr-only) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .zt-icon-trigger svg,
+  .button.zt-button.zt-icon-trigger svg {
+    width: 18px;
+    height: 18px;
+    flex: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .zt-select .select__trigger.zt-icon-trigger,
+    .zt-button.zt-icon-trigger,
+    .link.zt-icon-trigger {
+      transition: none;
+    }
+  }
+}

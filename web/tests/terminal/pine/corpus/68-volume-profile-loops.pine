@@ -1,0 +1,22 @@
+//@version=6
+indicator("Volume Profile", overlay = true, max_boxes_count = 500)
+rows = input.int(24, "Rows", minval = 5, maxval = 100)
+lookback = input.int(200, "Bars", minval = 10, maxval = 1000)
+vaPct = input.float(70, "Value area %") / 100
+if barstate.islast
+    float top = ta.highest(high, lookback)
+    float bot = ta.lowest(low, lookback)
+    float step = (top - bot) / rows
+    vols = array.new_float(rows, 0.0)
+    for i = 0 to lookback - 1
+        for r = 0 to rows - 1
+            lo = bot + r * step
+            hi = lo + step
+            if high[i] >= lo and low[i] <= hi
+                vols.set(r, vols.get(r) + volume[i] / math.max(1, math.ceil((high[i] - low[i]) / step)))
+    maxV = vols.max()
+    poc = vols.indexof(maxV)
+    for r = 0 to rows - 1
+        w = int(vols.get(r) / maxV * 50)
+        box.new(bar_index + 2, bot + (r + 1) * step, bar_index + 2 + w, bot + r * step, border_width = 0, bgcolor = r == poc ? color.new(color.orange, 30) : color.new(color.gray, 60))
+    line.new(bar_index - lookback, bot + (poc + 0.5) * step, bar_index, bot + (poc + 0.5) * step, color = color.orange, width = 2)

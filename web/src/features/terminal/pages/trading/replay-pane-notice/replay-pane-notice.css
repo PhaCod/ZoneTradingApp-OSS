@@ -1,0 +1,48 @@
+@layer components {
+  .replay-pane-notice {
+    position: absolute;
+    inset: 0;
+    z-index: 15;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 16px;
+    text-align: center;
+    pointer-events: none;
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  .replay-pane-notice__icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .replay-pane-notice__icon[data-loading] {
+    animation: replay-pane-notice-spin 1s linear infinite;
+  }
+
+  .replay-pane-notice__title {
+    color: var(--foreground);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .replay-pane-notice__hint {
+    max-width: 320px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .replay-pane-notice__icon[data-loading] {
+      animation: none;
+    }
+  }
+}
+
+@keyframes replay-pane-notice-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

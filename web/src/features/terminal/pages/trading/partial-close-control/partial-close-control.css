@@ -1,0 +1,218 @@
+/* Table action: same footprint as Modify / BE / Close. */
+.partial-close-tooltip-trigger {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.partial-close-tooltip-trigger .partial-close-trigger {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
+  min-height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  color: var(--muted);
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.partial-close-trigger svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  pointer-events: none;
+}
+
+.partial-close-tooltip-trigger .partial-close-trigger:not(:disabled):hover,
+.partial-close-tooltip-trigger .partial-close-trigger[aria-expanded='true'] {
+  background: color-mix(in srgb, var(--foreground) 7%, transparent);
+  color: var(--foreground);
+}
+
+.partial-close-tooltip-trigger .partial-close-trigger:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.partial-close-trigger:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+
+/* Portal content must not be scoped under the report table. */
+.partial-close-menu {
+  box-sizing: border-box;
+  z-index: 100;
+  width: min(248px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+  max-height: min(
+    320px,
+    calc(100dvh - 24px),
+    var(--radix-dropdown-menu-content-available-height, 100dvh)
+  );
+  padding: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--foreground);
+  font-size: 11px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 16%);
+}
+
+.partial-close-menu .partial-close-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 0.5px solid var(--border);
+}
+
+.partial-close-menu .partial-close-header p {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.partial-close-menu .partial-close-header > span {
+  color: var(--muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.partial-close-menu .partial-close-body {
+  display: grid;
+  gap: 7px;
+  padding: 9px 10px;
+}
+
+.partial-close-menu .partial-close-section-label {
+  margin: 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.partial-close-menu .partial-close-slider {
+  padding: 2px 2px 0;
+}
+
+.partial-close-menu .partial-close-custom-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.partial-close-menu .partial-close-input {
+  flex: 1 1 0;
+  box-sizing: border-box;
+  width: 0;
+  min-width: 0;
+  min-height: 30px;
+  height: 30px;
+  padding: 0 7px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--field-background, var(--surface));
+  color: var(--foreground);
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  box-shadow: none;
+  outline: none;
+  appearance: textfield;
+}
+
+.partial-close-menu .partial-close-input:focus {
+  border-color: var(--accent);
+}
+
+.partial-close-menu .partial-close-input::-webkit-inner-spin-button,
+.partial-close-menu .partial-close-input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.partial-close-menu .partial-close-submit {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 30px;
+  padding: 0 8px;
+  border: 1px solid color-mix(in srgb, var(--danger, #ef5350) 25%, var(--border));
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--danger, #ef5350) 8%, transparent);
+  color: var(--danger, #ef5350);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.partial-close-menu .partial-close-submit:not(:disabled):hover {
+  background: color-mix(in srgb, var(--danger, #ef5350) 15%, transparent);
+}
+
+.partial-close-menu .partial-close-submit:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.partial-close-menu .partial-close-submit:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.partial-close-menu .partial-close-error {
+  margin: 0;
+  color: var(--danger, #ef5350);
+  font-size: 10px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* Chart level chip: match the chip's other 20px action cells (SL / TP / BE). */
+[data-replay-level] .partial-close-tooltip-trigger {
+  height: 100%;
+}
+
+[data-replay-level] .partial-close-tooltip-trigger .partial-close-trigger {
+  width: 20px;
+  min-width: 20px;
+  height: 100%;
+  min-height: 0;
+  border-radius: 0;
+  color: inherit;
+}
+
+[data-replay-level] .partial-close-tooltip-trigger .partial-close-trigger:hover {
+  background: var(--surface-secondary);
+}
+
+[data-replay-level] .partial-close-trigger svg {
+  width: 11px;
+  height: 11px;
+}

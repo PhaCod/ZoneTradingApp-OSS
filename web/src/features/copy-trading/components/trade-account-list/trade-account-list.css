@@ -1,0 +1,108 @@
+@layer components {
+  .trade-account-list {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .trade-account-list > li {
+    display: grid;
+    min-width: 0;
+    gap: 8px;
+    padding: 12px;
+    border: var(--popup-line);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .trade-account-list__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .trade-account-list__avatar {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border: var(--popup-line);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--foreground) 3%, transparent);
+    color: var(--muted);
+  }
+  .trade-account-list__avatar img {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  .trade-account-list__name {
+    display: grid;
+    gap: 2px;
+    flex: 1 1 140px;
+    min-width: 0;
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .trade-account-list__name > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .trade-account-list__badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+  }
+  .trade-account-list__badges .chip {
+    border-radius: 4px;
+  }
+  .trade-account-list__configure {
+    gap: 5px;
+    height: 28px;
+    min-height: 28px;
+    padding: 0 8px;
+    font-size: 10px;
+  }
+  .trade-account-list__money {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px;
+    margin: 0;
+    padding-left: 38px;
+    font-size: 10px;
+  }
+  .trade-account-list__money dt,
+  .trade-account-list__muted {
+    margin: 0;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 400;
+  }
+  .trade-account-list__money dd {
+    margin: 0 12px 0 0;
+    color: var(--foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 640px) {
+    .trade-account-list > li {
+      padding: 9px;
+    }
+    .trade-account-list__badges {
+      margin-left: 38px;
+    }
+    .trade-account-list__configure {
+      margin-left: auto;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .trade-account-list__configure svg {
+      transition: none;
+    }
+  }
+}

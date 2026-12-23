@@ -1,0 +1,293 @@
+{
+  "note": "Unmodified closed broker OHLC/tick-volume samples. No account or execution data. Small snapshots test rule invariants, not discretionary signal accuracy.",
+  "samples": [
+    {
+      "symbol": "US100.cash",
+      "timeframe": "15m",
+      "source": "Read-only MT5/Core capture",
+      "capturedAt": "2026-11-27T09:17:32.075913+00:00",
+      "downloadedClosedBars": 1999,
+      "fixtureBars": 256
+    },
+    {
+      "symbol": "US100.cash",
+      "timeframe": "15s",
+      "source": "Read-only MT5/Core capture",
+      "capturedAt": "2026-11-27T09:17:31.130588+00:00",
+      "downloadedClosedBars": 1999,
+      "fixtureBars": 256
+    },
+    {
+      "symbol": "US100.cash",
+      "timeframe": "1d",
+      "source": "Read-only MT5/Core capture",
+      "capturedAt": "2026-11-27T09:18:58.558045+00:00",
+      "downloadedClosedBars": 1999,
+      "fixtureBars": 256
+    },
+    {
+      "symbol": "US100.cash",
+      "timeframe": "1h",
+      "source": "Read-only MT5/Core capture",
+      "capturedAt": "2026-11-27T09:17:32.201072+00:00",
+      "downloadedClosedBars": 1999,
+      "fixtureBars": 1999
+    },
+    {
+      "symbol": "US100.cash",
+      "timeframe": "1m",
+      "source": "Read-only MT5/Core capture",
+      "capturedAt": "2026-11-27T09:17:31.685687+00:00",
+      "downloadedClosedBars": 1999,
+      "fixtureBars": 1999
+    },
+    {
+      "symbol": "US100.cash",
+      "timeframe": "1s",
+      "source": "Read-only MT5/Core capture",
+      "capturedAt": "2026-11-27T09:17:30.672389+00:00",
+      "downloadedClosedBars": 2000,
+      "fixtureBars": 256
+    },
+    {
+      "symbol": "US100.cash",
+      "timeframe": "1w",
+      "source": "Read-only MT5/Core capture",
+      "capturedAt": "2026-11-27T09:19:02.967843+00:00",
+      "downloadedClosedBars": 465,
+      "fixtureBars": 256
+    },
+    {
+      "symbol": "US100.cash",
+      "timeframe": "30m",
+      "source": "Read-only MT5/Core capture",
+      "capturedAt": "2026-11-27T09:17:32.137550+00:00",
+      "downloadedClosedBars": 1999,
+      "fixtureBars": 256
+    },
+    {
+      "symbol": "US100.cash",
+      "timeframe": "30s",
+      "source": "Read-only MT5/Core capture",
+      "capturedAt": "2026-11-27T09:17:31.664687+00:00",
+      "downloadedClosedBars": 1999,
+      "fixtureBars": 256
+    },
+    {
+      "symbol": "US100.cash",
+      "timeframe": "4h",
+      "source": "Read-only MT5/Core capture",
+      "capturedAt": "2026-11-27T09:17:32.263091+00:00",
+      "downloadedClosedBars": 1999,
+      "fixtureBars": 256
+    },
+    {
+      "symbol": "US100.cash",
+      "timeframe": "5m",
+      "source": "Read-only MT5/Core capture",
+      "capturedAt": "2026-11-27T09:17:32.048161+00:00",
+      "downloadedClosedBars": 1999,
+      "fixtureBars": 256
+    },
+    {
+      "symbol": "US100.cash",
+      "timeframe": "5s",
+      "source": "Read-only MT5/Core capture",
+      "capturedAt": "2026-11-27T09:17:30.862446+00:00",
+      "downloadedClosedBars": 1999,
+      "fixtureBars": 256
+    },
+    {
+      "symbol": "USTEC",
+      "timeframe": "15m",
+      "source": "Read-only MT5/Core capture",
+      "capturedAt": "2026-11-29T13:01:00.634Z",
+      "downloadedClosedBars": 2000,
+      "fixtureBars": 256
+    },
+    {
+      "symbol": "USTEC",
+      "timeframe": "15s",
+      "source": "Read-only MT5/Core capture",
+      "capturedAt": "2026-11-29T13:01:00.105Z",
+      "downloadedClosedBars": 2000,
+      "fixtureBars": 256
+    },
+    {
+      "symbol": "USTEC",
+      "timeframe": "1d",
+      "source": "Read-only MT5/Core capture",
+      "capturedAt": "2026-11-29T13:01:02.349Z",
+      "downloadedClosedBars": 2000,
+      "fixtureBars": 256
+    },
+    {
+      "symbol": "USTEC",
+      "timeframe": "1h",
+      "source": "Read-only MT5/Core capture",
+      "capturedAt": "2026-11-29T13:01:02.236Z",
+      "downloadedClosedBars": 2000,
+      "fixtureBars": 2000
+    },
+    {
+      "symbol": "USTEC",
+      "timeframe": "1m",
+      "source": "Read-only MT5/Core capture",
+      "capturedAt": "2026-11-29T13:01:00.573Z",
+      "downloadedClosedBars": 2000,
+      "fixtureBars": 2000
+    },
+    {
+      "symbol": "USTEC",
+      "timeframe": "1s",
+      "source": "Read-only MT5/Core capture",
+      "capturedAt": "2026-11-29T13:00:59.831Z",
+      "downloadedClosedBars": 2000,
+      "fixtureBars": 256
+    },
+    {
+      "symbol": "USTEC",
+      "timeframe": "1w",
+      "source": "Read-only MT5/Core capture",
+      "capturedAt": "2026-11-29T13:01:02.857Z",
+      "downloadedClosedBars": 747,
+      "fixtureBars": 256
+    },
+    {
+      "symbol": "USTEC",
+      "timeframe": "30m",
+      "source": "Read-only MT5/Core capture",
+      "capturedAt": "2026-11-29T13:01:02.188Z",
+      "downloadedClosedBars": 2000,
+      "fixtureBars": 256
+    },
+    {
+      "symbol": "USTEC",
+      "timeframe": "30s",
+      "source": "Read-only MT5/Core capture",
+      "capturedAt": "2026-11-29T13:01:00.548Z",
+      "downloadedClosedBars": 2000,
+      "fixtureBars": 256
+    },
+    {
+      "symbol": "USTEC",
+      "timeframe": "4h",
+      "source": "Read-only MT5/Core capture",
+      "capturedAt": "2026-11-29T13:01:02.314Z",
+      "downloadedClosedBars": 2000,
+      "fixtureBars": 256
+    },
+    {
+      "symbol": "USTEC",
+      "timeframe": "5m",
+      "source": "Read-only MT5/Core capture",
+      "capturedAt": "2026-11-29T13:01:00.606Z",
+      "downloadedClosedBars": 2000,
+      "fixtureBars": 256
+    },
+    {
+      "symbol": "USTEC",
+      "timeframe": "5s",
+      "source": "Read-only MT5/Core capture",
+      "capturedAt": "2026-11-29T13:00:59.926Z",
+      "downloadedClosedBars": 2000,
+      "fixtureBars": 256
+    },
+    {
+      "symbol": "XAUUSD",
+      "timeframe": "15m",
+      "source": "Read-only MT5/Core capture",
+      "capturedAt": "2026-11-29T13:00:40.639Z",
+      "downloadedClosedBars": 2000,
+      "fixtureBars": 256
+    },
+    {
+      "symbol": "XAUUSD",
+      "timeframe": "15s",
+      "source": "Read-only MT5/Core capture",
+      "capturedAt": "2026-11-29T13:00:39.087Z",
+      "downloadedClosedBars": 2000,
+      "fixtureBars": 256
+    },
+    {
+      "symbol": "XAUUSD",
+      "timeframe": "1d",
+      "source": "Read-only MT5/Core capture",
+      "capturedAt": "2026-11-29T13:00:40.815Z",
+      "downloadedClosedBars": 2000,
+      "fixtureBars": 256
+    },
+    {
+      "symbol": "XAUUSD",
+      "timeframe": "1h",
+      "source": "Read-only MT5/Core capture",
+      "capturedAt": "2026-11-29T13:00:40.684Z",
+      "downloadedClosedBars": 2000,
+      "fixtureBars": 2000
+    },
+    {
+      "symbol": "XAUUSD",
+      "timeframe": "1m",
+      "source": "Read-only MT5/Core capture",
+      "capturedAt": "2026-11-29T13:00:40.602Z",
+      "downloadedClosedBars": 2000,
+      "fixtureBars": 2000
+    },
+    {
+      "symbol": "XAUUSD",
+      "timeframe": "1s",
+      "source": "Read-only MT5/Core capture",
+      "capturedAt": "2026-11-29T13:00:37.760Z",
+      "downloadedClosedBars": 2000,
+      "fixtureBars": 256
+    },
+    {
+      "symbol": "XAUUSD",
+      "timeframe": "1w",
+      "source": "Read-only MT5/Core capture",
+      "capturedAt": "2026-11-29T13:00:41.759Z",
+      "downloadedClosedBars": 1493,
+      "fixtureBars": 256
+    },
+    {
+      "symbol": "XAUUSD",
+      "timeframe": "30m",
+      "source": "Read-only MT5/Core capture",
+      "capturedAt": "2026-11-29T13:00:40.659Z",
+      "downloadedClosedBars": 2000,
+      "fixtureBars": 256
+    },
+    {
+      "symbol": "XAUUSD",
+      "timeframe": "30s",
+      "source": "Read-only MT5/Core capture",
+      "capturedAt": "2026-11-29T13:00:40.584Z",
+      "downloadedClosedBars": 2000,
+      "fixtureBars": 256
+    },
+    {
+      "symbol": "XAUUSD",
+      "timeframe": "4h",
+      "source": "Read-only MT5/Core capture",
+      "capturedAt": "2026-11-29T13:00:40.764Z",
+      "downloadedClosedBars": 2000,
+      "fixtureBars": 256
+    },
+    {
+      "symbol": "XAUUSD",
+      "timeframe": "5m",
+      "source": "Read-only MT5/Core capture",
+      "capturedAt": "2026-11-29T13:00:40.622Z",
+      "downloadedClosedBars": 2000,
+      "fixtureBars": 256
+    },
+    {
+      "symbol": "XAUUSD",
+      "timeframe": "5s",
+      "source": "Read-only MT5/Core capture",
+      "capturedAt": "2026-11-29T13:00:38.324Z",
+      "downloadedClosedBars": 2000,
+      "fixtureBars": 256
+    }
+  ]
+}

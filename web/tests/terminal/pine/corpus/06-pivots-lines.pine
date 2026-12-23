@@ -1,0 +1,22 @@
+//@version=5
+indicator("Pivot Support Resistance", overlay=true, max_lines_count=50, max_labels_count=50)
+leftBars = input.int(5, "Left Bars")
+rightBars = input.int(5, "Right Bars")
+lineColorH = input.color(color.red, "Resistance Color")
+lineColorL = input.color(color.green, "Support Color")
+ph = ta.pivothigh(high, leftBars, rightBars)
+pl = ta.pivotlow(low, leftBars, rightBars)
+var line[] resLines = array.new_line()
+var line[] supLines = array.new_line()
+if not na(ph)
+    l = line.new(bar_index - rightBars, ph, bar_index, ph, color=lineColorH, width=2, extend=extend.right)
+    array.push(resLines, l)
+    label.new(bar_index - rightBars, ph, str.tostring(ph, format.mintick), style=label.style_label_down, color=lineColorH, textcolor=color.white, size=size.tiny)
+    if array.size(resLines) > 5
+        line.delete(array.shift(resLines))
+if not na(pl)
+    l = line.new(bar_index - rightBars, pl, bar_index, pl, color=lineColorL, width=2, extend=extend.right)
+    array.push(supLines, l)
+    label.new(bar_index - rightBars, pl, str.tostring(pl, format.mintick), style=label.style_label_up, color=lineColorL, textcolor=color.white, size=size.tiny)
+    if array.size(supLines) > 5
+        line.delete(array.shift(supLines))

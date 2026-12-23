@@ -1,0 +1,363 @@
+@layer components {
+  .volume-watch {
+    --watch-resize-hitbox: 16px;
+
+    position: absolute;
+    z-index: 12;
+
+    width: min(420px, calc(100% - 24px));
+    max-width: calc(100% - 24px);
+    max-height: min(400px, calc(100% - 110px));
+
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+
+    background: color-mix(in oklab, var(--surface) 95%, transparent);
+
+    color: var(--foreground);
+    pointer-events: auto;
+
+    font:
+      11px/1.5 Inter,
+      sans-serif;
+
+    backdrop-filter: blur(12px);
+  }
+
+  /* ==============================
+     Panel position
+     ============================== */
+
+  .volume-watch--top-left {
+    top: 76px;
+    left: 12px;
+  }
+
+  .volume-watch--top-right {
+    top: 76px;
+    right: 12px;
+  }
+
+  .volume-watch--bottom-left {
+    bottom: 36px;
+    left: 12px;
+  }
+
+  .volume-watch--bottom-right {
+    bottom: 36px;
+    right: 12px;
+  }
+
+  .volume-watch[data-sized] {
+    max-height: calc(100% - 30px);
+  }
+
+  /* ==============================
+     Header
+     ============================== */
+
+  .volume-watch__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 6px;
+    padding: 4px 6px 4px 10px;
+
+    border-bottom: 1px solid var(--border);
+
+    touch-action: none;
+    user-select: none;
+  }
+
+  .volume-watch__header,
+  .volume-watch footer {
+    flex-shrink: 0;
+  }
+
+  .volume-watch[data-dragging] .volume-watch__move {
+    cursor: grabbing;
+  }
+
+  .volume-watch__grip {
+    width: 22px;
+    min-width: 22px;
+    height: 24px;
+    min-height: 24px;
+
+    padding: 0;
+
+    color: var(--muted);
+    cursor: inherit;
+  }
+
+  .volume-watch__move {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex: 1;
+    gap: 12px;
+    min-width: 0;
+    padding: 3px 0;
+    cursor: grab;
+    outline: none;
+  }
+
+  .volume-watch__move:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .volume-watch__notify {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    min-width: 22px;
+    height: 22px;
+    min-height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .volume-watch__notify:hover {
+    background: color-mix(in oklab, var(--foreground) 8%, transparent);
+    color: var(--foreground);
+  }
+
+  .volume-watch__notify[aria-pressed='true'] {
+    color: var(--accent);
+  }
+
+  .volume-watch__header strong {
+    flex: 1;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .volume-watch__header span,
+  .volume-watch footer,
+  .volume-watch__message {
+    color: var(--muted);
+  }
+
+  /* ==============================
+     Invisible resize corners
+     ============================== */
+
+  .volume-watch__resize {
+    position: absolute;
+    z-index: 10;
+
+    display: block;
+
+    width: var(--watch-resize-hitbox);
+    height: var(--watch-resize-hitbox);
+
+    min-width: 0;
+    min-height: 0;
+
+    max-width: none;
+    max-height: none;
+
+    padding: 0;
+    margin: 0;
+
+    appearance: none;
+    -webkit-appearance: none;
+
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    outline: none;
+
+    opacity: 1;
+
+    pointer-events: auto;
+    touch-action: none;
+
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Top-left corner */
+
+  .volume-watch__resize--nw {
+    top: 0;
+    left: 0;
+
+    cursor: nwse-resize;
+  }
+
+  /* Top-right corner */
+
+  .volume-watch__resize--ne {
+    top: 0;
+    right: 0;
+
+    cursor: nesw-resize;
+  }
+
+  /* Bottom-left corner */
+
+  .volume-watch__resize--sw {
+    bottom: 0;
+    left: 0;
+
+    cursor: nesw-resize;
+  }
+
+  /* Bottom-right corner */
+
+  .volume-watch__resize--se {
+    bottom: 0;
+    right: 0;
+
+    cursor: nwse-resize;
+  }
+
+  /* Disable all visual interaction effects */
+
+  .volume-watch__resize:hover,
+  .volume-watch__resize:active,
+  .volume-watch__resize:focus,
+  .volume-watch[data-resizing] .volume-watch__resize {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    opacity: 1;
+  }
+
+  /* Accessibility: visible only during keyboard navigation */
+
+  .volume-watch__resize:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  /* Prevent text selection during resize or dragging */
+
+  .volume-watch[data-resizing],
+  .volume-watch[data-dragging] {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* ==============================
+     Scroll area
+     ============================== */
+
+  .volume-watch__scroll {
+    min-height: 0;
+    flex: 1;
+  }
+
+  /* ==============================
+     Table
+     ============================== */
+
+  .volume-watch table {
+    width: 100%;
+
+    border-collapse: collapse;
+    white-space: nowrap;
+
+    font-variant-numeric: tabular-nums;
+  }
+
+  .volume-watch th,
+  .volume-watch td {
+    padding: 5px 8px;
+    text-align: center;
+  }
+
+  .volume-watch thead {
+    position: sticky;
+    top: 0;
+
+    background: var(--surface);
+    color: var(--muted);
+
+    font-size: 10px;
+  }
+
+  .volume-watch th {
+    font-weight: 500;
+  }
+
+  .volume-watch tbody tr + tr {
+    border-top: 1px solid color-mix(in oklab, var(--border) 55%, transparent);
+  }
+
+  .volume-watch [data-direction='1'] {
+    color: var(--watch-bull);
+  }
+
+  .volume-watch [data-direction='-1'] {
+    color: var(--watch-bear);
+  }
+
+  .volume-watch [data-fresh] th {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* ==============================
+     Footer
+     ============================== */
+
+  .volume-watch footer {
+    padding: 7px 12px;
+
+    border-top: 1px solid var(--border);
+
+    font-size: 10px;
+    line-height: 1.5;
+  }
+
+  .volume-watch__message {
+    padding: 8px;
+  }
+
+  /* ==============================
+     Compact density
+     ============================== */
+
+  .volume-watch[data-density='compact'] table {
+    font-size: 10.5px;
+    line-height: 1.4;
+  }
+
+  .volume-watch[data-density='compact'] :is(th, td) {
+    padding: 4px 6px;
+  }
+
+  /* ==============================
+     Dense density
+     ============================== */
+
+  .volume-watch[data-density='dense'] table {
+    font-size: 10px;
+    line-height: 1.35;
+  }
+
+  .volume-watch[data-density='dense'] :is(th, td) {
+    padding: 3px 4px;
+  }
+
+  .volume-watch[data-density='compact'] thead,
+  .volume-watch[data-density='dense'] thead {
+    font-size: 9.5px;
+  }
+}

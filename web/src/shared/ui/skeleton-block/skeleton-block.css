@@ -1,0 +1,12 @@
+@layer components {
+  .zt-skeleton-container {
+    width: var(--skeleton-width, 100%);
+    max-width: 100%;
+  }
+
+  .zt-skeleton {
+    width: 100%;
+    min-height: var(--skeleton-height, 36px);
+    border-radius: var(--field-radius);
+  }
+}

@@ -1,0 +1,13 @@
+//@version=6
+indicator("RSI with Levels", overlay=false)
+len = input.int(14, "RSI Length", minval=1, group="RSI")
+ob = input.float(70, "Overbought", group="Levels", inline="lv")
+os = input.float(30, "Oversold", group="Levels", inline="lv")
+r = ta.rsi(close, len)
+rsiColor = r > ob ? color.red : r < os ? color.green : color.gray
+plot(r, "RSI", color=rsiColor, linewidth=2)
+h1 = hline(ob, "Overbought", color=color.red, linestyle=hline.style_dashed)
+h2 = hline(os, "Oversold", color=color.green, linestyle=hline.style_dashed)
+hline(50, "Mid", color=color.new(color.gray, 50), linestyle=hline.style_dotted)
+fill(h1, h2, color=color.new(color.purple, 90), title="Background")
+bgcolor(r > ob ? color.new(color.red, 85) : r < os ? color.new(color.green, 85) : na)

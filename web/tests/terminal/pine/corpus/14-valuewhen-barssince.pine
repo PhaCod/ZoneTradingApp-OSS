@@ -1,0 +1,17 @@
+//@version=5
+indicator("Last Signal Info", overlay=true)
+fast = ta.sma(close, 10)
+slow = ta.sma(close, 30)
+crossUp = ta.crossover(fast, slow)
+lastCrossPrice = ta.valuewhen(crossUp, close, 0)
+prevCrossPrice = ta.valuewhen(crossUp, close, 1)
+barsSince = ta.barssince(crossUp)
+changed = ta.change(close)
+rising = ta.rising(close, 3)
+falling = ta.falling(close, 3)
+plot(lastCrossPrice, "Last Cross Price", color=color.blue, style=plot.style_stepline)
+plot(prevCrossPrice, "Prev Cross Price", color=color.gray, style=plot.style_stepline)
+plotchar(rising, "Rising", "▲", location.belowbar, color.green, size=size.tiny)
+plotchar(falling, "Falling", "▼", location.abovebar, color.red, size=size.tiny)
+if barstate.islast
+    label.new(bar_index, high, "Bars since cross: " + str.tostring(barsSince) + "\nChange: " + str.tostring(changed, "#.##"), style=label.style_label_down)

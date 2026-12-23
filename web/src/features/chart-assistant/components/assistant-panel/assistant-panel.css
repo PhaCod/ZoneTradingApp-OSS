@@ -1,0 +1,735 @@
+/* Assistant layout. Keep shared Tabs, Button, TextArea and Popover unchanged. */
+.assistant-shell,
+.assistant-panel {
+  --assistant-control-size: 26px;
+  --assistant-header-size: 34px;
+  --assistant-gap: 4px;
+  --assistant-padding: 8px;
+  --assistant-radius: 5px;
+  --assistant-font: 11px;
+  --assistant-meta: 10px;
+  --assistant-hover: color-mix(in srgb, var(--foreground) 6%, transparent);
+  --assistant-active: color-mix(in srgb, var(--accent) 9%, transparent);
+
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  background: var(--surface);
+  color: var(--foreground);
+}
+
+/* Mode switch: flat, narrow, single underline. Scoped to this shell only. */
+.assistant-shell .assistant-shell__tabs {
+  display: flex;
+  align-items: center;
+  flex: none;
+  box-sizing: border-box;
+  height: var(--assistant-header-size);
+  gap: 4px;
+  padding: 0 6px;
+  border-bottom: 0.5px solid var(--border);
+}
+
+.assistant-shell .assistant-shell__switch {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.assistant-shell .assistant-shell__switch > * {
+  width: 100%;
+  min-width: 0;
+}
+
+.assistant-shell .assistant-shell__actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  padding-inline-start: 5px;
+  border-inline-start: 0.5px solid var(--border);
+}
+
+.assistant-shell .assistant-shell__close.zt-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--assistant-control-size);
+  min-width: var(--assistant-control-size);
+  height: var(--assistant-control-size);
+  min-height: var(--assistant-control-size);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  box-shadow: none;
+}
+
+.assistant-shell .assistant-shell__close.zt-button:hover {
+  background: var(--assistant-hover);
+  color: var(--foreground);
+}
+
+.assistant-shell .assistant-shell__close.zt-button:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.assistant-shell .assistant-shell__close svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  stroke-width: 1.7;
+}
+
+.assistant-shell__tabs [role='tablist'] {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  height: 33px;
+  min-height: 33px;
+  gap: 4px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.assistant-shell__tabs [role='tab'] {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 0;
+  box-sizing: border-box;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  padding: 0 5px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--assistant-font);
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+  box-shadow: none;
+  transition: color 120ms ease;
+}
+
+/* Suppress the stock filled indicator only in the Assistant tab bar. */
+.assistant-shell__tabs
+  :is(.tabs__indicator, [data-slot='tabs-indicator'], [data-slot='indicator']) {
+  display: none;
+}
+
+.assistant-shell__tabs [role='tab']::after {
+  position: absolute;
+  inset-inline: 6px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: transparent;
+  content: '';
+  pointer-events: none;
+}
+
+.assistant-shell__tabs [role='tab']:hover {
+  color: var(--foreground);
+}
+
+.assistant-shell__tabs [role='tab'][aria-selected='true'] {
+  color: var(--foreground);
+  background: transparent;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.assistant-shell__tabs [role='tab'][aria-selected='true']::after {
+  background: var(--accent);
+}
+
+.assistant-shell__tabs [role='tab']:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -3px;
+  border-radius: 4px;
+}
+
+.assistant-shell .assistant-shell__pane {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.assistant-shell .assistant-shell__pane[hidden] {
+  display: none;
+}
+
+/* Embedded panel is not a floating popup. Retain the zt-popup class for tokens. */
+.assistant-panel.zt-popup {
+  flex: 1 1 auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--surface);
+  box-shadow: none;
+  font-size: var(--assistant-font);
+  line-height: 1.55;
+}
+
+/* Context and actions share a single toolbar. */
+.assistant-panel .assistant-panel__header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: var(--assistant-header-size);
+  gap: 5px;
+  padding: 3px 6px 3px 8px;
+  border-bottom: 0.5px solid var(--border);
+}
+
+.assistant-panel .assistant-panel__context {
+  display: flex;
+  align-items: center;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.assistant-panel .assistant-panel__charts {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  height: 26px;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.assistant-panel .assistant-panel__charts::-webkit-scrollbar {
+  display: none;
+}
+
+.assistant-panel .assistant-panel__charts > span {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  height: 22px;
+  min-height: 22px;
+  gap: 4px;
+  margin: 0;
+  padding: 0 5px;
+  border: 0.5px solid transparent;
+  border-radius: 4px;
+  color: var(--muted);
+  font-size: var(--assistant-meta);
+  font-weight: 500;
+  line-height: 12px;
+  white-space: nowrap;
+}
+
+.assistant-panel .assistant-panel__charts > [data-active='true'] {
+  order: -1;
+  border-color: color-mix(in srgb, var(--accent) 22%, var(--border));
+  background: var(--assistant-active);
+  color: var(--foreground);
+}
+
+/* Explicit text boxes share the same center line, even with different font sizes. */
+.assistant-panel .assistant-panel__chart-symbol,
+.assistant-panel .assistant-panel__charts > span > small {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 12px;
+  margin: 0;
+  padding: 0;
+  line-height: 12px;
+}
+
+.assistant-panel .assistant-panel__chart-symbol {
+  font-size: var(--assistant-meta);
+  font-weight: 500;
+}
+
+.assistant-panel .assistant-panel__charts > span > small {
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+.assistant-panel .assistant-panel__dot {
+  display: block;
+  flex: 0 0 4px;
+  align-self: center;
+  width: 4px;
+  height: 4px;
+  margin: 0;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.assistant-panel .assistant-panel__charts > [data-active='true'] > .assistant-panel__dot {
+  background: var(--accent);
+}
+
+.assistant-panel .assistant-panel__tools {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 2px;
+}
+
+.assistant-panel .assistant-panel__tools .zt-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--assistant-control-size);
+  min-width: var(--assistant-control-size);
+  height: var(--assistant-control-size);
+  min-height: var(--assistant-control-size);
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  box-shadow: none;
+}
+
+.assistant-panel .assistant-panel__tools .zt-button svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  stroke-width: 1.7;
+}
+
+.assistant-panel
+  .assistant-panel__tools
+  .zt-button:hover:not(:disabled):not([data-disabled]) {
+  background: var(--assistant-hover);
+  color: var(--foreground);
+}
+
+.assistant-panel .assistant-panel__tools .zt-button[aria-expanded='true'] {
+  background: var(--assistant-active);
+  color: var(--accent);
+}
+
+.assistant-panel
+  .assistant-panel__tools
+  .zt-button:is(:disabled, [data-disabled], [aria-disabled='true']) {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.assistant-panel .assistant-panel__tools .zt-button:focus-visible,
+.assistant-panel .assistant-panel__suggestion:focus-visible,
+.assistant-panel .assistant-panel__send:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+  box-shadow: none;
+}
+
+/* History content is portaled, so do not nest selectors under .assistant-panel. */
+.assistant-history-menu {
+  box-sizing: border-box;
+  width: min(264px, calc(100vw - 24px));
+  max-height: min(320px, 65dvh);
+  padding: 4px;
+  overflow: auto;
+  font-size: 11px;
+}
+
+.assistant-history-menu .zt-popover-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 0;
+}
+
+.assistant-history-menu .assistant-history-item.zt-button {
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  min-height: 29px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--foreground);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+  box-shadow: none;
+}
+
+.assistant-history-menu
+  .assistant-history-item:hover:not(:disabled):not([data-disabled]) {
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
+}
+
+.assistant-history-menu p {
+  margin: 0;
+  padding: 8px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* The shared ScrollArea remains the only conversation scroll container. */
+.assistant-panel .assistant-panel__scroll {
+  flex: 1 1 0;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.assistant-panel .assistant-panel__empty {
+  display: grid;
+  gap: 14px;
+  width: 100%;
+  max-width: 440px;
+  margin-inline: auto;
+  padding: 28px 10px 14px;
+  box-sizing: border-box;
+}
+
+.assistant-panel .assistant-panel__welcome {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  padding: 0 3px;
+}
+
+.assistant-panel .assistant-panel__welcome-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-bottom: 3px;
+  border: 0.5px solid var(--border);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--foreground) 3%, var(--surface));
+  color: var(--foreground);
+}
+
+.assistant-panel .assistant-panel__welcome h3 {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+
+.assistant-panel .assistant-panel__welcome p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.assistant-panel .assistant-panel__suggestions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  width: 100%;
+  min-width: 0;
+}
+
+.assistant-panel .assistant-panel__suggestions .assistant-panel__suggestion.zt-button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  min-height: 33px;
+  gap: 8px;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--foreground);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: start;
+  white-space: normal;
+  box-shadow: none;
+}
+
+.assistant-panel .assistant-panel__suggestion > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.assistant-panel .assistant-panel__suggestions .assistant-panel__suggestion:hover {
+  background: var(--assistant-hover);
+}
+
+.assistant-panel .assistant-panel__suggestions svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+}
+
+.assistant-panel .assistant-panel__suggestion:hover svg {
+  color: var(--foreground);
+}
+
+/* Single composer surface; avoid nested field borders and positional selectors. */
+.assistant-panel .assistant-panel__composer {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 6px;
+  min-width: 0;
+  margin: 5px 8px 8px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--foreground) 2.5%, var(--surface));
+  transition: border-color 120ms ease;
+}
+
+.assistant-panel .assistant-panel__composer:focus-within {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+}
+
+.assistant-panel .assistant-panel__input,
+.assistant-panel .assistant-panel__input > * {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+
+.assistant-panel .assistant-panel__input :is(textarea, textarea.textarea) {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 58px;
+  min-height: 48px;
+  max-height: 140px;
+  margin: 0;
+  padding: 2px 1px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--foreground);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.6;
+  resize: vertical;
+  box-shadow: none;
+  outline: none;
+}
+
+.assistant-panel .assistant-panel__input textarea:focus {
+  border: 0;
+  box-shadow: none;
+  outline: none;
+}
+
+.assistant-panel .assistant-panel__input textarea::placeholder {
+  color: var(--muted);
+  opacity: 0.85;
+}
+
+.assistant-panel .assistant-panel__composer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  min-height: 28px;
+}
+
+.assistant-panel .assistant-panel__model-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-inline: 1px;
+  color: var(--muted);
+  font-size: var(--assistant-meta);
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.assistant-panel .assistant-panel__composer .assistant-panel__send.zt-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 28px;
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+/* Keep shared primary button foreground/background for contrast in both themes. */
+.assistant-panel .assistant-panel__send svg {
+  flex: none;
+}
+
+.assistant-panel .assistant-panel__composer .assistant-panel__send--stop {
+  background: var(--surface-secondary);
+  color: var(--foreground);
+}
+
+.assistant-panel
+  .assistant-panel__composer
+  .assistant-panel__send:is(:disabled, [data-disabled], [aria-disabled='true']) {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Streaming state */
+.assistant-panel .assistant-panel__progress {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  min-width: 0;
+  padding: 10px 10px 14px;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.assistant-panel .assistant-panel__thinking-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 0.5px solid var(--border);
+  border-radius: 5px;
+  color: var(--accent);
+}
+
+.assistant-panel .assistant-panel__progress > span:nth-child(2) {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.assistant-panel .assistant-panel__progress strong {
+  color: var(--foreground);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.assistant-panel .assistant-panel__progress > span > span {
+  color: var(--muted);
+}
+
+.assistant-panel .assistant-panel__typing {
+  display: flex;
+  flex: none;
+  align-self: center;
+  gap: 3px;
+}
+
+.assistant-panel .assistant-panel__typing i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--muted);
+  animation: assistant-pulse 1.2s ease-in-out infinite;
+}
+
+.assistant-panel .assistant-panel__typing i:nth-child(2) {
+  animation-delay: 150ms;
+}
+
+.assistant-panel .assistant-panel__typing i:nth-child(3) {
+  animation-delay: 300ms;
+}
+
+.assistant-panel .assistant-panel__error {
+  flex: none;
+  max-height: 88px;
+  margin: 4px 8px 0;
+  padding: 6px 8px;
+  border-inline-start: 2px solid var(--danger);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--danger) 5%, transparent);
+  color: var(--danger);
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+
+@keyframes assistant-pulse {
+  50% {
+    opacity: 0.3;
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes assistant-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .assistant-shell__tabs [role='tab'],
+  .assistant-panel .assistant-panel__composer {
+    transition: none;
+  }
+
+  .assistant-panel .assistant-panel__typing i {
+    animation: none;
+  }
+}

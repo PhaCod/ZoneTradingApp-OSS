@@ -1,0 +1,11 @@
+# Root environment & secret guards
+.env
+.env.local
+.env.*.local
+!.env.example
+*.key
+*.pem
+*.sqlite3
+*.sqlite3-*
+.DS_Store
+Thumbs.db

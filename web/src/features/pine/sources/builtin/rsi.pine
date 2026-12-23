@@ -1,0 +1,10 @@
+//@version=6
+indicator("RSI", overlay=false)
+period = input.int(14, "Period", minval=1, maxval=10000)
+ink = input.color(#a855f7, "Color")
+width = input.int(1, "Line width", minval=1, maxval=4)
+change = ta.change(close)
+gain = ta.rma(math.max(change, 0), period)
+loss = ta.rma(math.max(-change, 0), period)
+value = loss == 0 ? 100 : 100 - 100 / (1 + gain / loss)
+plot(bar_index >= period ? value : na, "RSI", color=ink, linewidth=width)

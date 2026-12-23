@@ -1,0 +1,5 @@
+```pine
+//@version=6
+indicator("Fenced EMA", overlay=true)
+plot(ta.ema(close, 20), "EMA 20", color=color.orange)
+```

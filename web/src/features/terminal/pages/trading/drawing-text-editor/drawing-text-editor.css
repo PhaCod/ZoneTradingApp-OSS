@@ -1,0 +1,40 @@
+@layer components {
+  .drawing-text-editor {
+    position: absolute;
+    z-index: 70;
+    min-width: 24px;
+  }
+
+  .drawing-text-editor .zt-field,
+  .drawing-text-editor .textarea {
+    width: 100%;
+    height: 100%;
+  }
+
+  .drawing-text-editor .zt-field .textarea {
+    display: block;
+    min-height: 0;
+    resize: none;
+    overflow: hidden;
+    margin: 0;
+    padding: var(--text-editor-padding);
+    border: 1px solid var(--accent, #2962ff);
+    border-radius: 4px;
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, #2962ff) 18%, transparent);
+    background: var(--text-editor-bg);
+    color: var(--text-editor-color);
+    caret-color: var(--text-editor-color);
+    font-family: var(--text-editor-family);
+    font-size: var(--text-editor-size);
+    font-style: var(--text-editor-style);
+    font-weight: var(--text-editor-weight);
+    line-height: var(--text-editor-line);
+    text-align: var(--text-editor-align);
+    white-space: pre;
+  }
+
+  .drawing-text-editor .zt-field .textarea::placeholder {
+    color: color-mix(in srgb, var(--text-editor-color) 45%, transparent);
+  }
+}

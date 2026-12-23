@@ -1,0 +1,12 @@
+//@version=6
+indicator("HTF RSI (timeframe parameter)", shorttitle="RSI 1h", timeframe="60", timeframe_gaps=false)
+// Typical LLM multi-timeframe indicator: the declaration's timeframe runs the whole script
+// on 1-hour bars and maps the values back to the 15-minute chart.
+len = input.int(14, "Length", minval=1)
+r = ta.rsi(close, len)
+if timeframe.period != "60" or timeframe.main_period != "15"
+    runtime.error("declaration timeframe " + timeframe.period + " on " + timeframe.main_period)
+plot(r, "RSI", color=r > 50 ? color.teal : color.orange)
+hline(70, "Overbought", color=color.red)
+hline(30, "Oversold", color=color.green)
+plotshape(ta.crossover(r, 30), "Buy", shape.triangleup, location.bottom, color.green)

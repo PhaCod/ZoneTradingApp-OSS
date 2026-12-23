@@ -1,0 +1,34 @@
+@layer components {
+  .mt5-indicator-settings__body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: min(60vh, 520px);
+    overflow-y: auto;
+    padding: var(--popup-inset, 8px);
+  }
+
+  .mt5-indicator-settings__actions {
+    display: flex;
+    gap: 6px;
+  }
+
+  .mt5-indicator-settings__group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .mt5-indicator-settings__group > h3 {
+    margin: 4px 0 0;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .mt5-indicator-settings__note {
+    margin: 0;
+    font-size: 11px;
+    color: var(--muted);
+  }
+}

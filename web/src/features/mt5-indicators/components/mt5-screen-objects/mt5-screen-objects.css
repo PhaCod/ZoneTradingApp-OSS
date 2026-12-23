@@ -1,0 +1,39 @@
+@layer components {
+  .mt5-screen-objects {
+    position: absolute;
+    z-index: 4;
+    top: 0;
+    left: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .mt5-screen-objects__label,
+  .mt5-screen-objects__box {
+    position: absolute;
+    white-space: pre;
+    line-height: 1.2;
+  }
+
+  .mt5-screen-objects__box {
+    display: flex;
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid transparent;
+    overflow: hidden;
+  }
+
+  .mt5-screen-objects__comment {
+    position: absolute;
+    top: 4px;
+    left: 6px;
+    margin: 0;
+    color: var(--foreground);
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 11px;
+    line-height: 1.35;
+    white-space: pre;
+    opacity: 0.9;
+  }
+}

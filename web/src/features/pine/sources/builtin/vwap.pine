@@ -1,0 +1,7 @@
+//@version=6
+indicator("VWAP", overlay=true)
+ink = input.color(#a855f7, "Color")
+width = input.int(1, "Line width", minval=1, maxval=4)
+// Existing ZoneTrading VWAP is cumulative over loaded history, not session-reset.
+weight = volume == 0 ? 1 : volume
+plot(ta.cum(hlc3 * weight) / ta.cum(weight), "VWAP", color=ink, linewidth=width)

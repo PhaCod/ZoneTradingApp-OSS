@@ -1,0 +1,13 @@
+//@version=5
+indicator("Polyline Path", overlay=true, max_polylines_count=10)
+var line upper = na
+var line lower = na
+if barstate.islast
+    points = array.new<chart.point>()
+    for i = 0 to 20
+        points.push(chart.point.from_index(bar_index - i, close[i]))
+    polyline.new(points, curved=false, closed=false, line_color=color.fuchsia, line_width=2)
+    upper := line.new(bar_index - 20, high[20], bar_index, high, color=color.green)
+    lower := line.new(bar_index - 20, low[20], bar_index, low, color=color.red)
+    linefill.new(upper, lower, color.new(color.yellow, 85))
+plot(na)

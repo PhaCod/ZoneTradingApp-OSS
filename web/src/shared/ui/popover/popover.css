@@ -1,0 +1,49 @@
+@import '../popup-surface/popup-surface.css';
+
+@layer components {
+  .zt-dialog-popover {
+    max-height: min(var(--available-height, 100dvh), calc(100dvh - 24px));
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  .zt-popover-dialog {
+    padding: var(--popover-content-padding, 12px);
+  }
+  .popover.zt-popover .zt-menu-dialog {
+    padding: 0;
+    outline: none;
+  }
+  .popover.zt-popover :is(.list-box, .dropdown__menu) {
+    padding: 4px;
+  }
+  .popover.zt-popover :is(.list-box-item, .menu-item) {
+    min-height: 28px;
+    padding-block: 4px;
+    padding-inline-start: 8px;
+    gap: 6px;
+    border-radius: var(--radius);
+    font-size: var(--popup-font-size, 11px);
+    line-height: 1.4;
+  }
+  .popover.zt-popover :is(.list-box, .dropdown__menu) > * + * {
+    margin-top: 2px;
+  }
+
+  .popover.zt-popover :is(.list-box-item, .menu-item) .label {
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  /* Every Select/Menu/ColorPicker/Popover surface carries this shared class. */
+  .popover.zt-popover {
+    --overlay-shadow: none;
+    border-radius: var(--radius);
+    box-shadow: none;
+    border: var(--popup-line, 0.5px solid var(--border));
+  }
+  .popover.zt-popover:has(> .zt-menu-dialog) {
+    padding: 4px;
+  }
+}

@@ -1,0 +1,10 @@
+//@version=5
+indicator("Plot Styles", overlay=false, max_bars_back=500, precision=4, scale=scale.right)
+delta = close - open
+plot(delta, "Histogram", style=plot.style_histogram, color=delta > 0 ? color.green : color.red, histbase=0, linewidth=3)
+plot(ta.sma(delta, 10), "Area", style=plot.style_area, color=color.new(color.blue, 70))
+plot(ta.ema(delta, 5), "Circles", style=plot.style_circles, color=color.orange, offset=2)
+plot(ta.ema(delta, 20), "Cross", style=plot.style_cross, color=color.purple, trackprice=true, show_last=50)
+plot(ta.ema(delta, 30), "Step", style=plot.style_stepline_diamond, color=color.teal, join=true, editable=false)
+plot(ta.ema(delta, 40), "AreaBr", style=plot.style_areabr, color=color.new(color.gray, 60))
+hline(0, "Zero", color=color.gray, linestyle=hline.style_solid, linewidth=1, editable=false)

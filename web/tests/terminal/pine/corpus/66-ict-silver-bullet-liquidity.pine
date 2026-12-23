@@ -1,0 +1,51 @@
+//@version=6
+indicator("ICT Silver Bullet + Liquidity", overlay = true, max_lines_count = 500, max_boxes_count = 500, max_labels_count = 500)
+sbSession = input.session("1000-1100", "Silver bullet (NY)")
+showLiq = input.bool(true, "Liquidity")
+inSB = not na(time(timeframe.period, sbSession, "America/New_York"))
+sbStart = inSB and not inSB[1]
+var float sbHigh = na
+var float sbLow = na
+var box sbBox = na
+if sbStart
+    sbHigh := high
+    sbLow := low
+    sbBox := box.new(bar_index, high, bar_index, low, border_color = color.new(color.yellow, 50), bgcolor = color.new(color.yellow, 92))
+else if inSB
+    sbHigh := math.max(sbHigh, high)
+    sbLow := math.min(sbLow, low)
+    sbBox.set_top(sbHigh)
+    sbBox.set_bottom(sbLow)
+    sbBox.set_right(bar_index)
+// Buy/sell side liquidity
+var line[] bsl = array.new<line>()
+var line[] ssl = array.new<line>()
+ph = ta.pivothigh(high, 10, 10)
+pl = ta.pivotlow(low, 10, 10)
+if showLiq and not na(ph)
+    bsl.push(line.new(bar_index - 10, ph, bar_index, ph, color = color.red, style = line.style_dashed, extend = extend.right))
+if showLiq and not na(pl)
+    ssl.push(line.new(bar_index - 10, pl, bar_index, pl, color = color.green, style = line.style_dashed, extend = extend.right))
+for i = bsl.size() - 1 to 0 by 1
+    if i < 0
+        break
+    ln = bsl.get(i)
+    if high > ln.get_y1()
+        ln.set_extend(extend.none)
+        ln.set_x2(bar_index)
+        ln.set_style(line.style_solid)
+        bsl.remove(i)
+if ssl.size() > 0
+    for i = ssl.size() - 1 to 0
+        ln = ssl.get(i)
+        if low < ln.get_y1()
+            ln.set_extend(extend.none)
+            ln.set_x2(bar_index)
+            ssl.remove(i)
+// FVG during SB
+bullFvg = inSB and low > high[2]
+bearFvg = inSB and high < low[2]
+if bullFvg
+    box.new(bar_index - 2, low, bar_index + 5, high[2], bgcolor = color.new(color.lime, 80), border_width = 0)
+if bearFvg
+    box.new(bar_index - 2, low[2], bar_index + 5, high, bgcolor = color.new(color.red, 80), border_width = 0)

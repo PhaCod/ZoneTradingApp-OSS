@@ -1,0 +1,18 @@
+//@version=5
+indicator("Fair Value Gaps", overlay=true, max_boxes_count=200)
+maxFvg = input.int(20, "Max FVGs")
+extendBars = input.int(20, "Extend bars")
+bullFvg = low > high[2] and close[1] > high[2]
+bearFvg = high < low[2] and close[1] < low[2]
+var array<box> fvgs = array.new_box()
+if bullFvg
+    fvgs.push(box.new(bar_index - 2, low, bar_index + extendBars, high[2], border_color=na, bgcolor=color.new(color.green, 80), text="FVG+", text_color=color.green, text_size=size.tiny, text_halign=text.align_right))
+if bearFvg
+    fvgs.push(box.new(bar_index - 2, low[2], bar_index + extendBars, high, border_color=na, bgcolor=color.new(color.red, 80), text="FVG-", text_color=color.red, text_size=size.tiny))
+if fvgs.size() > maxFvg
+    box.delete(fvgs.shift())
+for b in fvgs
+    top = b.get_top()
+    bot = b.get_bottom()
+    if close < bot or close > top
+        b.set_bgcolor(color.new(color.gray, 90))

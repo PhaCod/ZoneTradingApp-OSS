@@ -1,0 +1,43 @@
+//@version=6
+indicator("Semantic self-checks", overlay=true)
+// Common LLM building blocks; each check stops the script if a result differs from TradingView.
+var prices = array.new<float>()
+prices.push(close)
+if prices.size() > 20
+    prices.shift()
+if prices.get(-1) != close
+    runtime.error("negative array index")
+counter() =>
+    var int calls = 0
+    calls += 1
+    calls
+c1 = counter()
+c2 = counter()
+if c1 != bar_index + 1 or c2 != bar_index + 1
+    runtime.error("var inside a function is per call site")
+pair(x) => [x * 2, x * 2 + 1]
+[a, b] = pair(close)
+if b - a != 1
+    runtime.error("tuple return")
+s = str.format("{0,number,#.##}|{1}", 3.14159, "x")
+if s != "3.14|x"
+    runtime.error("str.format " + s)
+inNY = not na(time(timeframe.period, "0930-1600", "America/New_York"))
+h = hour(time, "America/New_York")
+m = minute(time, "America/New_York")
+if inNY != ((h > 9 or (h == 9 and m >= 30)) and h < 16)
+    runtime.error("session window")
+var levels = map.new<string, float>()
+levels.put("hi", high)
+levels.put("hi", math.max(high, nz(levels.get("hi"))))
+if levels.size() != 1
+    runtime.error("map put replaces")
+x = if close > open
+    1
+else
+    -1
+dir = switch
+    x > 0 => "up"
+    => "down"
+plot(prices.avg(), "Avg", dir == "up" ? color.green : color.red)
+bgcolor(inNY ? color.new(color.blue, 92) : na)

@@ -1,0 +1,125 @@
+@layer components {
+  /* Same flat label/control rows as the chart settings dialog. */
+  .challenge-rules-form {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+    font-size: 11px;
+  }
+
+  .challenge-rules-form__rows {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    column-gap: 20px;
+    min-width: 0;
+  }
+
+  .challenge-rules-form__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 168px);
+    align-items: center;
+    gap: 10px;
+    min-height: 34px;
+    padding: 4px 0;
+    border-bottom: 0.5px solid color-mix(in srgb, var(--border) 55%, transparent);
+  }
+
+  .challenge-rules-form__label {
+    min-width: 0;
+    color: var(--foreground);
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  .challenge-rules-form__control {
+    min-width: 0;
+  }
+
+  .challenge-rules-form__control > *,
+  .challenge-rules-form__control .zt-select,
+  .challenge-rules-form__control .zt-number {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .challenge-rules-form .select__trigger,
+  .challenge-rules-form .number-field__group {
+    min-height: 26px;
+    height: 26px;
+    border-width: 0.5px;
+    border-radius: 4px;
+    font-size: 11px;
+    box-shadow: none;
+  }
+
+  .challenge-rules-form .select__trigger {
+    padding: 0 8px;
+  }
+
+  .challenge-rules-form .number-field__group button {
+    width: 24px;
+    min-width: 24px;
+    height: 100%;
+  }
+
+  .challenge-rules-form .number-field__group button svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .challenge-rules-form .number-field__group input {
+    min-width: 0;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+
+  .challenge-rules-form__target {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .challenge-rules-form__target > .zt-number {
+    flex: 1;
+  }
+
+  .challenge-rules-form__target .challenge-rules-form__switch {
+    flex: none;
+    width: auto;
+  }
+
+  .challenge-rules-form__switch .switch__control {
+    width: 30px;
+    height: 18px;
+  }
+
+  .challenge-rules-form__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  .challenge-rules-form__muted {
+    margin: 0;
+    color: var(--muted);
+    font-size: 10px;
+  }
+
+  .challenge-rules-form__error {
+    margin: 0;
+    color: var(--danger);
+    font-size: 10px;
+  }
+
+  @media (max-width: 480px) {
+    .challenge-rules-form__rows {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .challenge-rules-form__row {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 140px);
+    }
+  }
+}

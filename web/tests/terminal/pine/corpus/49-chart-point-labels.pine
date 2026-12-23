@@ -1,0 +1,12 @@
+//@version=5
+indicator("Chart Points", overlay=true)
+if barstate.islast
+    p1 = chart.point.from_index(bar_index - 10, high[10])
+    p2 = chart.point.now(close)
+    p3 = chart.point.from_time(time[5], low[5])
+    line.new(p1, p2, color=color.blue, width=2)
+    label.new(p2, "Now", style=label.style_label_left)
+    box.new(p1, p2, border_color=color.gray, bgcolor=color.new(color.gray, 90))
+    label.new(p3, "T-5", xloc=xloc.bar_time, style=label.style_circle, size=size.tiny)
+    label.new(bar_index, na, "Above", yloc=yloc.abovebar, style=label.style_arrowdown)
+plot(close, display=display.none)

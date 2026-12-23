@@ -1,0 +1,8 @@
+@layer components {
+  .theme-control {
+    width: 110px;
+  }
+  .theme-control--compact {
+    width: 36px;
+  }
+}

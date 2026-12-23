@@ -1,0 +1,63 @@
+@layer components {
+  .legacy-import-preview {
+    display: grid;
+    gap: 18px;
+  }
+  .legacy-import-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .legacy-import-title > div {
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+  }
+  .legacy-import-title strong {
+    overflow-wrap: anywhere;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .legacy-import-title span {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .legacy-import-panes {
+    display: grid;
+    gap: 8px;
+  }
+  .legacy-import-panes > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding-inline: 4px;
+    font-size: 12px;
+  }
+  .legacy-import-panes span {
+    color: var(--muted);
+    font-size: 11px;
+  }
+  .legacy-import-notices {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 14px 16px 14px 30px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--muted);
+    list-style: disc;
+  }
+  .legacy-import-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}

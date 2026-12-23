@@ -1,0 +1,13 @@
+//@version=5
+indicator("Matrix Basics", overlay=false)
+var matrix<float> m = matrix.new<float>(3, 3, 0.0)
+matrix.set(m, 0, 0, close)
+matrix.set(m, 1, 1, open)
+matrix.set(m, 2, 2, high - low)
+total = 0.0
+for r = 0 to matrix.rows(m) - 1
+    for c = 0 to matrix.columns(m) - 1
+        total += matrix.get(m, r, c)
+row0 = matrix.row(m, 0)
+plot(total, "Matrix Sum", color=color.blue)
+plot(array.sum(row0), "Row 0 Sum", color=color.orange)

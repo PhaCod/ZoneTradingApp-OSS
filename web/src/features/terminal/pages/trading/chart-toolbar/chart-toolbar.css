@@ -1,0 +1,190 @@
+/* Local overrides deliberately outside @layer: shared utility classes must not win. */
+.chart-toolbar {
+  --toolbar-icon-size: 14px;
+  --toolbar-layout-icon-size: 13px;
+  min-height: 32px;
+  gap: 3px;
+  padding: 3px 7px;
+  font-size: 11px;
+}
+.chart-toolbar .chart-toolbar-timeframe {
+  min-width: 27px;
+  height: 26px;
+  min-height: 26px;
+  padding: 0 5px;
+  font-size: 10px;
+  border-radius: 4px;
+}
+.chart-toolbar svg.lucide {
+  width: var(--toolbar-icon-size);
+  height: var(--toolbar-icon-size);
+  stroke-width: 1.7;
+  flex-shrink: 0;
+}
+.chart-toolbar .chart-layout-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  border-radius: 5px;
+}
+.chart-toolbar .chart-layout-trigger[aria-expanded='true'] {
+  background: color-mix(in srgb, var(--foreground) 8%, transparent);
+}
+.chart-layout-trigger-glyph,
+.chart-layout-menu-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  min-height: 20px;
+}
+.chart-layout-trigger-glyph {
+  width: 13px;
+  height: 13px;
+  min-width: 13px;
+  min-height: 13px;
+}
+.chart-layout-trigger-glyph > *,
+.chart-layout-menu-glyph > * {
+  box-sizing: border-box;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0;
+  min-height: 0;
+  flex: none;
+}
+.chart-layout-menu {
+  box-sizing: border-box;
+  width: min(264px, calc(100vw - 16px));
+  min-width: 0;
+  max-width: calc(100vw - 16px);
+  padding: 5px;
+  border-radius: 6px;
+  font-size: 11px;
+}
+.chart-layout-menu-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 2px;
+}
+.chart-layout-menu-row + .chart-layout-menu-row {
+  border-top: 0.5px solid var(--border);
+}
+.chart-layout-menu-count {
+  width: 16px;
+  flex: none;
+  text-align: center;
+  color: var(--muted-foreground, var(--muted));
+  font-size: 10px;
+}
+.chart-layout-menu-options {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 3px;
+  min-width: 0;
+}
+.chart-layout-menu .chart-layout-menu-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 30px;
+  box-sizing: border-box;
+  width: 30px;
+  min-width: 30px;
+  height: 30px;
+  min-height: 30px;
+  padding: 0;
+  border: 0.5px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted-foreground, var(--muted));
+  cursor: pointer;
+}
+.chart-layout-menu .chart-layout-menu-option:not(:disabled):hover {
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
+}
+.chart-layout-menu .chart-layout-menu-option[aria-pressed='true'] {
+  border-color: var(--primary, var(--accent));
+  color: var(--primary, var(--accent));
+  background: color-mix(in srgb, var(--primary, var(--accent)) 10%, transparent);
+}
+.chart-layout-menu-option:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.chart-layout-trigger:focus-visible,
+.chart-layout-menu-option:focus-visible {
+  outline: 1px solid var(--primary, var(--accent));
+  outline-offset: -1px;
+}
+
+.chart-toolbar-tooltip-trigger {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  outline: none;
+}
+.chart-toolbar-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: var(--primary, var(--accent));
+  color: var(--primary-foreground, #fff);
+  font-size: 9px;
+  line-height: 1;
+}
+.chart-toolbar-menu {
+  min-width: 200px;
+  max-height: min(70vh, 560px);
+  overflow-y: auto;
+}
+
+/* Phone: one row, no horizontal scroll; rarely used actions live in the overflow menu. */
+.chart-toolbar.chart-toolbar--phone {
+  min-height: 32px;
+  gap: 2px;
+  padding: 2px 4px;
+  overflow-x: hidden;
+}
+.chart-toolbar--phone .chart-toolbar-timeframe-menu {
+  gap: 2px;
+  height: 26px;
+  min-height: 26px;
+  padding: 0 5px;
+  font-size: 11px;
+}
+.chart-toolbar--phone .chart-toolbar-timeframe-menu svg.lucide {
+  width: 12px;
+  height: 12px;
+}
+.chart-toolbar--phone .zt-control-button,
+.chart-toolbar--phone .chart-toolbar-pine,
+.chart-toolbar--phone .chart-assistant-trigger,
+.chart-toolbar--phone .indicator-trigger {
+  height: 28px;
+  min-height: 28px;
+}
+.chart-toolbar-overflow {
+  min-width: 210px;
+}
+.chart-toolbar-overflow .chart-toolbar-overflow__item svg.lucide {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}

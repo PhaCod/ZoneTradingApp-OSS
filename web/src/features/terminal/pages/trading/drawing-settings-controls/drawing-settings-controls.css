@@ -1,0 +1,603 @@
+@layer components {
+  /* Shared drawing dialog density follows chart/indicator settings. */
+  .zt-terminal-dialog.drawing-settings-dialog {
+    --drawing-line: 0.5px solid var(--border);
+    --drawing-hover: color-mix(in srgb, var(--foreground) 5%, transparent);
+    --drawing-active: color-mix(in srgb, var(--accent) 9%, transparent);
+    --popup-control-height: 24px;
+    --replay-select-height: 24px;
+    display: grid;
+    grid-template-columns: 144px minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    box-sizing: border-box;
+    width: min(680px, calc(100dvw - 24px));
+    max-width: calc(100dvw - 24px);
+    height: min(540px, calc(100dvh - 24px));
+    max-height: calc(100dvh - 24px);
+    min-height: 0;
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--foreground);
+    font-size: 11px;
+    line-height: 1.5;
+    box-shadow: none;
+  }
+
+  .zt-terminal-dialog.drawing-settings-dialog--fibonacci,
+  .zt-terminal-dialog.drawing-settings-dialog--position {
+    width: min(760px, calc(100dvw - 24px));
+    height: min(540px, calc(100dvh - 24px));
+  }
+
+  .drawing-settings-dialog .drawing-settings__header {
+    grid-column: 1 / -1;
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 38px;
+    padding: 6px 10px;
+    border-bottom: var(--drawing-line);
+    cursor: grab;
+    user-select: none;
+  }
+
+  .drawing-settings__header:active {
+    cursor: grabbing;
+  }
+
+  .drawing-settings__header h2,
+  .drawing-settings-dialog .drawing-settings__title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0;
+    color: var(--foreground);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .drawing-settings-dialog .drawing-settings__title > svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    color: var(--muted);
+  }
+
+  .drawing-settings__header p,
+  .drawing-settings-dialog .drawing-settings__subtitle {
+    margin: 2px 0 0;
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.4;
+  }
+
+  .drawing-settings-dialog .drawing-settings__title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .drawing-settings-dialog .drawing-settings__title-badge {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 4px;
+    background: var(--drawing-hover);
+  }
+
+  .drawing-settings-dialog .drawing-settings__title-badge > svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .drawing-settings__header > div {
+    min-width: 0;
+  }
+
+  .drawing-settings-dialog .drawing-settings__header .zt-control-button {
+    width: 24px;
+    min-width: 24px;
+    height: 24px;
+    min-height: 24px;
+    padding: 0;
+    border: 0;
+    color: var(--muted);
+    background: transparent;
+  }
+
+  .drawing-settings-dialog .drawing-settings__tabs {
+    grid-column: 1;
+    grid-row: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 2px;
+    min-width: 0;
+    min-height: 0;
+    padding: 6px;
+    overflow: auto;
+    border: 0;
+    border-inline-end: var(--drawing-line);
+  }
+
+  .drawing-settings-dialog .drawing-settings__tabs [role='tab'] {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 7px;
+    flex: none;
+    width: 100%;
+    height: 28px;
+    min-height: 28px;
+    padding: 0 9px 0 7px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 18px;
+    text-align: left;
+  }
+
+  .drawing-settings-dialog .drawing-settings__tabs [role='tab'] > svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
+  }
+
+  .drawing-settings-dialog .drawing-settings__tab-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .drawing-settings-dialog .drawing-settings__tabs [aria-selected='true'] {
+    color: var(--accent);
+    background: var(--drawing-active);
+    font-weight: 500;
+  }
+
+  .drawing-settings__tabs [aria-selected='true']::after {
+    position: absolute;
+    top: 7px;
+    bottom: 7px;
+    inset-inline-end: 2px;
+    width: 2px;
+    border-radius: 2px;
+    background: var(--accent);
+    content: '';
+  }
+
+  .drawing-settings-dialog .drawing-settings__tabs [role='tab']:hover {
+    background: var(--drawing-hover);
+    color: var(--foreground);
+  }
+
+  .drawing-settings-dialog .drawing-settings__body,
+  .drawing-settings-dialog .drawing-settings__main {
+    grid-column: 2;
+    grid-row: 2;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+  }
+
+  .drawing-settings-dialog .drawing-settings__body {
+    padding: 12px 14px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--muted) 35%, transparent) transparent;
+  }
+
+  .drawing-settings-dialog .drawing-settings__heading {
+    margin: 0 0 14px;
+  }
+
+  .drawing-settings-dialog .drawing-settings__heading-title {
+    margin: 0;
+    color: var(--foreground);
+    font-size: 13px;
+    font-weight: 550;
+    line-height: 1.4;
+  }
+
+  .drawing-settings-dialog .drawing-settings__heading-description {
+    margin: 3px 0 0;
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.5;
+  }
+
+  .drawing-settings-dialog .drawing-settings__status {
+    margin: 10px 0 0;
+    color: var(--accent);
+    font-size: 11px;
+  }
+
+  .drawing-settings-dialog .drawing-settings__main {
+    display: flex;
+    overflow: hidden;
+  }
+
+  .drawing-settings__main .drawing-settings__body {
+    flex: 1;
+  }
+
+  .drawing-settings-dialog .drawing-settings__section {
+    margin-bottom: 14px;
+  }
+
+  .drawing-settings__section:last-child {
+    margin-bottom: 0;
+  }
+
+  .drawing-settings__section > h3 {
+    margin: 0 0 3px;
+    padding-bottom: 6px;
+    border-bottom: var(--drawing-line);
+    color: var(--foreground);
+    font-size: 11px;
+    font-weight: 550;
+    line-height: 1.4;
+  }
+
+  .drawing-settings-dialog .drawing-settings__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px 12px;
+    min-height: 34px;
+    padding: 4px 0;
+    border-bottom: 0.5px solid color-mix(in srgb, var(--border) 55%, transparent);
+    font-size: 11px;
+  }
+
+  .drawing-settings__row-copy {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    font-size: inherit;
+    line-height: 1.4;
+  }
+
+  .drawing-settings__row-controls {
+    display: flex;
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    min-width: 0;
+    max-width: 100%;
+    gap: 5px;
+  }
+
+  .drawing-settings__row-copy,
+  .drawing-settings__row-controls {
+    color: var(--foreground);
+  }
+
+  .drawing-settings__row p {
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.5;
+  }
+
+  .drawing-settings-dialog :is(.zt-control-input, .replay-dropdown__trigger) {
+    box-sizing: border-box;
+    min-height: 24px;
+    height: 24px;
+    padding: 0 6px;
+    border: var(--drawing-line);
+    border-radius: 4px;
+    background: transparent;
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.3;
+    box-shadow: none;
+  }
+
+  .drawing-settings-dialog .zt-control-color {
+    width: 28px;
+    height: 24px;
+    min-width: 28px;
+    padding: 3px;
+    border: var(--drawing-line);
+    border-radius: 4px;
+  }
+
+  .drawing-settings-dialog .drawing-settings__color {
+    box-sizing: border-box;
+    width: 28px;
+    height: 24px;
+    min-width: 28px;
+    min-height: 24px;
+    padding: 3px;
+    border: var(--drawing-line);
+    border-radius: 4px;
+    background: transparent;
+  }
+
+  .drawing-settings-dialog .drawing-settings__number-input {
+    box-sizing: border-box;
+    width: 112px;
+    height: 24px;
+    min-height: 24px;
+    padding: 0 6px;
+    border: var(--drawing-line);
+    border-radius: 4px;
+    background: var(--field-background, var(--surface));
+    color: var(--foreground);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .drawing-settings-dialog .drawing-settings__text-content {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .drawing-settings-dialog .drawing-settings__format-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 6px;
+  }
+
+  .drawing-settings-dialog .drawing-settings__format-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    min-height: 24px;
+    padding: 0;
+    border: var(--drawing-line);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 11px;
+    box-shadow: none;
+  }
+
+  .drawing-settings-dialog .drawing-settings__format-button:hover {
+    background: var(--drawing-hover);
+    color: var(--foreground);
+  }
+
+  .drawing-settings-dialog .drawing-settings__text-area {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 96px;
+    max-height: 200px;
+    padding: 6px 8px;
+    border: var(--drawing-line);
+    border-radius: 4px;
+    background: var(--field-background, var(--surface));
+    color: var(--foreground);
+    font-family: inherit;
+    font-size: 11px;
+    line-height: 1.45;
+    resize: vertical;
+    margin-bottom: 6px;
+  }
+
+  .drawing-settings-dialog .drawing-settings__text-area:focus-visible,
+  .drawing-settings-dialog .drawing-settings__number-input:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: -1px;
+  }
+
+  .drawing-settings-dialog .drawing-settings__option {
+    display: inline-flex;
+    min-height: 24px;
+    align-items: center;
+    gap: 5px;
+    color: var(--foreground);
+    font-size: 11px;
+    cursor: pointer;
+  }
+
+  .drawing-settings-dialog label:has(.checkbox) {
+    min-height: 24px;
+    gap: 6px;
+    font-size: 11px;
+  }
+
+  .drawing-settings-dialog .drawing-settings__footer {
+    grid-column: 1 / -1;
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    min-height: 42px;
+    padding: 6px 10px;
+    border-top: var(--drawing-line);
+  }
+
+  .drawing-settings-dialog .drawing-settings__footer-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .drawing-settings-dialog .drawing-settings__footer .zt-control-button {
+    height: 28px;
+    min-height: 28px;
+    padding: 0 9px;
+    border: var(--drawing-line);
+    background: transparent;
+    color: var(--foreground);
+    font-weight: 500;
+  }
+
+  .drawing-settings-dialog .drawing-settings__footer .zt-control-button:hover {
+    background: var(--drawing-hover);
+  }
+
+  .drawing-settings-dialog .drawing-settings__footer .drawing-settings__done {
+    min-width: 60px;
+    border-color: transparent;
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+  .drawing-settings-dialog .drawing-settings__footer .drawing-settings__done:hover {
+    background: var(--accent);
+    filter: brightness(1.08);
+  }
+
+  .drawing-settings-dialog .drawing-settings__footer .drawing-settings__icon-button {
+    width: 28px;
+    min-width: 28px;
+    padding: 0;
+  }
+
+  .drawing-settings-dialog .drawing-settings__danger,
+  .drawing-settings-dialog .drawing-settings__footer .drawing-settings__danger {
+    color: var(--danger, #f6465d);
+  }
+
+  .drawing-settings-dialog .drawing-settings__footer .drawing-settings__danger:hover {
+    background: color-mix(in srgb, var(--danger, #f6465d) 10%, transparent);
+    color: var(--danger, #f6465d);
+  }
+
+  .drawing-settings-dialog input[type='checkbox'] {
+    accent-color: var(--accent);
+  }
+
+  /* Unchecked boxes stay visible on both themes. */
+  .drawing-settings-dialog .checkbox__control {
+    border: 1px solid color-mix(in srgb, var(--muted) 55%, transparent);
+    box-shadow: none;
+  }
+
+  .drawing-settings-dialog
+    .checkbox:is([data-selected='true'], [aria-checked='true'])
+    .checkbox__control {
+    border-color: var(--accent);
+  }
+
+  .drawing-settings-dialog .drawing-settings__footer .zt-control-button > svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .drawing-settings-dialog .zt-control-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 24px;
+    padding: 3px 7px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 18px;
+    box-shadow: none;
+  }
+
+  .drawing-settings-dialog .zt-control-button > svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .drawing-settings-dialog .drawing-settings__done {
+    min-width: 54px;
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+  .drawing-settings-dialog .drawing-settings__icon-button {
+    width: 24px;
+    min-width: 24px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+  }
+
+  .drawing-settings-dialog .drawing-settings__icon-button:hover {
+    background: var(--drawing-hover);
+    color: var(--foreground);
+  }
+
+  .drawing-settings-dialog .drawing-settings__icon-button > svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .drawing-settings-dialog :is(button, input):focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: -1px;
+  }
+
+  @media (max-width: 560px) {
+    .zt-terminal-dialog.drawing-settings-dialog {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto minmax(0, 1fr) auto;
+      height: min(560px, calc(100dvh - 24px));
+    }
+
+    .drawing-settings-dialog .drawing-settings__tabs {
+      grid-column: 1;
+      grid-row: 2;
+      flex-direction: row;
+      padding: 4px 6px;
+      border-inline-end: 0;
+      border-bottom: var(--drawing-line);
+    }
+
+    .drawing-settings-dialog .drawing-settings__tabs [role='tab'] {
+      width: auto;
+      white-space: nowrap;
+    }
+
+    .drawing-settings__tabs [aria-selected='true']::after {
+      display: none;
+    }
+
+    .drawing-settings-dialog .drawing-settings__body,
+    .drawing-settings-dialog .drawing-settings__main {
+      grid-column: 1;
+      grid-row: 3;
+    }
+
+    .drawing-settings-dialog .drawing-settings__body {
+      padding-inline: 10px;
+    }
+
+    .drawing-settings-dialog .drawing-settings__footer .drawing-settings__button {
+      padding-inline: 7px;
+    }
+
+    .drawing-settings-dialog .drawing-settings__footer {
+      grid-row: 4;
+    }
+  }
+}
