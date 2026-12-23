@@ -15,6 +15,9 @@ from math import isfinite
 from typing import Annotated, Any, Literal
 from zoneinfo import ZoneInfo
 
+from BE.mt5_stub import install_mt5_stub
+
+install_mt5_stub()
 import MetaTrader5 as mt5
 from BE.broker_clock import UtcMt5
 from fastapi import Depends, FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect, Header

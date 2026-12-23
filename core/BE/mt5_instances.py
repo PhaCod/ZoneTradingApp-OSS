@@ -284,9 +284,9 @@ def release_terminal_lock(instance_id: str) -> None:
 
 
 def _constants() -> Any:
-    import MetaTrader5
+    from BE.mt5_stub import install_mt5_stub
 
-    return MetaTrader5
+    return install_mt5_stub()
 
 
 class RemoteMt5:
