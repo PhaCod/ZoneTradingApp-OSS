@@ -492,6 +492,7 @@ class MultiAssetBacktester:
             # 1b. Fill queued next_open MARKET orders from previous bar(s) at open[t]
             if pending_market_orders:
                 still_pending: list[tuple[int, OrderRequest]] = []
+                filled_next_open_symbols: set[str] = set()
                 for _sig_t, order_req in pending_market_orders:
                     if order_req.symbol not in step_quotes:
                         still_pending.append((_sig_t, order_req))
@@ -512,6 +513,7 @@ class MultiAssetBacktester:
                             receipt = engine.place_order(order_req, open_quote, spec)
                             if receipt.status == "FILLED":
                                 pos_opened_at_ms[receipt.broker_order_id] = sim_ms
+                                filled_next_open_symbols.add(order_req.symbol)
                             elif receipt.status == "PENDING":
                                 order_created_at_ms[receipt.broker_order_id] = sim_ms
                     except (
@@ -527,6 +529,24 @@ class MultiAssetBacktester:
                             reason=str(exc),
                         )
                     _harvest_closed_trades(sim_ms)
+                if filled_next_open_symbols:
+                    remark_quotes = {
+                        sym: step_quotes[sym]
+                        for sym in filled_next_open_symbols
+                        if sym in step_quotes
+                    }
+                    if remark_quotes:
+                        remark_specs = {
+                            sym: step_specs[sym]
+                            for sym in remark_quotes
+                            if sym in step_specs
+                        }
+                        remark_mtm = engine.mark_to_market(remark_quotes, specs=remark_specs)
+                        for rej in remark_mtm.get("rejectedOrders", ()):
+                            rej_entry = dict(rej)
+                            rej_entry.setdefault("timeSec", int(t))
+                            rejected_orders.append(_sanitize_json(rej_entry))
+                        _harvest_closed_trades(sim_ms)
                 pending_market_orders = still_pending
 
             # Optional 8-hour funding accrual (causal funding_rates_by_symbol -> funding_rate_8h fallback)
